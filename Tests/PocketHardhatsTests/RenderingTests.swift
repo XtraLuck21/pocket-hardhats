@@ -3,6 +3,28 @@ import XCTest
 @testable import PocketHardhats
 
 final class RenderingTests: XCTestCase {
+    @MainActor
+    func testReadmeCrewShowsQuestionsUnreadResultsAndDistinctRunningWorkers() throws {
+        for language in CrewLanguage.allCases {
+            let crew = Preview.crew(team: true, language: language)
+            let rows = crew.visibleGroups.flatMap(\.sessions).flatMap(\.workers)
+            XCTAssertEqual(rows.count, 5)
+            XCTAssertEqual(Set(rows.map(\.name)).count, rows.count)
+            XCTAssertEqual(crew.snapshot.menuAttention(in: language), language.waiting(1))
+            XCTAssertEqual(crew.snapshot.readyCount, 1)
+            XCTAssertEqual(rows.first?.activity, .waiting)
+            let unread = try XCTUnwrap(rows.dropFirst().first)
+            XCTAssertTrue(unread.ready)
+            XCTAssertEqual(unread.durationText(at: Preview.instant, in: language),
+                           unread.durationText(at: Preview.instant + 7, in: language))
+            let working = rows.filter { $0.activity == .running }
+            XCTAssertEqual(working.count, 3)
+            XCTAssertEqual(Set(working.map { crew.occupation(for: $0) }).count, 3)
+            XCTAssertEqual(Set(rows.map { crew.appearance(for: $0) % 8 }).count, rows.count)
+            XCTAssertLessThanOrEqual(crew.listHeight, crew.visibleHeight)
+        }
+    }
+
     private func pixels(_ activity: Activity, _ seed: Int, _ frame: Int) throws -> Data {
         let image = CrewArt.workerImage(activity: activity, seed: seed, frame: frame)
         XCTAssertEqual(image.width, 28)

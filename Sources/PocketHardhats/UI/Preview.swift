@@ -5,6 +5,45 @@ import UniformTypeIdentifiers
 /// Render only fixed samples. Never refresh a provider or export local session metadata.
 @MainActor
 enum Preview {
+    static let instant = 1_700_000_000.0
+
+    /// Deterministic casts keep frames, themes and languages aligned.
+    static func crew(team: Bool, language: CrewLanguage) -> CrewStore {
+        typealias Row = (en: String, zh: String, role: String?, activity: Activity, unread: Bool,
+                         trade: Occupation, style: Int, seconds: Double)
+        let rows: [Row] = team ? [
+            ("Launch Moon Mail", "开设月球邮局", nil, .waiting, false, .digger, 0, 192),
+            ("Luna", "露娜", "designer", .idle, true, .carpenter, 42, 74),
+            ("Bolt", "阿栓", "engineer", .running, false, .bricklayer, 25, 98),
+            ("Mochi", "糯米", "qa", .running, false, .inspector, 67, 39),
+            ("Plan lunar routes", "规划月面邮路", nil, .running, false, .drafter, 20, 77)
+        ] : [
+            ("Choose a route", "确认行车路线", nil, .waiting, false, .digger, 0, 192),
+            ("Draw the map", "绘制站点地图", nil, .idle, true, .bricklayer, 25, 98),
+            ("Build the platform", "搭建月台", nil, .running, false, .carpenter, 20, 39),
+            ("Make tickets", "制作电子车票", nil, .running, false, .drafter, 42, 74),
+            ("Check the lights", "检查站台灯光", nil, .idle, false, .hauler, 67, 77)
+        ]
+        let project = team ? language.text("Moon Mail", "月球邮局") : language.text("Moonlight Station", "月光车站")
+        let workers = rows.enumerated().map { i, row -> Worker in
+            let end = row.activity == .idle ? instant - 8 : nil
+            return Worker(id: "sample-\(i)", project: project, name: language.text(row.en, row.zh),
+                          activity: row.activity, isRunning: row.activity.working,
+                          parentID: row.role == nil ? nil : "sample-0", agentRole: row.role,
+                          turnStartedAt: (end ?? instant) - row.seconds, turnEndedAt: end,
+                          waitingSince: row.activity == .waiting ? instant - 12 : nil, isReady: row.unread)
+        }
+        let store = CrewStore(project: nil, defaults: nil, language: language,
+                              initialSnapshot: Snapshot(workers: workers, message: .questions))
+        for (worker, row) in zip(workers, rows) {
+            store.setOccupation(row.trade, for: worker)
+            store.setAppearance(row.style, for: worker)
+        }
+        store.turnClock.now = instant
+        if !team { store.toggleHistory() }
+        return store
+    }
+
     static func write(_ path: String, language: CrewLanguage = .english) throws {
         let folder = URL(fileURLWithPath: path, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -15,38 +54,7 @@ enum Preview {
             return store
         }
 
-        let instant = 1_700_000_000.0
-        func crew(team: Bool) -> CrewStore {
-            let names = team ? [("Build the station", "搭建月台"), ("Pip", "小麦"), ("Blue", "阿蓝"), ("Bean", "豆丁"), ("Check the timetable", "检查发车时刻表")]
-                             : [("Choose a route", "确认行车路线"), ("Draw the map", "绘制站点地图"), ("Build the platform", "搭建月台"), ("Make tickets", "制作电子车票"), ("Check the lights", "检查站台灯光")]
-            let roles: [String?] = [nil, "designer", "engineer", "qa", nil]
-            let states: [Activity] = team ? [.running, .waiting, .running, .idle, .running]
-                                          : [.waiting, .idle, .running, .running, .idle]
-            let jobs: [Occupation] = [.digger, .bricklayer, .carpenter, .drafter, .hauler]
-            let styles = [0, 25, 20, 42, 67]
-            let workers = names.indices.map { i -> Worker in
-                let role = team ? roles[i] : nil
-                let duration: Double = [192, 98, 39, 74, 77][i]
-                let end = states[i] == .idle ? instant - 8 : nil
-                return Worker(id: "sample-\(i)", project: language.text("Moonlight Station", "月光车站"),
-                              name: language.text(names[i].0, names[i].1), activity: states[i],
-                              isRunning: states[i].working, parentID: role == nil ? nil : "sample-0",
-                              agentRole: role, turnStartedAt: (end ?? instant) - duration,
-                              turnEndedAt: end, waitingSince: states[i] == .waiting ? instant - 12 : nil,
-                              isReady: states[i] == .idle && i != 4)
-            }
-            let store = CrewStore(project: nil, home: folder, defaults: nil, language: language,
-                                  initialSnapshot: Snapshot(workers: workers, message: .questions))
-            for (i, worker) in workers.enumerated() {
-                store.setOccupation(jobs[i], for: worker)
-                store.setAppearance(styles[i], for: worker)
-            }
-            store.turnClock.now = instant
-            if !team { store.toggleHistory() }
-            return store
-        }
-
-        let overview = crew(team: false)
+        let overview = crew(team: false, language: language)
         for dark in [false, true] {
             let appearance = AppearancePreference(defaults: nil)
             if dark { appearance.select(.dark) }
@@ -95,7 +103,7 @@ enum Preview {
         try render("attention", sample(2, history: true), .dark)
         try render("idle", sample(3, history: true))
 
-        let team = crew(team: true)
+        let team = crew(team: true, language: language)
         try render("team", team)
         try render("team-dark", team, .dark)
         try animate("team", team)
