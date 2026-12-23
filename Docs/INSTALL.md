@@ -4,9 +4,9 @@
 
 ## Install or reopen
 
-The 1.6.5 preview targets macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The 1.7.0 source build and the 1.6.5 download target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. If you have the disk image, open `PocketHardhats-1.6.5.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. If you have the disk image, open `PocketHardhats-1.7.0.dmg` for the local build or `PocketHardhats-1.6.5.dmg` for the earlier release. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
@@ -22,9 +22,15 @@ For an unverified developer or a warning that Apple cannot check for malicious s
 
 Launch the app to see local activity. Pending structured questions take priority in the list and menu bar. Return to Codex to answer them. Otherwise the menu bar shows the number of running workers, including subagents. Zero is hidden.
 
-Collapse projects by name and child agents by their parent row or chevron. By default, groups with active members retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
+Collapse projects by name and child agents by their parent row or chevron. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
 
 The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
+
+## Worker options in 1.7.0
+
+Right-click a row and choose **Change trade** to override its automatic assignment. **Change appearance** lets you pick one of eight helmets. **Shuffle appearance** changes the look while preserving the trade. Choose **Reset worker** to restore both defaults. These preferences stay on this Mac.
+
+The time at right includes time waiting for your response. The subtitle shows how long the current request has been waiting. Ready requires an unread result confirmed by local Codex data. Open the result in Codex to clear the flag. See [coverage limits](INTEGRATION.md).
 
 ## Settings
 
@@ -40,7 +46,7 @@ Pause stops animation while monitoring continues. System Reduce Motion uses stat
 
 Local activity support is **PARTIAL**. The app selects the 30 most recently updated unarchived records and looks for other active sessions and related teammates. File events are coalesced for about 350 ms. Fallback polling runs approximately every 3 seconds with the popover open and every 10 seconds with it closed. Workers animate at 6 fps while open. The closed menu updates at most twice per second.
 
-Running needs a recent unfinished turn. Recent thinking or writing hints refer to completed events. Ended includes interrupted turns. Error represents a failed turn.
+Running needs a recent unfinished turn. In 1.7.0 Thinking and Writing require evidence of a currently open item. Ended includes interrupted turns. Error represents a failed turn.
 
 An outstanding asynchronous structured question can produce a waiting alert. A later user message in the same turn, an ended turn or a new turn clears it. An unrelated reply can clear it too. Plain text questions, approvals and generic test commands are outside reliable coverage. Unknown triggers no alert. With incompatible history only names may be available. Without an index the app cannot list sessions. See [data source and privacy](INTEGRATION.md).
 
