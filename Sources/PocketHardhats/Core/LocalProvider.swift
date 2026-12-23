@@ -84,7 +84,7 @@ struct LocalProvider: Sendable {
             """ : "NULL"
         let rows = try history.prepare("""
             SELECT t.status, t.started_at, t.completed_at,
-                   i.item_type, i.created_at_ms, i.started_at_ms, i.completed_at_ms, \(question)
+                   i.item_type, i.created_at_ms, i.started_at_ms, i.completed_at_ms, \(question), t.turn_id
             FROM thread_turns t
             LEFT JOIN thread_items i ON i.rowid = CASE WHEN t.status = 'inProgress' THEN (
                 SELECT rowid FROM thread_items
@@ -94,45 +94,56 @@ struct LocalProvider: Sendable {
             WHERE t.thread_id = ?
             ORDER BY t.rollout_ordinal DESC LIMIT 1
             """)
+        let receipts = try? ReadReceipts(index: sessions.index, history: history)
         let now = Date().timeIntervalSince1970
-        func activity(_ id: String) throws -> Evidence {
-            let key = try sessions.historyID(for: id)
+        func activity(_ id: String, checkReceipt: Bool = true) throws -> Evidence {
+            var key = try sessions.historyID(for: id)
             try rows.bind(key)
             guard try rows.next() else { return Evidence(.unknown) }
-            let current = rows.activity(now: now)
-            guard key != id, let start = rows.timestamp(1) else { return current }
+            let includeTurn = checkReceipt && receipts != nil
+            var current = rows.activity(now: now, includeTurn: includeTurn)
             // Ordinals are local to a history. Compare the latest turn times,
             // never let a stale open turn override a later terminal record.
-            try rows.bind(id)
-            guard try rows.next(), let originalStart = rows.timestamp(1),
-                  originalStart > start else { return current }
-            return rows.activity(now: now)
+            if key != id, let start = rows.timestamp(1) {
+                try rows.bind(id)
+                if try rows.next(), let originalStart = rows.timestamp(1), originalStart > start {
+                    key = id
+                    current = rows.activity(now: now, includeTurn: includeTurn)
+                }
+            }
+            if checkReceipt, let receipts, let turn = current.completedTurn {
+                current.isReady = (try? receipts.isUnread(thread: id, historyKey: key, turn: turn)) == true
+            }
+            return current
         }
         var workers = try recent.map { worker in try activity(worker.id).apply(to: worker) }
         var seen = Set(workers.map(\.id))
-        let cached = discovery.activeIfFresh()
+        let (tracked, full) = discovery.previous()
+        let priorIDs = Set(tracked)
         if workers.count == SessionIndex.limit {
-            let candidates = try sessions.candidates(since: cached == nil ? nil : Int64(now) - 600)
+            let candidates = try sessions.candidates(since: full ? nil : Int64(now) - 600)
             for id in candidates where seen.insert(id).inserted {
-                let evidence = try activity(id)
+                // Older sessions can transition from active to unread. Never
+                // query receipts for every historical thread in a full scan.
+                let evidence = try activity(id, checkReceipt: priorIDs.contains(id))
                 // Only resolve path and display name for visible workers.
-                if evidence.active, let worker = try sessions.fetch(id) {
+                if evidence.active || evidence.isReady, let worker = try sessions.fetch(id) {
                     workers.append(evidence.apply(to: worker))
                 }
             }
-            for id in cached ?? [] where seen.insert(id).inserted {
+            for id in tracked where seen.insert(id).inserted {
                 // Re-check eligibility of old cached IDs before reading history.
                 guard let worker = try sessions.fetch(id) else { continue }
                 let evidence = try activity(id)
-                if evidence.active { workers.append(evidence.apply(to: worker)) }
+                if evidence.active || evidence.isReady { workers.append(evidence.apply(to: worker)) }
             }
         }
-        // Walk both directions: an active child can have an older supervisor,
+        // Walk both directions: an active or unread child can have an older supervisor,
         // siblings and finished descendants. Never synthesize a missing parent.
-        if recent.count == SessionIndex.limit, workers.contains(where: \.active), let children = sessions.children {
+        if recent.count == SessionIndex.limit, let children = sessions.children {
             var included = Dictionary(uniqueKeysWithValues: workers.map { ($0.id, $0) })
             var visited = Set<String>()
-            var pending = workers.filter(\.active)
+            var pending = workers.filter { $0.active || $0.isReady }
             while let worker = pending.popLast() {
                 guard visited.insert(worker.id).inserted else { continue }
                 try children.bind(worker.id)
@@ -155,7 +166,9 @@ struct LocalProvider: Sendable {
         }
         try history.validate()
         try sessions.index.validate()
-        discovery.record(workers.filter(\.active).map(\.id), full: cached == nil)
+        discovery.record(workers.compactMap { worker in
+            worker.active || (worker.isReady && priorIDs.contains(worker.id)) ? worker.id : nil
+        }, full: full)
         return Snapshot(workers: workers, message: hasQuestions ? .questions : .noQuestions)
     }
 }
@@ -163,18 +176,18 @@ struct LocalProvider: Sendable {
 private final class Discovery: @unchecked Sendable {
     private let lock = NSLock()
     private var lastScan: ContinuousClock.Instant?
-    private var active: [String] = []
+    private var tracked: [String] = []
 
-    func activeIfFresh() -> [String]? {
+    func previous() -> (ids: [String], full: Bool) {
         lock.withLock {
-            guard let lastScan, lastScan.duration(to: .now) < .seconds(60) else { return nil }
-            return active
+            let full = lastScan.map { $0.duration(to: .now) >= .seconds(60) } ?? true
+            return (tracked, full)
         }
     }
 
     func record(_ ids: [String], full: Bool) {
         lock.withLock {
-            active = ids
+            tracked = ids
             if full { lastScan = .now }
         }
     }
@@ -278,21 +291,64 @@ private struct SessionIndex {
     }
 }
 
+/// Optional, read-only receipt lookups. A missing or incompatible table
+/// simply leaves unread status unconfirmed. Both queries use primary keys.
+private struct ReadReceipts {
+    private let receipt: Rows
+    private let earlier: Rows
+
+    init(index: ReadOnlyDB, history: ReadOnlyDB) throws {
+        receipt = try index.prepare("""
+            SELECT first_unread_turn, last_published_turn
+            FROM thread_read_receipts WHERE thread_id = ? LIMIT 2
+            """)
+        earlier = try history.prepare("""
+            SELECT 1 FROM thread_turns first JOIN thread_turns last
+              ON last.thread_id = first.thread_id
+            WHERE first.thread_id = ?1 AND first.turn_id = ?2 AND last.turn_id = ?3
+              AND first.status = 'completed'
+              AND typeof(first.rollout_ordinal) = 'integer' AND typeof(last.rollout_ordinal) = 'integer'
+              AND first.rollout_ordinal >= 0 AND first.rollout_ordinal < last.rollout_ordinal
+              AND typeof(first.started_at) = 'integer' AND typeof(first.completed_at) = 'integer'
+              AND first.started_at > 0 AND first.started_at <= first.completed_at
+              AND first.started_at <= last.started_at AND first.completed_at <= last.completed_at
+            LIMIT 2
+            """)
+    }
+
+    func isUnread(thread: String, historyKey: String, turn: String) throws -> Bool {
+        try receipt.bind(thread)
+        guard try receipt.next(), let first = receipt.identifier(0),
+              receipt.identifier(1) == turn, try !receipt.next() else { return false }
+        if first == turn { return true }
+        // A range may span several turns. Never compare turn ordinals across
+        // threads or borrow a marker from the other side of a split history.
+        try earlier.bind(historyKey)
+        try earlier.bind(first, at: 2)
+        try earlier.bind(turn, at: 3)
+        guard try earlier.next() else { return false }
+        return try !earlier.next()
+    }
+}
+
 private struct Evidence {
     let activity: Activity
     let recent: Activity?
     let startedAt: TimeInterval?
     let endedAt: TimeInterval?
     let waitingSince: TimeInterval?
+    let completedTurn: String?
+    var isReady = false
     var active: Bool { activity.working || activity == .waiting }
 
     init(_ activity: Activity, startedAt: TimeInterval? = nil, endedAt: TimeInterval? = nil,
-         waitingSince: TimeInterval? = nil, recent: Activity? = nil) {
+         waitingSince: TimeInterval? = nil, recent: Activity? = nil, completedTurn: String? = nil) {
         self.activity = activity
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.waitingSince = waitingSince
         self.recent = recent
+        self.completedTurn = completedTurn
     }
 
     func apply(to worker: Worker) -> Worker {
@@ -303,6 +359,7 @@ private struct Evidence {
         result.turnStartedAt = startedAt
         result.turnEndedAt = endedAt
         result.waitingSince = waitingSince
+        result.isReady = isReady
         return result
     }
 }
@@ -465,6 +522,13 @@ private final class Rows {
         return String(validatingCString: UnsafeRawPointer(bytes).assumingMemoryBound(to: CChar.self))
     }
 
+    func identifier(_ index: Int32) -> String? {
+        guard let value = text(index), !value.isEmpty,
+              value.utf8.count == Int(sqlite3_column_bytes(statement, index)),
+              value.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return nil }
+        return value
+    }
+
     func timestamp(_ index: Int32) -> TimeInterval? {
         guard sqlite3_column_type(statement, index) == SQLITE_INTEGER else { return nil }
         return Double(sqlite3_column_int64(statement, index)) / (index >= 4 ? 1_000 : 1)
@@ -481,13 +545,15 @@ private final class Rows {
                       agentRole: text(6), subagentSource: sqlite3_column_int(statement, 7) == 1)
     }
 
-    func activity(now: TimeInterval) -> Evidence {
+    func activity(now: TimeInterval, includeTurn: Bool) -> Evidence {
         let unknown = Evidence(.unknown)
         guard let start = timestamp(1), start > 0, start <= now else { return unknown }
         switch text(0) {
         case "completed", "interrupted", "failed":
             guard let end = timestamp(2), end >= start, end <= now else { return unknown }
-            return Evidence(text(0) == "failed" ? .error : .idle, startedAt: start, endedAt: end)
+            let status = text(0)
+            return Evidence(status == "failed" ? .error : .idle, startedAt: start, endedAt: end,
+                            completedTurn: includeTurn && status == "completed" ? identifier(8) : nil)
         case "inProgress":
             guard sqlite3_column_type(statement, 2) == SQLITE_NULL else { return unknown }
             // Fresh evidence must belong to this turn. A rename or pin in the

@@ -13,6 +13,7 @@ enum CrewLanguage: String, CaseIterable, Sendable {
     }
     var source: String { text("Local", "本机") }
     func waiting(_ count: Int) -> String { text("\(count) waiting", "\(count) 等你") }
+    func ready(_ count: Int) -> String { text("\(count) ready", "\(count) 待查看") }
     func running(_ count: Int) -> String { text("\(count) running", "\(count) 人运行中") }
 }
 
@@ -112,7 +113,8 @@ struct Worker: Identifiable, Equatable, Sendable {
 
     var label: String { label(in: .english) }
     func label(in language: CrewLanguage) -> String {
-        (activity == .unknown && isRunning ? Activity.running : activity).label(in: language)
+        if ready { return language.text("Ready", "待查看") }
+        return (activity == .unknown && isRunning ? Activity.running : activity).label(in: language)
     }
     func displayName(in language: CrewLanguage) -> String {
         usesFallbackName ? language.text("Session ", "会话 ") + id.suffix(6) : name
@@ -157,10 +159,12 @@ struct Worker: Identifiable, Equatable, Sendable {
     }
 
     var active: Bool { isRunning || activity.working || activity == .waiting }
+    var ready: Bool { isReady && activity == .idle && !active }
     var priority: Int {
         if activity == .waiting { return 0 }
-        if active { return 1 }
-        return 2
+        if ready { return 1 }
+        if active { return 2 }
+        return 3
     }
 }
 
@@ -168,6 +172,7 @@ struct CrewSession: Identifiable {
     let id: String
     let workers: [Worker]
     var isActive: Bool { workers.contains(where: \.active) }
+    var readyCount: Int { workers.filter(\.ready).count }
     var waiting: Int { workers.filter { $0.activity == .waiting }.count }
     var activeCount: Int { workers.filter(\.active).count }
 }
@@ -181,6 +186,7 @@ struct CrewGroup: Identifiable {
         let last = (project as NSString).lastPathComponent
         return last.isEmpty ? language.text("Untitled project", "未命名项目") : last
     }
+    var readyCount: Int { workers.filter(\.ready).count }
     var waiting: Int { workers.filter { $0.activity == .waiting }.count }
 
     // Resolve only edges within this project. Never invent a parent for a missing thread.
@@ -262,6 +268,7 @@ struct Snapshot: Equatable, Sendable {
             return CrewGroup(project: $0.project, workers: members)
         }
     }
+    var readyCount: Int { workers.filter(\.ready).count }
     var waiting: Int { workers.filter { $0.activity == .waiting }.count }
     var primary: Worker? { workers.min { $0.priority < $1.priority } }
 }

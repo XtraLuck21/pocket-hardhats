@@ -90,6 +90,8 @@ struct CrewView: View {
                     Text(language.waiting(store.snapshot.waiting)).fontWeight(.semibold)
                         .foregroundStyle(amber).padding(.horizontal, 8).padding(.vertical, 3)
                         .background(highlight, in: Capsule())
+                } else if store.snapshot.readyCount > 0 {
+                    Text(language.ready(store.snapshot.readyCount)).fontWeight(.semibold).foregroundStyle(active)
                 } else if store.snapshot.health != .ready {
                     Text(text("Unavailable", "状态暂缺")).foregroundStyle(amber).help(note)
                 } else if !workers.isEmpty && store.showingHistory {
@@ -143,6 +145,7 @@ struct CrewView: View {
                             Text(duplicate ? group.project : title).fontWeight(.semibold).truncationMode(.middle)
                             Spacer()
                             if closed && group.waiting > 0 { Text(language.waiting(group.waiting)).foregroundStyle(amber) }
+                            else if closed && group.readyCount > 0 { Text(language.ready(group.readyCount)).foregroundStyle(active) }
                             Text("\(group.workers.count)").monospacedDigit()
                         }
                         .font(.system(size: 12)).foregroundStyle(muted)
@@ -172,6 +175,8 @@ struct CrewView: View {
         let child = worker.id != session.id
         let parent = !child && session.workers.count > 1
         let hint = compact && parent && session.waiting > 0
+        let unread = compact && parent && !hint && session.readyCount > 0
+        let label = unread ? language.ready(session.readyCount) : worker.label(in: language)
         return HStack(spacing: 0) {
             if child {
                 Rectangle().fill(muted.opacity(0.26)).frame(width: 1, height: 64)
@@ -197,10 +202,10 @@ struct CrewView: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 5) {
-                    Text(hint ? language.waiting(session.waiting) : worker.label(in: language))
+                    Text(hint ? language.waiting(session.waiting) : label)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(hint ? amber : statusColor(worker))
-                    if !hint, worker.turnStartedAt != nil {
+                        .foregroundStyle(hint ? amber : (unread || worker.ready ? active : statusColor(worker)))
+                    if !hint && !unread, worker.turnStartedAt != nil {
                         ElapsedLabel(worker: worker, language: language, clock: store.turnClock)
                             .font(.system(size: 11)).foregroundStyle(muted)
                     }
@@ -228,6 +233,10 @@ struct CrewView: View {
     }
 
     private func subtitle(_ worker: Worker, session: CrewSession) -> String {
+        if worker.ready {
+            let unread = text("Unread in Codex", "在 Codex 中查看结果")
+            return worker.parentID != nil || worker.subagentSource ? worker.subagentRole(in: language) + " · " + unread : unread
+        }
         if let role = worker.subagentSubtitle(in: language) { return role }
         if worker.activity == .waiting { return text("Reply in Codex", "请回到 Codex 回复") }
         let last: String? = switch worker.recentPhase {
@@ -274,7 +283,7 @@ struct CrewView: View {
                       systemImage: store.showingHistory ? "bolt" : "clock")
                     .frame(minHeight: 28).contentShape(Rectangle())
             }
-            .help(store.showingHistory ? text("Show active sessions and their subagents only", "仅查看活跃会话及其子代理") : text("Include ended and unknown sessions", "包括已结束和状态未知的会话"))
+            .help(store.showingHistory ? text("Show active and unread sessions with their subagents", "仅查看活跃、待查看会话及其子代理") : text("Include ended and unknown sessions", "包括已结束和状态未知的会话"))
             .disabled(store.snapshot.workers.isEmpty)
             Spacer(minLength: 0)
             settings

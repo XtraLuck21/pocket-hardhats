@@ -58,6 +58,7 @@ enum PocketHardhatsApp {
                 let field = activity == .running ? "genericRunning" : activity.rawValue
                 print("\(field)=\(snapshot.workers.filter { $0.activity == activity }.count)")
             }
+            print("ready=\(snapshot.readyCount)")
             print(snapshot.note)
             exit(snapshot.workers.isEmpty ? 1 : 0)
         }
@@ -210,9 +211,11 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let mode = language.source
         let running = store.snapshot.workers.filter(\.isRunning).count
         let waiting = store.snapshot.waiting
-        let status = waiting > 0 ? language.waiting(waiting) : (primary?.label(in: language) ?? store.snapshot.note(in: language))
+        let ready = store.snapshot.readyCount
+        let attention = waiting > 0 ? language.waiting(waiting) : (ready > 0 ? language.ready(ready) : nil)
+        let status = attention ?? (primary?.label(in: language) ?? store.snapshot.note(in: language))
         let hint = language.appName + " · " + mode + " · " + status + (running > 0 ? " · " + language.running(running) : "")
-        item.button?.title = waiting > 0 ? language.waiting(waiting) : (running > 0 ? String(running) : "")
+        item.button?.title = attention ?? (running > 0 ? String(running) : "")
         item.button?.toolTip = hint
         item.button?.setAccessibilityLabel(hint)
         // Frequent database events must not keep resetting the next animation frame.
@@ -321,7 +324,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             check(store.snapshot.primary?.activity == .waiting && button.title == store.language.waiting(1), "pending question in menu")
             check(store.visibleGroups.first?.sessions.first?.waiting == 1, "pending session first")
         }
-        check(!store.showingHistory && store.visibleGroups.flatMap(\.sessions).allSatisfy(\.isActive), "only active sessions")
+        check(!store.showingHistory && store.visibleGroups.flatMap(\.sessions).allSatisfy({ $0.isActive || $0.readyCount > 0 }), "only active or unread sessions")
         if let first = store.visibleGroups.first?.sessions.first, first.workers.count > 1 {
             let expanded = popover.contentSize.height
             await click(319, 118)

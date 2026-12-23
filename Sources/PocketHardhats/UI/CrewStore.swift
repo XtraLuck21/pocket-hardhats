@@ -151,8 +151,11 @@ final class CrewStore: ObservableObject {
 
     private func setSnapshot(_ next: Snapshot) {
         let waiting = Set(snapshot.workers.filter { $0.activity == .waiting }.map(\.id))
+        let ready = Set(snapshot.workers.filter(\.ready).map(\.id))
         for group in next.groups {
-            for session in group.sessions where session.workers.contains(where: { $0.activity == .waiting && !waiting.contains($0.id) }) {
+            for session in group.sessions where session.workers.contains(where: {
+                ($0.activity == .waiting && !waiting.contains($0.id)) || ($0.ready && !ready.contains($0.id))
+            }) {
                 collapsed.remove(group.id)
                 collapsedSessions.remove(session.id)
             }
@@ -185,7 +188,7 @@ final class CrewStore: ObservableObject {
         let groups = snapshot.groups
         if showingHistory { return groups }
         return groups.compactMap { group in
-            let members = group.sessions.filter(\.isActive).flatMap(\.workers)
+            let members = group.sessions.filter { $0.isActive || $0.readyCount > 0 }.flatMap(\.workers)
             return members.isEmpty ? nil : CrewGroup(project: group.id, workers: members)
         }
     }
