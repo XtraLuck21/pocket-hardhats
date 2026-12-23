@@ -2,7 +2,7 @@
 
 Glance at the menu bar to see what Codex is doing. Click the hard hat to open a native popover about 360 pt wide. Sessions with a detected request for input appear first. Projects collapse individually, and each session keeps a consistent pixel worker.
 
-Workers dig for research, carry bricks for implementation, raise a sign for input, rest when idle and look confused on error. Unknown activity has a neutral pose. The app supports light and dark appearances and Reduce Motion.
+Workers keep their trade during active work, raise a sign for input, show a check flag for unread results, rest when idle and look confused on error. Unknown activity has a neutral pose. The app supports light and dark appearances and Reduce Motion.
 
 The only live provider reads local data without modifying it. Insufficient evidence produces Unknown. The app stores no conversations. The README shows a looping illustration rendered offline with fictional sessions. It has no productivity scores and installs no background service.
 
@@ -56,3 +56,7 @@ Both development and packaged builds open directly on local activity. The intera
 ## 1.6.5
 
 The Swift package, target, tests, build commands and preference keys now share the PocketHardhats name. The production bundle identifier is `local.pockethardhats.companion`. The footer keeps history, settings, pause and quit. The redundant access label has been removed in both languages. Activity queries remain read-only.
+
+## 1.7.0
+
+Each session receives one of six trades. Users can right-click to change it, pick a helmet, shuffle the outfit or reset the worker. The title, project, agent role and activity still come from Codex. The latest turn has a running or frozen total and pending requests have a separate wait clock. A confirmed unread completion stays visible until Codex marks it read or another turn supersedes it. The [status guide](STATUS_MOTION.md) covers scope and priority.

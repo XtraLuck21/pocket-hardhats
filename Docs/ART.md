@@ -1,5 +1,15 @@
 # The pixel workers of Pocket Hardhats
 
+![Six current trade loops](Previews/occupations.gif)
+
+## Trades in 1.7.0
+
+A worker keeps a shovel, bricks, mallet, drawing board, magnifying glass or wheelbarrow throughout a working turn. Small pauses and gestures vary by trade. A separate green flag marks confirmed unread results. See [current status behavior](STATUS_MOTION.md) and the [animated popover](Previews/team-dark.gif).
+
+## Original pose library
+
+The gallery below preserves the original activity-specific poses for reference. The current popover uses the assigned trade for working states.
+
 ![Ten worker animations and their menu bar icons in light and dark appearances](Previews/art-workers.gif)
 
 The app’s Swift drawing code generates this preview. Light mode appears above dark mode. The preview pairs each worker with its menu bar icon at twice the display size. In the app, the menu bar shows one icon. Its pace depends on whether the popover is open and on motion preferences.
