@@ -1,0 +1,37 @@
+# Independent QA · Pocket Hardhats 1.7.0
+
+## Final result
+
+**Pass on 23 December 2026.** QA independently ran `Scripts/qa.sh` on the packaged 1.7.0 build 16. The script exited 0. The executable SHA-256 was `35416e8103ddb9637f7204c2948b029421c0ec415da3dc8aec241d7eab2ac2ef` before and after the run. Strict signature verification, localized metadata and version checks passed.
+
+| Check | Result |
+| --- | --- |
+| XCTest | 100 tests passed, including 13 independent CrewV2Tests |
+| Packaged smoke | 44 assertions passed across English and Simplified Chinese |
+| Packaged interactions | 208 assertions passed across four launches |
+| Receipt probes | Four synthetic receipt states and the 32-worker boundary passed. Database hashes stayed unchanged. |
+| Exported previews | 11 PNGs and three GIFs per language. Each GIF had 48 distinct 720 × 924 frames and looped every eight seconds. |
+
+The two 30-worker runs passed 54 assertions in English and 52 with Simplified Chinese and Reduce Motion. Each input-request run passed 51. All four sent a secondary mouse click to the worker row and observed a native menu. The harness invoked the captured menu items through AppKit to change trade, choose a helmet, shuffle the appearance, return to automatic assignment and reset the worker. This checks the menu handlers and row hit target. It does not simulate pointer movement through each submenu.
+
+The isolated watcher saw three running workers become zero before the ten-second fallback poll. Ended workers went from 26 to 29. A separate store test verified that an unread child reopened its collapsed family, then disappeared from the attention list after a read receipt. Its assigned trade remained available in history. QA also inspected the English overview, collapsed team, Chinese dark team and both corrected local input images.
+
+**Limits.** The independent run used synthetic project data, fixed previews and isolated preferences. No installed instance or real Codex sessions were involved. Availability of compatible receipt metadata in a user's installation remains unverified by this suite. During eight Dock toggles, Settings stayed visible in all 920 samples. Seven samples showed transient keyboard focus loss. Every toggle generated a key-window resignation and an application deactivation notification. The longest measured key-window gap was 33 ms against the 50 ms test limit. All eight subsequent test clicks reached the Finder callback.
+
+## Reproduction
+
+On a signed-in macOS desktop, build the app with `Scripts/build.sh` and run `Scripts/qa.sh` from the repository root. The script checks the distribution bundle in `dist` and keeps generated previews and synthetic databases in a unique directory under `.build-qa`. Run without `--live` for this regression.
+
+For a focused check of the display model and worker preferences, run `Scripts/swift-local test --scratch-path .build-qa --filter CrewV2Tests`. The tests inject fixed snapshots and use an in-memory preference store. Reconstructing the store with the saved values simulates relaunch without touching the installed app.
+
+## Acceptance checks
+
+- **Elapsed time.** Exercise English and Simplified Chinese at subminute, minute, hour and day boundaries. Total turn duration includes waiting time. The wait counter starts at the request for input. Completion and failure freeze the total. Missing or inconsistent timestamps must not create a duration.
+- **Ready results.** A completed unread result should stay visible below requests for input and above running sessions. A ready child should keep its group together. Neither the running count nor the waiting count should increase. The packaged probe uses a synthetic receipt for the latest turn, a valid earlier unread turn, a cleared receipt and a stale receipt. It checks the database hashes before and after each read.
+- **Worker customization.** Exercise two crews with the same project basename and workers sharing a name. Compare the six default occupations across reordered snapshots. Change a single worker's occupation and appearance, restore from saved values and reset the worker. Verify that coworkers, role metadata, the original name and requests for input remain intact.
+- **Regression.** Verify the bundle metadata, localized names, signature, menu bar, popover, history filter, parent and project disclosure controls, Settings, appearance, Dock transitions, reduced motion, local change detection, split history keys and structured waiting state.
+
+## Defects found and retested
+
+1. **A ready child lost its family at the history limit.** A synthetic project contained 32 sessions. Its only unread child fell within the latest 30 records. Its parent and sibling fell outside that window. The initial provider returned 30 workers and put the child in its own session. After the engineer extended family discovery to ready workers, the same database returned 32 workers with the child and sibling under the parent. The packaged probe now checks this case.
+2. **The context menu obscured a row in exported images.** The first integrated run passed the existing automated assertions. Visual review found a yellow placeholder with a red prohibition mark where the waiting worker should have appeared. SwiftUI's offscreen renderer had attempted to render the native context-menu overlay. The lead limited that overlay to the real hosting controller. QA added a pixel regression in `ProviderTests` and inspected both corrected language variants. On an eight-pixel grid, 1,242 of 4,590 samples in each original image matched the yellow range. Only 8 of 4,590 did after the fix. Both corrected rows showed the worker, original name, waiting age, current attention label and total duration.

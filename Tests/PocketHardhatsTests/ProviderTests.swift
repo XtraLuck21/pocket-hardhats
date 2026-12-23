@@ -792,7 +792,24 @@ final class ProviderTests: XCTestCase {
                 let image = try XCTUnwrap(renderer.cgImage)
                 XCTAssertEqual(image.width, 720)
                 XCTAssertEqual(image.height, Int(store.size.height * 2))
-                let bytes = try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+                let bitmap = NSBitmapImageRep(cgImage: image)
+                if scene == "input" {
+                    // SwiftUI ImageRenderer can replace an AppKit context-menu overlay
+                    // with an opaque yellow placeholder covering the entire worker row.
+                    var yellow = 0
+                    var sampled = 0
+                    for y in stride(from: 4, to: bitmap.pixelsHigh, by: 8) {
+                        for x in stride(from: 4, to: bitmap.pixelsWide, by: 8) {
+                            let rgb = try XCTUnwrap(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                            if rgb.redComponent > 0.86, (0.64...0.92).contains(rgb.greenComponent),
+                               rgb.blueComponent < 0.22 { yellow += 1 }
+                            sampled += 1
+                        }
+                    }
+                    XCTAssertLessThan(yellow * 10, sampled,
+                                      "Worker row obscured by a placeholder in \(language.rawValue)")
+                }
+                let bytes = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
                 renders.insert(bytes)
                 if export {
                     try bytes.write(to: directory.appendingPathComponent("\(scene)-\(language.rawValue).png"))

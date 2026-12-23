@@ -85,6 +85,62 @@ done
 CODEX_HOME="$previews" "$binary" --interaction-test --project /qa/fixture
 CODEX_HOME="$previews" "$binary" --interaction-test --project /qa/fixture --reduce-motion --language zh-Hans --test-label-gap
 test "$original" = "$(shasum "$previews"/*.sqlite*)"
+# Keep read receipts isolated from the original WAL capture and from live settings.
+receipts="$previews/receipts"
+mkdir "$receipts"
+sqlite3 "$receipts/state_5.sqlite" <<'SQL'
+CREATE TABLE threads(id TEXT PRIMARY KEY,cwd TEXT,name TEXT,agent_nickname TEXT,updated_at INTEGER,archived INTEGER);
+INSERT INTO threads VALUES ('qa','/qa/ready','PRIVATE_FIXTURE_NAME',NULL,1000,0);
+CREATE TABLE thread_read_receipts(thread_id TEXT PRIMARY KEY NOT NULL,first_unread_turn TEXT,
+  revision TEXT NOT NULL,last_published_turn TEXT);
+INSERT INTO thread_read_receipts VALUES ('qa','latest','v1','latest');
+SQL
+sqlite3 "$receipts/thread_history_1.sqlite" <<'SQL'
+CREATE TABLE thread_turns(thread_id TEXT,turn_id TEXT,rollout_ordinal INTEGER,status TEXT,started_at INTEGER,completed_at INTEGER);
+CREATE TABLE thread_items(thread_id TEXT,turn_id TEXT,rollout_ordinal INTEGER,item_type TEXT,
+  created_at_ms INTEGER,started_at_ms INTEGER,completed_at_ms INTEGER);
+INSERT INTO thread_turns VALUES ('qa','prior',1,'completed',100,141),('qa','latest',2,'completed',200,235);
+SQL
+checkReadyCount() {
+  local before output
+  before="$(shasum "$receipts"/*.sqlite*)"
+  output="$(CODEX_HOME="$receipts" "$binary" --probe --project /qa/ready)"
+  test "$before" = "$(shasum "$receipts"/*.sqlite*)"
+  grep -Fxq 'projects=1 workers=1 running=0' <<< "$output"
+  grep -Fxq 'waiting=0' <<< "$output"
+  grep -Fxq 'idle=1' <<< "$output"
+  grep -Fxq "ready=$1" <<< "$output" || { echo "Expected ready=$1 in receipt probe" >&2; exit 1; }
+  if grep -Fq PRIVATE_FIXTURE_NAME <<< "$output"; then
+    echo 'Session name leaked in aggregate diagnostics' >&2
+    exit 1
+  fi
+}
+checkReadyCount 1
+sqlite3 "$receipts/state_5.sqlite" "UPDATE thread_read_receipts SET first_unread_turn='prior', revision='v2';"
+checkReadyCount 1
+sqlite3 "$receipts/state_5.sqlite" "UPDATE thread_read_receipts SET first_unread_turn=NULL, revision='v3';"
+checkReadyCount 0
+sqlite3 "$receipts/state_5.sqlite" "UPDATE thread_read_receipts SET first_unread_turn='prior', last_published_turn='prior', revision='v4';"
+checkReadyCount 0
+# Only the ready child is in the recent 30. Its older supervisor and sibling belong
+# to the same family and must be fetched even though no turn remains active.
+sqlite3 "$receipts/state_5.sqlite" <<'SQL'
+UPDATE thread_read_receipts SET first_unread_turn='latest',last_published_turn='latest',revision='v5';
+INSERT INTO threads VALUES ('parent','/qa/ready','P',NULL,1,0),('sibling','/qa/ready','S',NULL,2,0);
+WITH RECURSIVE series(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM series WHERE i<29)
+INSERT INTO threads SELECT i,'/qa/ready','Other',NULL,100+i,0 FROM series;
+CREATE TABLE thread_spawn_edges(child_thread_id TEXT PRIMARY KEY,parent_thread_id TEXT NOT NULL,status TEXT NOT NULL);
+INSERT INTO thread_spawn_edges VALUES ('qa','parent','completed'),('sibling','parent','completed');
+SQL
+sqlite3 "$receipts/thread_history_1.sqlite" <<'SQL'
+INSERT INTO thread_turns VALUES ('parent','t',1,'completed',110,120),('sibling','t',1,'completed',80,90);
+SQL
+familyHash="$(shasum "$receipts"/*.sqlite*)"
+family="$(CODEX_HOME="$receipts" "$binary" --probe --project /qa/ready)"
+grep -Fxq 'projects=1 workers=32 running=0' <<< "$family"
+grep -Fxq 'ready=1' <<< "$family"
+test "$familyHash" = "$(shasum "$receipts"/*.sqlite*)"
+echo 'Read receipts passed with unchanged lifecycle and database hashes'
 # Use a separate writable test fixture to trigger WAL updates during the read-only watch.
 # The test lasts less than one fallback poll interval. Only watch events can trigger the change.
 watchHome="$previews/checkpoint"
@@ -137,6 +193,7 @@ scenes=(light dark collapsed attention idle working team team-dark team-compact 
 for folder in "$previews" "$chinese"; do
   test -s "$folder/crew.gif"
   test -s "$folder/team.gif"
+  test -s "$folder/team-dark.gif"
   for scene in "${scenes[@]}"; do
     png="$folder/$scene.png"
     test -s "$png"
