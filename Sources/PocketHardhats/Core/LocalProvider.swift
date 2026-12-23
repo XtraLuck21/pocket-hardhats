@@ -28,11 +28,11 @@ struct LocalProvider: Sendable {
         self.project = project
     }
 
-    // Per-provider cache, never shared across homes or projects. Only IDs are
-    // retained, and membership and status are checked anew before publication.
+    // Per-provider cache, never shared across homes or projects. Only IDs and retry
+    // deadlines are retained, and membership and status are checked anew before publication.
     private let discovery = Discovery()
 
-    func read() -> Snapshot {
+    func read(at tick: ContinuousClock.Instant = .now) -> Snapshot {
         do {
             let index = try ReadOnlyDB(home.appendingPathComponent("state_5.sqlite"))
             let sessions = try SessionIndex(index, project: project)
@@ -42,7 +42,7 @@ struct LocalProvider: Sendable {
                 snapshot = Snapshot(workers: [], message: .empty)
             } else {
                 do {
-                    snapshot = try readHistory(sessions, recent: recent)
+                    snapshot = try readHistory(sessions, recent: recent, at: tick)
                 } catch {
                     snapshot = Snapshot(workers: recent, message: .historyUnavailable,
                                         health: error as? ReadFailure == .busy ? .busy : .historyUnavailable)
@@ -56,7 +56,8 @@ struct LocalProvider: Sendable {
         }
     }
 
-    private func readHistory(_ sessions: SessionIndex, recent: [Worker]) throws -> Snapshot {
+    private func readHistory(_ sessions: SessionIndex, recent: [Worker],
+                             at tick: ContinuousClock.Instant) throws -> Snapshot {
         let history = try ReadOnlyDB(home.appendingPathComponent("thread_history_1.sqlite"))
         // Only look up the last item for an open turn. These two lookups use
         // existing per-thread and per-turn indexes, never a full history scan.
@@ -96,11 +97,14 @@ struct LocalProvider: Sendable {
             """)
         let receipts = try? ReadReceipts(index: sessions.index, history: history)
         let now = Date().timeIntervalSince1970
+        let (tracked, retryUntil, full) = discovery.previous(at: tick)
+        let priorIDs = Set(tracked)
+        var retries: [String: ContinuousClock.Instant] = [:]
         func activity(_ id: String, checkReceipt: Bool = true) throws -> Evidence {
             var key = try sessions.historyID(for: id)
             try rows.bind(key)
             guard try rows.next() else { return Evidence(.unknown) }
-            let includeTurn = checkReceipt && receipts != nil
+            let includeTurn = checkReceipt && (receipts != nil || retryUntil[id] != nil)
             var current = rows.activity(now: now, includeTurn: includeTurn)
             // Ordinals are local to a history. Compare the latest turn times,
             // never let a stale open turn override a later terminal record.
@@ -114,12 +118,17 @@ struct LocalProvider: Sendable {
             if checkReceipt, let receipts, let turn = current.completedTurn {
                 current.isReady = (try? receipts.isUnread(thread: id, historyKey: key, turn: turn)) == true
             }
+            // History and receipts commit separately. Only retry previously
+            // active threads with a valid completion. A retry grants neither
+            // visibility nor unread status and never renews its own deadline.
+            if current.completedTurn != nil, !current.isReady, let deadline = retryUntil[id],
+               retries.count < SessionIndex.limit {
+                retries[id] = deadline
+            }
             return current
         }
         var workers = try recent.map { worker in try activity(worker.id).apply(to: worker) }
         var seen = Set(workers.map(\.id))
-        let (tracked, full) = discovery.previous()
-        let priorIDs = Set(tracked)
         if workers.count == SessionIndex.limit {
             let candidates = try sessions.candidates(since: full ? nil : Int64(now) - 600)
             for id in candidates where seen.insert(id).inserted {
@@ -166,9 +175,9 @@ struct LocalProvider: Sendable {
         }
         try history.validate()
         try sessions.index.validate()
-        discovery.record(workers.compactMap { worker in
-            worker.active || (worker.isReady && priorIDs.contains(worker.id)) ? worker.id : nil
-        }, full: full)
+        let active = workers.filter(\.active).map(\.id)
+        let ready = workers.filter { $0.isReady && priorIDs.contains($0.id) }.map(\.id)
+        discovery.record(active: active, ready: ready, retries: retries, full: full, at: tick)
         return Snapshot(workers: workers, message: hasQuestions ? .questions : .noQuestions)
     }
 }
@@ -176,19 +185,28 @@ struct LocalProvider: Sendable {
 private final class Discovery: @unchecked Sendable {
     private let lock = NSLock()
     private var lastScan: ContinuousClock.Instant?
-    private var tracked: [String] = []
+    private var active: [String] = []
+    private var ready: [String] = []
+    private var retries: [String: ContinuousClock.Instant] = [:]
 
-    func previous() -> (ids: [String], full: Bool) {
+    func previous(at tick: ContinuousClock.Instant) -> (ids: [String], retryUntil: [String: ContinuousClock.Instant], full: Bool) {
         lock.withLock {
-            let full = lastScan.map { $0.duration(to: .now) >= .seconds(60) } ?? true
-            return (tracked, full)
+            let full = lastScan.map { $0.duration(to: tick) >= .seconds(60) } ?? true
+            var deadlines = retries.filter { $0.value > tick }
+            let tracked = active + ready + deadlines.keys
+            let expiry = tick.advanced(by: .seconds(30))
+            for id in active { deadlines[id] = expiry }
+            return (tracked, deadlines, full)
         }
     }
 
-    func record(_ ids: [String], full: Bool) {
+    func record(active: [String], ready: [String], retries: [String: ContinuousClock.Instant],
+                full: Bool, at tick: ContinuousClock.Instant) {
         lock.withLock {
-            tracked = ids
-            if full { lastScan = .now }
+            self.active = active
+            self.ready = ready
+            self.retries = retries
+            if full { lastScan = tick }
         }
     }
 }

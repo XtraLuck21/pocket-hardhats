@@ -237,13 +237,17 @@ extension TimingProviderTests {
         XCTAssertTrue(try worker().isReady)
     }
 
-    func testPriorActiveOutsideRecentLimitStaysVisibleUntilReadWithoutScanningOlderReceipts() throws {
+    private func moveOutsideRecentLimit() throws {
         try write(state, """
             UPDATE threads SET updated_at=1;
             WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<35)
               INSERT INTO threads(id,cwd,name,updated_at,archived)
               SELECT 'filler-'||n,'/fixture','fixture',\(now),0 FROM seq;
             """)
+    }
+
+    func testPriorActiveOutsideRecentLimitStaysVisibleUntilReadWithoutScanningOlderReceipts() throws {
+        try moveOutsideRecentLimit()
         XCTAssertTrue(try worker().active)
         try finish()
         try installReceipt()
@@ -254,5 +258,71 @@ extension TimingProviderTests {
         XCTAssertFalse(fresh.workers.contains { $0.id == id })
         try write(state, "UPDATE thread_read_receipts SET first_unread_turn=NULL")
         XCTAssertFalse(provider.read().workers.contains { $0.id == id })
+    }
+}
+
+extension TimingProviderTests {
+    func testLateReceiptRecoversOlderCompletedWorkerWithoutPrematureReady() throws {
+        try moveOutsideRecentLimit()
+        let start = ContinuousClock.now
+        func sample(_ elapsed: Int) -> Worker? {
+            provider.read(at: start.advanced(by: .seconds(elapsed))).workers.first { $0.id == id }
+        }
+        XCTAssertEqual(sample(0)?.active, true)
+        try finish()
+        XCTAssertNil(sample(1))
+        XCTAssertNil(sample(20))
+        try installReceipt()
+        XCTAssertEqual(sample(30)?.isReady, true)
+        XCTAssertEqual(sample(65)?.isReady, true)
+        try write(state, "UPDATE thread_read_receipts SET first_unread_turn=NULL")
+        XCTAssertNil(sample(66))
+        try write(state, "UPDATE thread_read_receipts SET first_unread_turn='\(turn)'")
+        XCTAssertNil(sample(67), "Clearing a verified receipt must not start a new retry window")
+    }
+
+    func testLateReceiptRetryExpiresAfterThirtySecondsDespiteRepeatedSampling() throws {
+        try moveOutsideRecentLimit()
+        let start = ContinuousClock.now
+        func sample(_ elapsed: Int) -> Worker? {
+            provider.read(at: start.advanced(by: .seconds(elapsed))).workers.first { $0.id == id }
+        }
+        XCTAssertEqual(sample(0)?.active, true)
+        try finish()
+        XCTAssertNil(sample(1))
+        XCTAssertNil(sample(30))
+        try installReceipt()
+        XCTAssertNil(sample(31))
+        XCTAssertNil(sample(65))
+    }
+
+    func testLateReceiptRetryBoundsRetainedIDsAndRevalidatesScope() throws {
+        try moveOutsideRecentLimit()
+        try write(state, """
+            WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<40)
+              INSERT INTO threads(id,cwd,name,updated_at,archived)
+              SELECT 'old-'||n,'/fixture','fixture',1,0 FROM seq;
+            """)
+        try write(history, """
+            WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<40)
+              INSERT INTO thread_turns SELECT 'old-'||n,'\(turn)',1,'inProgress',\(now-120),NULL FROM seq;
+            """)
+        let start = ContinuousClock.now
+        let active = provider.read(at: start).workers.filter(\.active)
+        XCTAssertEqual(active.count, 41)
+        try finish()
+        let pending = provider.read(at: start.advanced(by: .seconds(1)))
+        XCTAssertEqual(pending.workers.count, 30)
+        XCTAssertFalse(pending.workers.contains(where: \.isReady))
+        try installReceipt()
+        try write(state, """
+            INSERT INTO thread_read_receipts SELECT id,'\(turn)','1','\(turn)' FROM threads WHERE updated_at=1 AND id != '\(id)';
+            """)
+        let ready = provider.read(at: start.advanced(by: .seconds(2))).workers.filter(\.isReady)
+        XCTAssertEqual(ready.count, 30)
+        try write(state, "UPDATE threads SET archived=1 WHERE updated_at=1")
+        let archived = provider.read(at: start.advanced(by: .seconds(3)))
+        XCTAssertEqual(archived.workers.count, 30)
+        XCTAssertFalse(archived.workers.contains(where: \.isReady))
     }
 }
