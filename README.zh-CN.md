@@ -2,36 +2,46 @@
 
 [English](./README.md)　|　**简体中文**
 
-Codex 在几个项目里同时工作时，谁还在忙，谁在等你回复？点开 Mac 菜单栏里的安全帽，就能看到每个会话的状态。
+谁在等你回复，谁已经交工，谁还在忙？点一下 Mac 菜单栏里的安全帽，就能看到各个项目中 Codex 会话的最新状态。
 
-<img src="./Docs/Previews/zh-Hans/team.gif" alt="一个示例会话与三位子代理的状态动画" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./Docs/Previews/zh-Hans/team-dark.gif">
+  <img src="./Docs/Previews/zh-Hans/team.gif" alt="月球邮局的主会话等你回复，露娜的结果待查看，阿栓、糯米和规划月面邮路的工人正在工作" width="360">
+</picture>
 
-*动图由 1.7.0 源码版用虚构会话渲染。1.7.1 源码版支持一键随机更换工种和配色。下方的 1.6.5 安装包还没有工种、计时和待查看功能。*
+*1.7.1 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
+
+| 状态 | 你会看到什么 |
+| --- | --- |
+| **等你回复 · Needs Input** | 主会话举起黄色感叹号牌。名字下方显示已等待的时间。请回到 Codex 回答问题。 |
+| **待查看 · Ready** | 露娜举起绿色勾旗。她的结果还没读，右侧的本轮耗时已经停止。 |
+| **运行中 · Running** | 阿栓在砌砖，糯米在检查，另一位工人在画图。动作代表各自的工种，右侧文字显示实际状态。 |
+
+菜单栏一次只显示一种计数，优先级为 **等你回复 → 待查看 → 运行中**。图里有一条提问和一条未读结果，所以顶部先显示「1 等你」。回复后，如果结果仍未读，就显示「1 待查看」。
 
 ## 认识你的工地
 
-- 一个项目对应一组工人，每个会话保留原来的 Codex 名称和固定造型。展开主会话即可看到子代理。
-- **右键点击工人所在行**，可以换工种、选安全帽颜色或恢复默认。选择「随机更换」可一次换掉工种和全部配色。六种工种会自动分配并记住，工作时不会轮换。动作体现工种，右侧文字显示 Codex 状态。
-- 黄色感叹号表示等你回复，绿色勾旗表示 Codex 有未读结果。菜单栏优先显示「等你」。回复完所有问题后，如果还有未读结果，菜单栏会切换到「待查看」。
-- 右侧是本轮总耗时，包含等待。左侧「已等」从提问时单独计时。点「查看最近」可查看已结束会话最后一轮的耗时。
-- 支持英文和简体中文，外观可跟随系统或固定为浅色、深色。设置窗口打开时也可以即时显示或隐藏 Dock 图标。你还可以暂停动画，或使用 macOS 的减少动态效果设置。
+- **按项目查看。** 每个会话保留 Codex 原名。展开主会话，就能看到子代理的昵称和职责。
+- **右键更换工人。** 每位工人会自动分配并记住一个工种。可以单独换工种或安全帽颜色，也能用「随机更换」一次换掉工种和整套配色。
+- **查看本轮耗时。** 右侧计时包含等待回复的时间。「查看最近」会列出已结束会话最后一轮的耗时。
+- **按自己的习惯使用。** 在设置中切换英文或简体中文，选择跟随系统、浅色或深色，以及是否在 Dock 中显示。可以暂停动画，也支持 macOS 的「减少动态效果」。
 
-[六种工种](Docs/Previews/occupations.gif) · [计时和结束状态](Docs/Previews/zh-Hans/crew.gif) · [深色模式](Docs/Previews/zh-Hans/team-dark.gif) · [设置窗口](Docs/Previews/zh-Hans/settings.png)
+[六种工种](Docs/Previews/occupations.gif) · [已结束与计时](Docs/Previews/zh-Hans/crew.gif) · [深色动图](Docs/Previews/zh-Hans/team-dark.gif) · [设置](Docs/Previews/zh-Hans/settings.png)
 
-## 在 Mac 上体验
+## 在 Mac 上使用
 
-[下载口袋工地 1.6.5（Apple 芯片版 DMG）](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
-
-**预览版 1.6.5** 面向 macOS 14 及以上版本，已在 Apple 芯片的 Mac 上测试。安装 Xcode 及其命令行工具后，在包含 `Package.swift` 的项目根目录执行以下命令。
+**从源码构建 1.7.1** 可体验上图的工种、计时和未读提醒。需要 macOS 14 或更高版本、Xcode 及其命令行工具。已在 Apple 芯片的 Mac 上测试。在包含 `Package.swift` 的目录运行以下命令。
 
 ```sh
 Scripts/build.sh --clean
 open "dist/Pocket Hardhats.app"
 ```
 
-打开应用后，点菜单栏的安全帽查看本机会话。界面默认英文。点齿轮，在 Language 中选择「简体中文」。
+默认界面为英文。点齿轮，在 **Language** 中选择「简体中文」。如需长期使用，可将应用拷贝到 `~/Applications`，之后从 Finder 双击打开。
 
-预构建版本使用本地临时签名，未经 Apple 公证。首次打开下载的副本时，macOS 可能阻止运行。请先阅读[安装与安全说明](Docs/INSTALL.zh-CN.md)。
+[下载早期预览版 1.6.5（Apple 芯片 DMG）](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
+
+1.6.5 安装包尚未包含上图中的工种、计时和未读提醒。预览版采用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。
 
 ## 数据和隐私
 

@@ -1,5 +1,9 @@
 # Status and motion in 1.7.1
 
+[Light example](Previews/team.gif) · [Dark example](Previews/team-dark.gif) · [Still image](Previews/team.png)
+
+In Moon Mail, the parent needs a reply, Luna has an unread result, and three workers are running. The menu says **1 waiting**. Answering that question reveals **1 ready** as long as Luna’s result stays unread. The worker count can change as sessions start or finish.
+
 ![Six trades in their eight-second work cycles](Previews/occupations.gif)
 
 A session keeps its assigned trade throughout active work. A worker at a drafting table can be running a build. The label uses evidence from Codex and the menu icon keeps its phase marker. No tool name, recent verb or message is used to select a trade.
@@ -7,7 +11,7 @@ A session keeps its assigned trade throughout active work. A worker at a draftin
 | Evidence | Worker | Time |
 | --- | --- | --- |
 | Running, Thinking, Writing, Researching or Building | Assigned trade | Elapsed time since turn start |
-| Needs input | Amber question sign | Total at right and current wait below the name |
+| Needs Input | Amber exclamation sign | Total at right and current wait below the name |
 | Ready | Green check flag | Frozen turn duration |
 | Ended | Coffee break | Frozen turn duration in Recent |
 | Error | Confused expression | Frozen duration if valid |

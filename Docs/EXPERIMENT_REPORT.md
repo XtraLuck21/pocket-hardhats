@@ -132,3 +132,9 @@ The user chose automatic trades with optional manual changes, full-turn wall tim
 - QA added preference, priority, layout and packaged database checks. A debug run reached the native worker menu but failed the Finder assertion because the executable was outside an app bundle. The packaged tests exercised the actual Finder target. Visual review also caught a native menu placeholder obscuring a row in an offscreen fixture. The lead restricted the overlay to hosted windows. QA added a pixel regression and reran the full suite.
 
 The clean build produced version 1.7.0 (16). [Independent QA](QA_V2.md) passed 100 XCTest cases, 44 smoke assertions and 208 interaction assertions. Eight Dock hides had zero sampled visibility interruptions. Keyboard focus briefly changed for up to 33 ms. Read-only mounting of the verified disk image confirmed an identical executable to the tested bundle (SHA-256 `35416e8103ddb9637f7204c2948b029421c0ec415da3dc8aec241d7eab2ac2ef`). The disk image is local and ad hoc signed at the app level. There is no Developer ID notarization.
+
+## 1.7.1 · Shuffle, installation and documentation
+
+The user requested one Shuffle action for the whole worker and retained the menu priority of questions, unread results and running work. The lead reproduced a Settings visibility issue twice during regression and applied the focused panel fix. The [build 17 report](QA_V2.md#build-17-regression) records the verification.
+
+At the user’s request, the lead backed up the personal 1.6.5 installation, quit the running 1.7.0 project build and started 1.7.1 from the personal Applications folder. A different cast was chosen for the bilingual README animations. Only the offline sample names changed. The [updated examples](ART.md) use fictional records and preserve the tested app’s priority rule. No release was published in this step.

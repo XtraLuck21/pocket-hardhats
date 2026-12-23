@@ -2,6 +2,8 @@
 
 The independent QA agent began testing the project on December 22, 2026, on Apple Silicon with macOS 26.6 and Swift 6.3.3. The first two rounds used Codex CLI 0.179.0 and 0.180.0-alpha.5 respectively. **Live activity recognition remains PARTIAL.** The interactive demo was removed in 1.6.4. Earlier results refer to historical builds. No critical defect prevented local use. Each result below applies to the named release. Executable digests are the first eight hexadecimal digits of SHA-256.
 
+For the 1.7.x builds, see [worker customization, receipt priority and current regression results](QA_V2.md). The versioned reports below describe earlier builds.
+
 ## Reproduce the current checks
 
 From the project root in a signed-in macOS desktop session, build a locally signed app and run the synthetic suite.

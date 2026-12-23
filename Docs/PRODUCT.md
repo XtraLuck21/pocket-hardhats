@@ -8,6 +8,12 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
+## Current behavior in 1.7.1
+
+The [Moon Mail preview](Previews/team.gif) shows the three states together. The menu bar prioritizes Needs Input, then Ready, then Running across projects. The popover keeps workers in their session families. A green flag persists until the unread evidence clears or a new turn takes precedence. The latest turn includes any time spent waiting. See [the status guide](STATUS_MOTION.md) for the complete mapping.
+
+The sections below record how earlier versions evolved.
+
 ## 1.1
 
 The local view shows which sessions are still active. Each project can have multiple main sessions. Expand a main session to see its subagents. The whole group remains visible while any member is active. The default view hides fully ended sessions, which remain accessible in Recent.

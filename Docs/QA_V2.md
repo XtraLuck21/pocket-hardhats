@@ -1,6 +1,8 @@
-# Independent QA · Pocket Hardhats 1.7.0
+# Pocket Hardhats QA · 1.7.x
 
-## Final result
+[1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Independent QA for 1.7.0
 
 **Pass on 23 December 2026.** QA independently ran `Scripts/qa.sh` on the packaged 1.7.0 build 16. The script exited 0. The executable SHA-256 was `35416e8103ddb9637f7204c2948b029421c0ec415da3dc8aec241d7eab2ac2ef` before and after the run. Strict signature verification, localized metadata and version checks passed.
 
@@ -37,8 +39,14 @@ For a focused check of the display model and worker preferences, run `Scripts/sw
 2. **The context menu obscured a row in exported images.** The first integrated run passed the existing automated assertions. Visual review found a yellow placeholder with a red prohibition mark where the waiting worker should have appeared. SwiftUI's offscreen renderer had attempted to render the native context-menu overlay. The lead limited that overlay to the real hosting controller. QA added a pixel regression in `ProviderTests` and inspected both corrected language variants. On an eight-pixel grid, 1,242 of 4,590 samples in each original image matched the yellow range. Only 8 of 4,590 did after the fix. Both corrected rows showed the worker, original name, waiting age, current attention label and total duration.
 
 
-## 1.7.1 follow-up · Shuffle and menu priority
+## Build 17 regression
 
 The lead ran the packaged suite in an isolated build directory with synthetic inputs. An early fixture change exposed an extra worker in an unrelated test. The mixed-state sample is now opt-in. Two runs also reproduced a brief Settings visibility failure during a Dock switch. The targeted panel and activation changes were followed by a clean build and another full run with the original visibility threshold.
 
 Build 17 (executable SHA-256 `4dab215c37e99488b24dd3e92380400b1554cc3c707a686e58a32f63f63851a1`) passed 101 XCTest cases and 274 packaged smoke and interaction assertions. Both language runs verified that a simultaneous question and unread result displayed only the question count in the menu bar. Model tests verified the transition back to the unread count. Four native menu runs checked the localized Shuffle action and changes to the trade and all colors. Unit tests covered all 96 starting styles, persistence, per-worker isolation and reset. Eight Dock hides produced 966 samples with zero sampled visibility or focus gaps. This was a local regression run, not a frame-by-frame recording.
+
+## Installation and README checks
+
+The lead verified a personal installation of 1.7.1 (17). The running 1.7.0 project copy quit normally. The previous 1.6.5 personal copy was backed up. The installed executable matched the tested build byte for byte, passed strict signature verification and was the only Pocket Hardhats process observed after launch.
+
+The documentation change uses a fixed Moon Mail fixture. A separate source build produced the previews without replacing the installed app. The source suite passed all 102 XCTest cases, including a new check for one waiting worker, one unread result, three distinct running trades, five different helmets and all five rows visible in both languages. The four light and dark README GIFs each measured 720 × 924 pixels with 48 distinct frames, an eight-second loop and movement in every worker row. These synthetic visuals do not measure live detection coverage.

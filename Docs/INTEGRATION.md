@@ -2,7 +2,7 @@
 
 Pocket Hardhats monitors local Codex SQLite metadata in read-only mode. Since version 1.2, it can flag some structured requests for user input. It cannot reliably identify plain-text questions, approval requests or test commands. Check Codex for the original request and final outcome.
 
-## Turn clocks and unread results in 1.7.0
+## Turn clocks and unread results in 1.7.x
 
 The clock uses the latest selected turn in each thread. For a supported open turn the total is wall time since `started_at`, including any wait. A valid terminal timestamp freezes it at `completed_at - started_at`. The second clock uses the structured request timestamp in milliseconds. Missing or inconsistent evidence suppresses the associated clock. Unknown activity does not advance a guessed duration.
 
@@ -38,7 +38,8 @@ The project root is now `PocketHardhats/`. Earlier measurements used the origina
 
 | Latest valid evidence | Status or hint |
 | --- | --- |
-| `completed` or `interrupted` with a valid end time | Ended. The app makes no assumption about success. |
+| `completed` with valid timestamps and a matching unread receipt | Ready. It contributes to the unread count only. |
+| Other valid `completed` or `interrupted` turns | Ended. The app makes no assumption about success. |
 | `failed` with a valid end time | Error |
 | Open turn with a pending structured question and activity in the past 24 hours | Needs input, ahead of other activities |
 | `inProgress` with no end time and fresh activity | Running |
@@ -46,6 +47,8 @@ The project root is now `PocketHardhats/`. Earlier measurements used the origina
 | Latest item in that turn is an unfinished `reasoning` or `agentMessage` that began in the last 15 seconds | Thinking or Writing |
 | Same item types with valid start and end times, completed in the last 15 seconds | Running with a diagnostic hint excluded from the popover |
 | Running evidence older than ten minutes, conflicting or missing turn times, or an unrecognized status | Unknown, subject to the 24-hour question rule above |
+
+The [menu priority](STATUS_MOTION.md) is Needs Input, then Ready, then Running across all projects. A question can suppress the unread count in the menu while the result remains visible in the expanded list.
 
 The ten-minute activity window uses the turn’s start and the latest item’s creation, start and end times. Specific activities must belong to that turn. Searches and file changes must also have started within ten minutes. Long-running sessions without events may temporarily appear as Unknown, and an abnormal exit may leave a session looking active until the window expires. Renaming a session does not reset the window. Short actions may finish between samples. We tested unfinished reasoning, writing, search, file changes and interrupted turns with synthetic records. We did not observe those specific branches live in this project.
 

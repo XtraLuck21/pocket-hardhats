@@ -4,13 +4,15 @@
 
 ## Install or reopen
 
+For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
+
 The 1.7.1 source build and the 1.6.5 download target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
 1. If you have the disk image, open `PocketHardhats-1.7.1.dmg` for the local build or `PocketHardhats-1.6.5.dmg` for the earlier release. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
-**Show in Finder** in Settings locates the running copy. The Finder sidebar usually opens the shared `/Applications` folder. The personal folder `~/Applications` is separate. Before upgrading, quit the old copy. Version 1.6.5 uses a new macOS bundle identifier. When upgrading an earlier preview manually, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
+Versions 1.6.5 and 1.7.1 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
 
 ## First launch of a download
 
@@ -20,7 +22,15 @@ For an unverified developer or a warning that Apple cannot check for malicious s
 
 ## Find a session
 
-Launch the app to see local activity. Pending structured questions take priority in the list and menu bar. Return to Codex to answer them. Otherwise the menu bar shows the number of running workers, including subagents. Zero is hidden.
+The menu shows a single count. Expand the popover to see all three states together, as in the [Moon Mail example](Previews/team.gif).
+
+| Priority | State | What the hardhat shows |
+| --- | --- | --- |
+| 1 | Needs Input | Exclamation mark and the number of pending replies. Respond in Codex. |
+| 2 | Ready | Check mark and the unread count. Open the result in Codex. |
+| 3 | Running | The number of running workers, including subagents. Zero is hidden. |
+
+A pending question takes precedence even when another project has unread results. After the last reply the menu shows any remaining unread count. Opening the popover leaves read receipts alone.
 
 Collapse projects by name and child agents by their parent row or chevron. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
 
@@ -46,7 +56,7 @@ Pause stops animation while monitoring continues. System Reduce Motion uses stat
 
 Local activity support is **PARTIAL**. The app selects the 30 most recently updated unarchived records and looks for other active sessions and related teammates. File events are coalesced for about 350 ms. Fallback polling runs approximately every 3 seconds with the popover open and every 10 seconds with it closed. Workers animate at 6 fps while open. The closed menu updates at most twice per second.
 
-Running needs a recent unfinished turn. In 1.7.0 Thinking and Writing require evidence of a currently open item. Ended includes interrupted turns. Error represents a failed turn.
+Running needs a recent unfinished turn. Thinking and Writing require evidence of a currently open item. Ended includes interrupted turns. Error represents a failed turn.
 
 An outstanding asynchronous structured question can produce a waiting alert. A later user message in the same turn, an ended turn or a new turn clears it. An unrelated reply can clear it too. Plain text questions, approvals and generic test commands are outside reliable coverage. Unknown triggers no alert. With incompatible history only names may be available. Without an index the app cannot list sessions. See [data source and privacy](INTEGRATION.md).
 

@@ -2,36 +2,46 @@
 
 **English**　|　[简体中文](./README.zh-CN.md)
 
-Which Codex sessions are still working, and which ones need a reply? Click the hardhat in your Mac menu bar to see your crew across projects.
+Who needs a reply? Which results are ready? Who’s still working? Click the hardhat in your Mac menu bar to check Codex sessions across projects.
 
-<img src="./Docs/Previews/team.gif" alt="Animated example of a Codex session and three subagents" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./Docs/Previews/team-dark.gif">
+  <img src="./Docs/Previews/team.gif" alt="Moon Mail is waiting for input, Luna has an unread result, and Bolt, Mochi and the route planner are running" width="360">
+</picture>
 
-*Rendered from the 1.7.0 source build with fictional sessions. The 1.7.1 source build adds full-worker Shuffle. The 1.6.5 download below predates trades, timers and unread flags.*
+*Pocket Hardhats 1.7.1 with a fictional Moon Mail crew · [Still image](Docs/Previews/team.png)*
 
-## Take a look
+| Status | What to look for |
+| --- | --- |
+| **Needs Input** | A yellow sign flags a question. The time under the session name shows how long it has been waiting. Reply in Codex. |
+| **Ready** | Luna raises a green flag with a check mark. Her result is unread and her turn timer has stopped. |
+| **Running** | Bolt lays bricks, Mochi inspects and the route planner draws. The motion shows each worker’s trade. The label reports the detected activity. |
 
-- Each project has a crew. Each session keeps its own pixel worker and its original Codex title. Expand a parent session to see its subagents.
-- **Right-click a row** to pick a trade, choose a helmet color, choose **Shuffle** to change both the trade and all colors, or reset the worker. Each session keeps one of six automatic trades. The animation illustrates the trade. The label shows the activity Codex reported.
-- A yellow sign means a reply is needed. A green flag with a check mark marks an unread result. The menu prioritizes questions. Once you answer the last question in Codex, any remaining unread results take its place.
-- The clock on the right measures the full turn, including waits. The separate wait counter starts when a question arrives. Choose **Recent** to see final durations for ended turns.
-- Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon without closing Settings. Pause the animation or use macOS Reduce Motion.
+The menu bar shows one count at a time. The priority is **Needs Input → Ready → Running**. With a question and an unread result, the hardhat shows **1 waiting**. Answer in Codex and it switches to **1 ready** if the result is still unread.
 
-[Six trades](Docs/Previews/occupations.gif) · [Timers and ended turns](Docs/Previews/crew.gif) · [Dark mode](Docs/Previews/team-dark.gif) · [Settings](Docs/Previews/settings.png)
+## Meet your crew
+
+- **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles.
+- **Right-click a worker.** Each session keeps an automatically assigned trade. Pick a different trade or helmet, choose **Shuffle** for a new trade and palette, or reset the worker.
+- **Check elapsed time.** The right-hand timer includes waits. Choose **Recent** to see the final duration of each session’s last turn.
+- **Set your preferences.** Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon. You can pause the animation or use macOS Reduce Motion.
+
+[Six trades](Docs/Previews/occupations.gif) · [Timers and ended turns](Docs/Previews/crew.gif) · [Dark animation](Docs/Previews/team-dark.gif) · [Settings](Docs/Previews/settings.png)
 
 ## Try it on your Mac
 
-[Download Pocket Hardhats 1.6.5 for Apple silicon (DMG)](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [Installation and first launch](Docs/INSTALL.md)
-
-**Preview 1.6.5** targets macOS 14 or newer. Tested on Apple silicon. With Xcode and its command line tools installed, open Terminal in the folder containing `Package.swift` and run the following commands.
+**Build 1.7.1 from source** for the trades, timers and unread flags shown above. Requires macOS 14 or later, Xcode and its command line tools. Tested on Apple silicon. Run these commands in the folder containing `Package.swift`.
 
 ```sh
 Scripts/build.sh --clean
 open "dist/Pocket Hardhats.app"
 ```
 
-Click the hardhat in your menu bar to see local sessions. Choose **Recent** to include finished work or **Active** to return to ongoing and unread sessions.
+The app starts in English. Open Settings from the gear to change the language. For a personal installation, copy the app to `~/Applications` and reopen it from Finder.
 
-The prebuilt preview uses an ad hoc signature and has no Apple notarization. macOS may block a downloaded copy on first open. Read the [installation and safety guide](Docs/INSTALL.md) before using a download.
+[Download the earlier 1.6.5 preview for Apple silicon (DMG)](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [Installation and first launch](Docs/INSTALL.md)
+
+The 1.6.5 download predates trades, timers and unread flags. Preview builds use an ad hoc signature and have no Apple notarization. macOS may block a downloaded copy on first open.
 
 ## What the app can see
 

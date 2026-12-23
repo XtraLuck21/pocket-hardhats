@@ -2,7 +2,7 @@
 
 ![Six current trade loops](Previews/occupations.gif)
 
-## Trades in 1.7.0
+## Trades in 1.7.1
 
 A worker keeps a shovel, bricks, mallet, drawing board, magnifying glass or wheelbarrow throughout a working turn. Small pauses and gestures vary by trade. A separate green flag marks confirmed unread results. See [current status behavior](STATUS_MOTION.md) and the [animated popover](Previews/team-dark.gif).
 
@@ -33,9 +33,9 @@ A stable session seed selects one of eight helmets, four skin tones and three se
 | Thinking | Rests chin on hand and looks up at dots lighting up in a blue bubble | Animated dots |
 | Writing | Short lines grow inside a green speech bubble | Three lines |
 
-The preview shows every pose. Local mode uses the available evidence to choose one. When only the open turn is known, the worker jogs empty-handed. The speech bubble uses fixed pixel strokes and requires no message content.
+The original gallery includes the jog and speech bubble. In 1.7.1 the worker keeps the assigned trade while working, including during brief Thinking or Writing phases. A question, unread result or terminal state has a separate pose.
 
-Each action spans 12 ticks, with six ticks per second while the popover is open. Repeated frames create pauses. Frame zero shows the prop clearly for Pause and Reduce Motion. macOS handles light, dark and selected appearances for a separate 18 × 18 pt monochrome menu bar template. The worker image cache has a suggested limit of 384 entries. Its key contains only the style number, action, tick and appearance.
+The original poses span 12 ticks each. Current trade loops span 48 ticks at six ticks per second while the popover is open. Repeated frames create pauses. Frame zero shows the prop clearly for Pause and Reduce Motion. macOS handles light, dark and selected appearances for a separate 18 × 18 pt monochrome menu bar template. The worker image cache has a suggested limit of 384 entries. Its key contains only the style number, action, tick and appearance.
 
 ## Asset record
 
@@ -48,7 +48,22 @@ On December 22, 2026, the Codex Designer subagent wrote the native Swift pixel a
 | CrewArt.hardhat | Same file, shared gold helmet | Passed at 16 × 8, five colors including transparency |
 | art-workers.gif | Scripts/ArtPreview.swift, documentation preview | Original render passed at 1400 × 372, 12 frames in a 2000 ms loop |
 
-## Reproducing the preview
+## Reproducing the README animations
+
+The [English](Previews/team.gif) and [Simplified Chinese](Previews/zh-Hans/team.gif) examples use the same synthetic workers, frame offsets and timers. Luna raises the Ready flag, Bolt lays bricks, Mochi uses a magnifier and the route planner draws. The parent session holds the Needs Input sign. Names stay fixed for the entire loop. Only the offline fixture in `UI/Preview.swift` controls this cast.
+
+After building from this checkout, run the following from the project root. Use the bundled executable so Settings includes the version and app name. The preview command renders fictional records without starting a live watcher.
+
+```sh
+Scripts/build.sh --clean
+binary="dist/Pocket Hardhats.app/Contents/MacOS/PocketHardhats"
+"$binary" --preview "$PWD/.build/previews/en" --language en
+"$binary" --preview "$PWD/.build/previews/zh-Hans" --language zh-Hans
+```
+
+Review `team.gif`, `team-dark.gif`, corresponding stills, the collapsed view and both Settings images before copying them into `Docs/Previews/` and `Docs/Previews/zh-Hans/`.
+
+## Reproducing the original gallery
 
 Run these commands in the project root to generate the GIF and local inspection PNGs. They require macOS and the Swift toolchain.
 

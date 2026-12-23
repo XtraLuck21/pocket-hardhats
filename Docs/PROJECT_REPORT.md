@@ -1,64 +1,55 @@
 # Pocket Hardhats
 
-**Project report · v1.6.5 · macOS preview**
+**Project report · 1.7.1 · Native macOS preview**
 
-Swift · SwiftUI · AppKit · SQLite
+Pocket Hardhats puts a small construction crew in the Mac menu bar. Each project has a group, each session keeps its Codex title and each subagent can show a role. A click opens a 360-point popover with the current workers and their turn times.
 
-When several Codex sessions are active, a glance at the menu bar can tell you which one needs a reply. Each session keeps a familiar worker. The pose changes with the evidence available on this Mac.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Previews/team-dark.gif">
+  <img src="Previews/team.gif" width="360" alt="A question, an unread result and three busy workers in the fictional Moon Mail project">
+</picture>
 
-![A simulated project with a parent session and three subagents](Previews/team.gif)
+## Reading the crew
 
-*Animated example. The project, workers and activity shown here are fictional.*
+The [Moon Mail example](Previews/team.png) has one question, one unread result and three workers still running. The yellow sign takes priority in the menu bar. After you reply in Codex, the green check takes its place if the result is still unread. Once the unread count clears, the hardhat shows the number of running workers. A zero count is hidden.
 
-## A glance between tasks
-
-A developer starts a task in one project, switches to another and keeps working. A number beside the hardhat shows how many workers are active. When a supported question arrives, the number changes to a waiting count. One click reveals the project and session to revisit in Codex.
-
-The popover is about 360 points wide. It preserves session titles, nests subagents under their parent and displays a role when one is available. It prioritizes requests for input and keeps completed sessions in Recent. There are no productivity scores.
-
-## How much can a worker tell you?
-
-A worker keeps the same outfit across visits. Its action follows the latest supported evidence. A worker carrying bricks represents a file change. A worker with a shovel represents a web search. A worker jogging in place means the turn is active but the specific phase is unclear.
-
-| Signal | What the app can say | Limit |
+| State | How to read it | Evidence and limits |
 | --- | --- | --- |
-| Latest turn and timestamps | Running, Ended or Error | Ended includes an interrupted turn. It does not certify success. |
-| Outstanding structured question | Needs input | Plain text questions and approval requests are outside coverage. |
-| Open web search or file change | Researching or Building | File changes may include documentation. Short events can be missed. |
-| Open reasoning or agent message | Thinking or Writing | Only within a 15-second window. Completed items can produce a brief retrospective hint. |
-| Missing, stale or conflicting data | Unknown | The app avoids inferring activity from a title or an agent's role. |
+| **Needs Input** | Answer the question in Codex. The subtitle measures the current wait. | A supported asynchronous question is outstanding. Plain text questions and approval requests may be missed. |
+| **Ready** | Open the result in Codex. The timer has stopped. | A completed turn has a matching unread receipt. The popover never marks a result read. |
+| **Running** | The right-hand timer shows elapsed wall time, including any waits. | An open turn has fresh activity. Brief phases may finish before they can be observed. |
+| **Ended** | Choose Recent for the last turn’s duration. | A valid completion or interruption ended the turn. Success is not guaranteed. |
+| **Error / Unknown** | Check Codex for the outcome. | Failure is explicit. Missing, stale or conflicting evidence produces Unknown. |
 
-The artwork includes a magnifying glass for testing, reserved for offline previews. A command execution alone is insufficient to classify a live session as testing. See the [state-to-animation map](STATUS_MOTION.md).
+## A stable identity for each session
+
+Luna, Bolt and Mochi are fictional names in the documentation. Live sessions retain their original titles. Workers keep a trade while active, including when the label briefly changes to Thinking, Writing, Researching or Building. A magnifier can belong to any worker assigned the inspector trade. It provides no evidence that a test command is running.
+
+A right-click lets you choose a trade, change a helmet or use **Shuffle** to change the trade, helmet, skin tone and overalls in one step. Reset restores the original worker. Choices are local to the Mac and indexed by hashed session identifiers. The app offers English and Simplified Chinese, light and dark themes, Reduce Motion, a pause control and optional Dock visibility.
 
 ## Local data and privacy
 
-Live integration is **PARTIAL**. The app uses read-only queries against the local Codex session index and history. These are internal data structures that can change across versions. A local SQLite expression checks the shape of an asynchronous question and returns a timestamp. The app does not retrieve the question text or save conversation contents. Session and project names can still be sensitive. Close the popover before sharing your screen. The README animation uses fixed fictional records.
+Integration remains **PARTIAL**. Swift, SwiftUI and AppKit provide the interface. A read-only provider checks compatible local Codex SQLite metadata, including the most recent 30 eligible threads, active sessions and related workers. Older unrelated unread results can be missed. A structured-question check returns a timestamp without retrieving the question text. Pocket Hardhats stores no conversation contents, installs no hooks and sends no session data over the network. Close the popover before sharing your screen if project or session names are sensitive.
 
-The app does not install hooks or register itself to start at login. It supports English and Simplified Chinese, system or fixed appearance, reduced motion and optional Dock visibility.
+A prior sample found all 12 reasoning and message items complete at first observation. The [integration notes](INTEGRATION.md) explain why Running can span several phases. The [status guide](STATUS_MOTION.md) documents the evidence for each display.
 
-## Building and testing with agents
+## Tests and collaboration
 
-A lead coordinated three Codex subagents responsible for design, engineering and independent QA. The designer compared animation variants using the same four workers. The user chose an explicit mapping from activity to action. The team kept the original art and removed the competing idea of assigning decorative actions by identity.
+Design, engineering and QA agents worked in parallel with a lead integrating their work. The project moved from a pose for each tool toward stable trades after local observations showed that many live turns only exposed Running. The interactive demo was retired in 1.6.4. The README uses the same SwiftUI rows with isolated sample data.
 
-A user found that turning off Show in Dock made Settings disappear. The old test had brought the window back to the front before each click. With that helper removed, the old implementation reported a visible window while both the window and application had lost focus. Version 1.6.1 restored focus after the transition, but a user noticed a flash. New probes captured the brief focus loss on the previous build. Version 1.6.2 deferred removal until Settings closed. This kept focus steady, but the icon no longer followed the switch immediately.
+The 1.7.1 build passed 101 unit tests and 274 packaged checks. The later documentation regression brought the source suite to 102 tests. It checks the visible mix of statuses, worker identities, trade diversity and layout in both languages. See the [1.7.x QA report](QA_V2.md) and [collaboration record](EXPERIMENT_REPORT.md).
 
-On 1.6.2, QA passed 71 unit tests, 44 smoke assertions and 168 interaction assertions. Across eight switch-off observations in English and Simplified Chinese, 1,025 samples showed no window state gaps and no focus loss notifications were received. These checks use synthetic session records and AppKit state, without screen recording. A separate live check on one project confirmed the installed build could distinguish running and ended workers at the time of sampling. It did not establish reliable live detection of every phase.
+## Dock behavior
 
-Version 1.6.3 changes the Dock policy as soon as the switch is clicked. Settings briefly stays above other windows during the transition and returns to its normal level. macOS can still report a brief change of keyboard focus. The regression test checks window visibility, focus duration, policy, and a follow-up click independently. Across eight removals, QA found no visibility gaps in 977 samples. The longest measured interruption to keyboard focus was 36 ms. The window accepted the next click in every run.
-
-[QA results](QA.md) · [Collaboration report](EXPERIMENT_REPORT.md) · [Data source and evidence](INTEGRATION.md)
-
-Version 1.6.4 removes the interactive demo from both development and release builds. The app starts with read-only local monitoring. If data is unavailable it shows a retry action. Offline exports and isolated tests use immutable samples that cannot start a local watcher.
-
-Version 1.6.5 unifies the package and app identity and simplifies the footer. In a two-minute sample of one turn, all 12 reasoning and message items were complete when first observed. Running can therefore span multiple phases. The [observation notes](INTEGRATION.md) explain the scope and limits of this finding.
+Settings stays open when switching the Dock icon on or off. The menu bar remains available. After two visibility failures during 1.7.1 testing, the revised panel passed eight Dock hides with no visibility or focus gaps across 966 samples. The [earlier QA report](QA.md) records the previous approaches and their limitations.
 
 ## Try the preview
 
-The build targets macOS 14 and later. The tested package is for Apple silicon and is locally signed, without Developer ID signing or notarization. Build from source on a Mac with Xcode and the Swift toolchain.
+The source targets macOS 14 and later. Local builds were tested on Apple silicon and use an ad hoc signature without Developer ID signing or notarization. The earlier 1.6.5 download predates the trade and timer features. For the current experience, build from source on a Mac with Xcode and its command line tools.
 
 ```sh
 Scripts/build.sh --clean
 open "dist/Pocket Hardhats.app"
 ```
 
-Open the app to check local compatibility. See [installation and usage](INSTALL.md). The next validation priority is measuring which short-lived phases survive local sampling across Codex versions. Pocket Hardhats is an independent project.
+See [installation and usage](INSTALL.md) for upgrading an existing copy and reopening it from Finder. Pocket Hardhats is an independent project.

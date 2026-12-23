@@ -4,6 +4,8 @@ The local checkout is named `PocketHardhats/`. A default clone of `XtraLuck21/po
 
 The root [English README](../README.md) is the landing page. Its language link opens the [Simplified Chinese README](../README.zh-CN.md), which links back. The language of the running app is independent of these links.
 
+Both READMEs use `<picture>` with a dark-mode GIF and a light fallback. Keep the four Moon Mail animations, localized stills and Settings images together in [Previews](Previews/). See [rendering instructions](ART.md). The public 1.6.5 download link and the local 1.7.1 build are separate. Update release links only when matching release assets exist.
+
 The repository uses Swift Package Manager. The Swift package, executable target and source directory use `PocketHardhats`. The test target is `PocketHardhatsTests`. The macOS app displays Pocket Hardhats and uses `local.pockethardhats.companion`. The file lists below describe what Git can include. A local remote configuration does not publish files.
 
 | Path | Purpose |
