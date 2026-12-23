@@ -221,7 +221,7 @@ struct CrewView: View {
                 Button { store.toggleSession(session.id) } label: { content }
                     .help(name + text(" · Show or hide subagents", " · 点击展开或收起子代理"))
             } else {
-                content.help(name + " · " + note)
+                content.help(name + text(" · Right-click to customize", " · 右键自定义工人"))
             }
             if parent {
                 Button { store.toggleSession(session.id) } label: {
@@ -231,6 +231,9 @@ struct CrewView: View {
                 }
                 .accessibilityLabel(compact ? text("Show subagents", "展开子代理") : text("Hide subagents", "收起子代理"))
             }
+        }
+        .overlay {
+            if store.hasLocalProvider { WorkerMenu(store: store, worker: worker) }
         }
         .background(worker.activity == .waiting || hint ? highlight : Color.clear,
                     in: RoundedRectangle(cornerRadius: 11))

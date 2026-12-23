@@ -278,7 +278,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         func settle(_ ms: Int = 350) async { try? await Task.sleep(for: .milliseconds(ms)) }
         // Only deliver mouse events to this instance's popover. No AX permissions or global input.
-        func click(_ x: CGFloat, _ y: CGFloat) async {
+        func click(_ x: CGFloat, _ y: CGFloat, right: Bool = false) async {
             lastPoint = CGPoint(x: x, y: y)
             // Wait for the hosting view to finish resizing after a state transition.
             // Do not retry clicks, which could toggle an already changed control.
@@ -296,7 +296,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             view.layoutSubtreeIfNeeded()
             let pt = view.convert(CGPoint(x: x, y: view.isFlipped ? y : view.bounds.height - y), to: nil)
             // Enqueue the pair together in down/up order, ahead of queued hover events.
-            for type in [NSEvent.EventType.leftMouseUp, .leftMouseDown] {
+            for type: NSEvent.EventType in (right ? [.rightMouseUp, .rightMouseDown] : [.leftMouseUp, .leftMouseDown]) {
                 let event = NSEvent.mouseEvent(with: type, location: pt, modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                     context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
@@ -314,6 +314,38 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         check(store.collapsed.count == 1 && popover.contentSize.height == 136, "mouse collapse")
         await click(84, 70)
         check(store.collapsed.isEmpty && popover.contentSize.height == initialHeight, "mouse expand")
+        if let worker = store.visibleGroups.first?.sessions.first?.workers.first {
+            let original = store.appearance(for: worker)
+            let trade = store.occupation(for: worker)
+            var captured: NSMenu?
+            let observer = NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)
+                .sink { notice in
+                    guard let menu = notice.object as? NSMenu, menu.numberOfItems == 5,
+                          menu.items.first?.submenu != nil else { return }
+                    captured = menu
+                    menu.perform(#selector(NSMenu.cancelTrackingWithoutAnimation), with: nil, afterDelay: 0,
+                                 inModes: [.eventTracking, .default])
+                }
+            await click(42, 119, right: true)
+            observer.cancel()
+            guard let menu = captured, let jobs = menu.items[0].submenu,
+                  let looks = menu.items[1].submenu else { check(false, "worker context menu"); return }
+            let next = Occupation.allCases.firstIndex(where: { $0 != trade })!
+            jobs.performActionForItem(at: 2 + next)
+            check(store.occupation(for: worker) == Occupation.allCases[next], "select trade")
+            let color = (original + 1) % 8
+            looks.performActionForItem(at: color)
+            check(store.appearance(for: worker) % 8 == color, "select helmet")
+            menu.performActionForItem(at: 2)
+            check(store.appearance(for: worker) % 8 != color, "shuffle worker")
+            let style = store.appearance(for: worker)
+            jobs.performActionForItem(at: 0)
+            check(store.occupation(for: worker) == trade && store.appearance(for: worker) == style, "automatic trade")
+            menu.performActionForItem(at: 4)
+            check(store.appearance(for: worker) == original && store.collapsedSessions.isEmpty && popover.isShown,
+                  "restore worker without collapsing family")
+            print("worker menu: trade, helmet, shuffle, automatic and reset passed")
+        }
         if !store.reduced {
             await click(293, store.size.height - 24)
             check(!store.moving && clock.frame == 0, "mouse pause")

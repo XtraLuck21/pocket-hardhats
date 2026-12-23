@@ -18,6 +18,7 @@ final class CrewStore: ObservableObject {
     private lazy var watcher = ActivityWatcher(home: home) { [weak self] in self?.refresh() }
     var onChange: (() -> Void)?
     let turnClock = TurnClock()
+    var hasLocalProvider: Bool { local != nil }
     var moving: Bool { !paused && !reduced }
 
     init(project: String?, home: URL = LocalProvider.defaultHome,
