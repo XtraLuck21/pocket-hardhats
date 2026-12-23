@@ -56,6 +56,37 @@ struct Worker: Identifiable, Equatable, Sendable {
     var usesFallbackName = false
     var agentRole: String? = nil
     var subagentSource = false
+    var turnStartedAt: TimeInterval? = nil
+    var turnEndedAt: TimeInterval? = nil
+    var waitingSince: TimeInterval? = nil
+    var isReady = false
+
+    /// A turn spans the full wall-clock interval, including any wait for input.
+    func durationText(at now: TimeInterval, in language: CrewLanguage) -> String? {
+        guard let start = turnStartedAt, start > 0, now.isFinite else { return nil }
+        if active {
+            guard turnEndedAt == nil else { return nil }
+            return Self.interval(now - start, language)
+        }
+        guard activity == .idle || activity == .error, let end = turnEndedAt,
+              end <= now else { return nil }
+        return Self.interval(end - start, language)
+    }
+
+    func waitingText(at now: TimeInterval, in language: CrewLanguage) -> String? {
+        guard activity == .waiting, let start = turnStartedAt, start > 0,
+              turnEndedAt == nil, let asked = waitingSince, asked >= start else { return nil }
+        return Self.interval(now - asked, language)
+    }
+
+    private static func interval(_ delta: TimeInterval, _ language: CrewLanguage) -> String? {
+        guard delta >= 0, delta < Double(Int.max) else { return nil }
+        let t = Int(delta)
+        if t < 60 { return language.text("\(t)s", "\(t) 秒") }
+        let suffix = String(format: "%02d", (t < 3600 ? t : t / 60) % 60)
+        if t < 3600 { return language.text("\(t/60)m \(suffix)s", "\(t/60) 分 \(suffix) 秒") }
+        return language.text("\(t/3600)h \(suffix)m", "\(t/3600) 小时 \(suffix) 分")
+    }
 
     var seed: Int {
         // Swift's built-in hash changes between launches.

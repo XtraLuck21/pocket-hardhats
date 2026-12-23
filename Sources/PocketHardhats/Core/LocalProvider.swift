@@ -281,10 +281,17 @@ private struct SessionIndex {
 private struct Evidence {
     let activity: Activity
     let recent: Activity?
+    let startedAt: TimeInterval?
+    let endedAt: TimeInterval?
+    let waitingSince: TimeInterval?
     var active: Bool { activity.working || activity == .waiting }
 
-    init(_ activity: Activity, recent: Activity? = nil) {
+    init(_ activity: Activity, startedAt: TimeInterval? = nil, endedAt: TimeInterval? = nil,
+         waitingSince: TimeInterval? = nil, recent: Activity? = nil) {
         self.activity = activity
+        self.startedAt = startedAt
+        self.endedAt = endedAt
+        self.waitingSince = waitingSince
         self.recent = recent
     }
 
@@ -293,6 +300,9 @@ private struct Evidence {
         result.activity = activity
         result.isRunning = activity.working
         result.recentPhase = recent
+        result.turnStartedAt = startedAt
+        result.turnEndedAt = endedAt
+        result.waitingSince = waitingSince
         return result
     }
 }
@@ -477,7 +487,7 @@ private final class Rows {
         switch text(0) {
         case "completed", "interrupted", "failed":
             guard let end = timestamp(2), end >= start, end <= now else { return unknown }
-            return Evidence(text(0) == "failed" ? .error : .idle)
+            return Evidence(text(0) == "failed" ? .error : .idle, startedAt: start, endedAt: end)
         case "inProgress":
             guard sqlite3_column_type(statement, 2) == SQLITE_NULL else { return unknown }
             // Fresh evidence must belong to this turn. A rename or pin in the
@@ -487,19 +497,21 @@ private final class Rows {
             // Allow an explicit outstanding question to outlive the normal ten-minute
             // heartbeat. Expire unconfirmed abandoned turns after a day.
             if let asked = timestamp(7), asked >= start, asked <= now,
-               now - max(asked, latest) <= 86_400 { return Evidence(.waiting) }
+               now - max(asked, latest) <= 86_400 {
+                return Evidence(.waiting, startedAt: start, waitingSince: asked)
+            }
             guard now - latest <= 600 else { return unknown }
-            let running = Evidence(.running)
+            let running = Evidence(.running, startedAt: start)
             guard let began = timestamp(5), began >= start else { return running }
             let unfinished = sqlite3_column_type(statement, 6) == SQLITE_NULL
             switch text(3) {
             case "reasoning", "agentMessage":
                 let phase: Activity = text(3) == "reasoning" ? .thinking : .generating
-                if unfinished { return now - began <= 15 ? Evidence(phase) : running }
+                if unfinished { return now - began <= 15 ? Evidence(phase, startedAt: start) : running }
                 guard let end = timestamp(6), end >= began, now - end <= 15 else { return running }
-                return Evidence(.running, recent: phase)
-            case "webSearch" where unfinished && now - began <= 600: return Evidence(.researching)
-            case "fileChange" where unfinished && now - began <= 600: return Evidence(.implementing)
+                return Evidence(.running, startedAt: start, recent: phase)
+            case "webSearch" where unfinished && now - began <= 600: return Evidence(.researching, startedAt: start)
+            case "fileChange" where unfinished && now - began <= 600: return Evidence(.implementing, startedAt: start)
             default: return running
             }
         default: return unknown
