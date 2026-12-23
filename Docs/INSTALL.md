@@ -6,9 +6,9 @@
 
 For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
 
-The 1.7.1 source build and the 1.6.5 download target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The [1.7.1 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. If you have the disk image, open `PocketHardhats-1.7.1.dmg` for the local build or `PocketHardhats-1.6.5.dmg` for the earlier release. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. Open `PocketHardhats-1.7.1.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 

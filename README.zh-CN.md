@@ -30,18 +30,20 @@
 
 ## 在 Mac 上使用
 
-**从源码构建 1.7.1** 可体验上图的工种、计时和未读提醒。需要 macOS 14 或更高版本、Xcode 及其命令行工具。已在 Apple 芯片的 Mac 上测试。在包含 `Package.swift` 的目录运行以下命令。
+[**下载口袋工地 1.7.1（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
+
+需要 macOS 14 或更高版本。先退出旧版，打开安装盘，将应用拖入“应用程序”或个人目录 `~/Applications`。打开后点菜单栏的安全帽，在齿轮菜单的 **Language** 中选择「简体中文」。
+
+本版使用本地临时签名，未经 Apple Developer ID 签名和公证。macOS 可能在首次打开时拦截下载的副本，请先查看安装说明。
+
+### 从源码构建
+
+安装 Xcode 和命令行工具后，在包含 `Package.swift` 的目录执行以下命令。
 
 ```sh
 Scripts/build.sh --clean
 open "dist/Pocket Hardhats.app"
 ```
-
-默认界面为英文。点齿轮，在 **Language** 中选择「简体中文」。如需长期使用，可将应用拷贝到 `~/Applications`，之后从 Finder 双击打开。
-
-[下载早期预览版 1.6.5（Apple 芯片 DMG）](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
-
-1.6.5 安装包尚未包含上图中的工种、计时和未读提醒。预览版采用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。
 
 ## 数据和隐私
 

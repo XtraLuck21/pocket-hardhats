@@ -18,7 +18,7 @@
 
 ## 安装和重新打开
 
-1. 随附应用面向 Apple 芯片，最低系统版本设置为 macOS 14，在 macOS 26.6 上实测。双击本地构建的 `dist/PocketHardhats-1.7.1.dmg` 或此前发布的 `PocketHardhats-1.6.5.dmg`，把左侧 **Pocket Hardhats** 拖到右侧“应用程序”（`/Applications`）。仅为自己安装时，在 Finder 按 ⇧⌘G 前往 `~/Applications`，将应用拖到这个目录即可。二选一，拷贝完成后推出安装盘。已有个人安装版时无需重复安装。
+1. 随附应用面向 Apple 芯片，最低系统版本设置为 macOS 14，在 macOS 26.6 上实测。打开[口袋工地 1.7.1 安装盘](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg)，把左侧 **Pocket Hardhats** 拖到右侧“应用程序”（`/Applications`）。仅为自己安装时，在 Finder 按 ⇧⌘G 前往 `~/Applications`，将应用拖到这个目录即可。二选一，拷贝完成后推出安装盘。已有个人安装版时无需重复安装。
 2. 从安装位置双击 **Pocket Hardhats**，或按 ⌘空格搜索 **Pocket Hardhats** 并回车。启动会自动弹出 Pocket Hardhats，运行时重新打开也会展开。屏幕右上角会出现像素安全帽。默认只显示菜单栏图标。点外部收起后继续监测，点击安全帽再次展开。菜单栏过满时可先退出全屏或腾出菜单栏空间。
 3. 菜单栏一次只显示一种计数，按「等你回复 → 待查看 → 运行中」排序。点开安全帽可以同时看到三种状态，参见[月球邮局动图](Previews/zh-Hans/team.gif)。点击项目名称可折叠项目，点击主会话可收起子代理。通过「查看最近」可查看已结束、出错或状态未知的会话。
 4. 窗口中只展示本机记录。若会话名或项目名涉及隐私，共享屏幕前请收起弹窗。对外展示时可以使用仅含虚构会话的[动图](Previews/zh-Hans/team.gif)。

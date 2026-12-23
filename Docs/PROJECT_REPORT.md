@@ -45,7 +45,7 @@ Settings stays open when switching the Dock icon on or off. The menu bar remains
 
 ## Try the preview
 
-The source targets macOS 14 and later. Local builds were tested on Apple silicon and use an ad hoc signature without Developer ID signing or notarization. The earlier 1.6.5 download predates the trade and timer features. For the current experience, build from source on a Mac with Xcode and its command line tools.
+The source targets macOS 14 and later. Local builds were tested on Apple silicon and use an ad hoc signature without Developer ID signing or notarization. Download the [1.7.1 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.7.1) or build from source on a Mac with Xcode and its command line tools.
 
 ```sh
 Scripts/build.sh --clean

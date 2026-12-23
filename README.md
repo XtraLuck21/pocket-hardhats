@@ -30,18 +30,20 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Try it on your Mac
 
-**Build 1.7.1 from source** for the trades, timers and unread flags shown above. Requires macOS 14 or later, Xcode and its command line tools. Tested on Apple silicon. Run these commands in the folder containing `Package.swift`.
+[**Download Pocket Hardhats 1.7.1 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg) · [Installation and first launch](Docs/INSTALL.md)
+
+Requires macOS 14 or later. Quit the previous version, open the disk image and drag the app into Applications or `~/Applications`. Launch it and click the hardhat in the menu bar. Open Settings to switch between English and Simplified Chinese.
+
+This build uses an ad hoc signature. It has no Apple Developer ID signature or notarization. macOS may block first launch. See the installation guide before opening a downloaded copy.
+
+### Build from source
+
+Install Xcode and its command line tools, then run these commands in the folder containing `Package.swift`.
 
 ```sh
 Scripts/build.sh --clean
 open "dist/Pocket Hardhats.app"
 ```
-
-The app starts in English. Open Settings from the gear to change the language. For a personal installation, copy the app to `~/Applications` and reopen it from Finder.
-
-[Download the earlier 1.6.5 preview for Apple silicon (DMG)](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.6.5/PocketHardhats-1.6.5.dmg) · [Installation and first launch](Docs/INSTALL.md)
-
-The 1.6.5 download predates trades, timers and unread flags. Preview builds use an ad hoc signature and have no Apple notarization. macOS may block a downloaded copy on first open.
 
 ## What the app can see
 
