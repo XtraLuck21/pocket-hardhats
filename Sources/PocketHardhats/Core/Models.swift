@@ -41,7 +41,7 @@ enum Activity: String, CaseIterable, Sendable {
     func label(in language: CrewLanguage) -> String {
         switch self {
         case .researching: language.text("Researching", "查资料")
-        case .implementing: language.text("Building", "写代码")
+        case .implementing: language.text("Building", "修改文件")
         case .testing: language.text("Testing", "测试中")
         case .waiting: language.text("Needs input", "等你回复")
         case .idle: language.text("Ended", "已结束")

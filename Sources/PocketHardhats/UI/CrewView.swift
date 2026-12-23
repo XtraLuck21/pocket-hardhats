@@ -27,8 +27,12 @@ private struct ElapsedLabel: View {
     var waiting = false
 
     var body: some View {
-        if waiting, let elapsed = worker.waitingText(at: clock.now, in: language) {
-            Text(language.text("Waiting \(elapsed)", "已等 \(elapsed)")).monospacedDigit()
+        if waiting {
+            if let elapsed = worker.waitingText(at: clock.now, in: language) {
+                Text(language.text("Waiting \(elapsed)", "已等 \(elapsed)")).monospacedDigit()
+            } else {
+                Text(language.text("Reply in Codex", "请在 Codex 回复"))
+            }
         } else if let elapsed = worker.durationText(at: worker.active ? clock.now : Date().timeIntervalSince1970, in: language) {
             Text(elapsed).monospacedDigit()
                 .accessibilityLabel(language.text("Turn duration \(elapsed)", "本轮用时 \(elapsed)"))
@@ -241,7 +245,7 @@ struct CrewView: View {
 
     private func subtitle(_ worker: Worker, session: CrewSession) -> String {
         if worker.ready {
-            let unread = text("Unread in Codex", "在 Codex 中查看结果")
+            let unread = text("Unread in Codex", "在 Codex 查看")
             return worker.parentID != nil || worker.subagentSource ? worker.subagentRole(in: language) + " · " + unread : unread
         }
         if worker.parentID != nil || worker.subagentSource { return worker.subagentRole(in: language) }
@@ -249,7 +253,7 @@ struct CrewView: View {
         if session.workers.count > 1 {
             let n = session.workers.count - 1
             let count = text("\(n) \(n == 1 ? "subagent" : "subagents")", "\(n) 个子代理")
-            return count + " · " + text("\(session.activeCount) active", "全组 \(session.activeCount) 人活跃")
+            return count + " · " + text("\(session.activeCount) of \(n + 1) active", "全组 \(session.activeCount) 人活跃")
         }
         return worker.activity == .running ? store.occupation(for: worker).label(in: language) : detail(worker)
     }
