@@ -121,11 +121,15 @@ struct Worker: Identifiable, Equatable, Sendable {
         }
     }
 
+    func subagentRole(in language: CrewLanguage) -> String {
+        let leaf = agentPath?.split(separator: "/").last.map(String.init)
+        return roleTitle(agentRole, in: language) ?? roleTitle(leaf, in: language)
+            ?? language.text("Subagent", "子代理")
+    }
+
     func subagentSubtitle(in language: CrewLanguage) -> String? {
         guard parentID != nil || subagentSource else { return nil }
-        let leaf = agentPath?.split(separator: "/").last.map(String.init)
-        let title = roleTitle(agentRole, in: language) ?? roleTitle(leaf, in: language)
-            ?? language.text("Subagent", "子代理")
+        let title = subagentRole(in: language)
         if activity == .waiting {
             return title + language.text(" · Reply in Codex", " · 请在 Codex 回复")
         }

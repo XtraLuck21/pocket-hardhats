@@ -16,6 +16,7 @@ final class CrewStore: ObservableObject {
     private let home: URL
     private lazy var watcher = ActivityWatcher(home: home) { [weak self] in self?.refresh() }
     var onChange: (() -> Void)?
+    let turnClock = TurnClock()
     var moving: Bool { !paused && !reduced }
 
     init(project: String?, home: URL = LocalProvider.defaultHome,
@@ -115,4 +116,29 @@ final class CrewStore: ObservableObject {
 
 final class AnimationClock: ObservableObject {
     @Published var frame = 0
+}
+
+/// Shared by time labels only. The clock never polls SQLite or drives animation.
+@MainActor
+final class TurnClock: ObservableObject {
+    @Published var now = Date().timeIntervalSince1970
+    private var timer: Timer?
+
+    func run(_ needed: Bool) {
+        guard needed else {
+            timer?.invalidate()
+            timer = nil
+            return
+        }
+        guard timer == nil else { return }
+        now = Date().timeIntervalSince1970
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.now = Date().timeIntervalSince1970 }
+        }
+        timer.tolerance = 0.1
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    deinit { timer?.invalidate() }
 }

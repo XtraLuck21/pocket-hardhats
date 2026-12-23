@@ -17,6 +17,23 @@ private struct AnimatedWorker: View {
     }
 }
 
+private struct ElapsedLabel: View {
+    let worker: Worker
+    let language: CrewLanguage
+    @ObservedObject var clock: TurnClock
+    var waiting = false
+
+    var body: some View {
+        if waiting, let elapsed = worker.waitingText(at: clock.now, in: language) {
+            Text(language.text("Waiting \(elapsed)", "已等 \(elapsed)")).monospacedDigit()
+        } else if let elapsed = worker.durationText(at: worker.active ? clock.now : Date().timeIntervalSince1970, in: language) {
+            Text(elapsed).monospacedDigit()
+                .accessibilityLabel(language.text("Turn duration \(elapsed)", "本轮用时 \(elapsed)"))
+                .help(language.text("Total turn duration, including waits", "本轮总用时，含等待时间"))
+        }
+    }
+}
+
 struct CrewView: View {
     @ObservedObject var store: CrewStore
     let clock: AnimationClock
@@ -99,7 +116,10 @@ struct CrewView: View {
                 Text(unavailable || !hasRecords ? note :
                         text("No active sessions", "暂未检测到活跃会话")).fontWeight(.medium)
                 if hasRecords && !unavailable, let latest = store.snapshot.workers.first {
-                    Text(text("Latest  ", "最近  ") + latest.displayName(in: language) + " · " + latest.label(in: language)).foregroundStyle(muted)
+                    HStack(spacing: 4) {
+                        Text(text("Latest  ", "最近  ") + latest.displayName(in: language) + " · " + latest.label(in: language))
+                        ElapsedLabel(worker: latest, language: language, clock: store.turnClock).fixedSize()
+                    }.foregroundStyle(muted)
                         .font(.system(size: 12)).truncationMode(.middle).padding(.horizontal, 12)
                 } else {
                     Text(text("Monitoring retries automatically.", "监控会自动重试")).foregroundStyle(muted).font(.system(size: 12))
@@ -162,14 +182,29 @@ struct CrewView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(name).font(.system(size: 14, weight: .semibold))
                         .truncationMode(.middle)
-                    Text(subtitle(worker, session: session)).font(.system(size: 12))
-                        .minimumScaleFactor(child ? 0.85 : 1)
-                        .foregroundStyle(muted).truncationMode(.tail)
+                    HStack(spacing: 4) {
+                        if worker.activity == .waiting && worker.waitingSince != nil {
+                            if child {
+                                Text(worker.subagentRole(in: language) + " ·").truncationMode(.tail)
+                            }
+                            ElapsedLabel(worker: worker, language: language, clock: store.turnClock, waiting: true)
+                                .layoutPriority(1)
+                        } else {
+                            Text(subtitle(worker, session: session)).truncationMode(.tail)
+                        }
+                    }
+                    .font(.system(size: 12)).minimumScaleFactor(0.85).foregroundStyle(muted)
                 }
                 Spacer(minLength: 0)
-                Text(hint ? language.waiting(session.waiting) : worker.label(in: language))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(hint ? amber : statusColor(worker)).fixedSize()
+                VStack(alignment: .trailing, spacing: 5) {
+                    Text(hint ? language.waiting(session.waiting) : worker.label(in: language))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(hint ? amber : statusColor(worker))
+                    if !hint, worker.turnStartedAt != nil {
+                        ElapsedLabel(worker: worker, language: language, clock: store.turnClock)
+                            .font(.system(size: 11)).foregroundStyle(muted)
+                    }
+                }.fixedSize()
             }
             .padding(.leading, 5).padding(.trailing, parent ? 2 : 11).frame(height: 64)
             .contentShape(Rectangle()).accessibilityElement(children: .combine)

@@ -225,6 +225,12 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             timer.tolerance = 0.5
             polling = timer
         }
+        store.turnClock.run(popover.isShown && store.visibleGroups.contains { group in
+            !store.collapsed.contains(group.id) && group.sessions.contains { session in
+                let count = store.collapsedSessions.contains(session.id) ? 1 : session.workers.count
+                return session.workers.prefix(count).contains { $0.active && $0.turnStartedAt != nil }
+            }
+        })
         let liveMotion = primary.map { $0.active || $0.activity == .error } ?? false
         let animate = store.moving && (popover.isShown || liveMotion)
         let interval = popover.isShown ? 1.0/6 : 0.5
