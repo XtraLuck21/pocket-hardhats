@@ -1,4 +1,5 @@
 import SwiftUI
+import CryptoKit
 
 @MainActor
 final class CrewStore: ObservableObject {
@@ -30,6 +31,100 @@ final class CrewStore: ObservableObject {
         // An injected snapshot is permanent. Never resolve or watch a Codex database for it.
         local = initialSnapshot == nil ? LocalProvider(home: home, project: project) : nil
         snapshot = initialSnapshot ?? Self.loading
+        if let data = defaults?.data(forKey: Self.crewKey),
+           let saved = try? JSONDecoder().decode([String: Assignment].self, from: data) {
+            assignments = saved
+        }
+        assign(snapshot.workers)
+    }
+
+
+    private struct Assignment: Codable {
+        let automatic: Occupation
+        var selected: Occupation?
+        var style: Int?
+    }
+
+    private static let crewKey = "PocketHardhats.assignments.v1"
+    private var assignments: [String: Assignment] = [:]
+    private var keys: [String: String] = [:]
+
+    private func key(_ worker: Worker) -> String {
+        if let cached = keys[worker.id] { return cached }
+        let digest = Data(SHA256.hash(data: Data(worker.id.utf8))).base64EncodedString()
+        keys[worker.id] = digest
+        return digest
+    }
+
+    private func saveCrew() {
+        guard let defaults, let data = try? JSONEncoder().encode(assignments) else { return }
+        defaults.set(data, forKey: Self.crewKey)
+    }
+
+    // Balance new workers against their active peers. Never reassign an existing worker.
+    private func assign(_ workers: [Worker]) {
+        var changed = false
+        for group in Dictionary(grouping: workers, by: \.project).values {
+            var counts: [Occupation: Int] = [:]
+            for live in [true, false] {
+                let cohort = group.filter { $0.active == live }
+                for member in cohort where assignments[key(member)] != nil {
+                    counts[occupation(for: member), default: 0] += 1
+                }
+                for member in cohort.sorted(by: { $0.id < $1.id }) where assignments[key(member)] == nil {
+                    let all = Occupation.allCases
+                    let minimum = all.map { counts[$0, default: 0] }.min() ?? 0
+                    let choices = all.filter { counts[$0, default: 0] == minimum }
+                    let job = choices[member.seed % choices.count]
+                    assignments[key(member)] = Assignment(automatic: job)
+                    counts[job, default: 0] += 1
+                    changed = true
+                }
+            }
+        }
+        if changed { saveCrew() }
+    }
+
+    func automaticOccupation(for worker: Worker) -> Occupation {
+        assignments[key(worker)]?.automatic ?? Occupation.allCases[worker.seed % Occupation.allCases.count]
+    }
+
+    func manualOccupation(for worker: Worker) -> Occupation? { assignments[key(worker)]?.selected }
+
+    func occupation(for worker: Worker) -> Occupation {
+        manualOccupation(for: worker) ?? automaticOccupation(for: worker)
+    }
+
+    func appearance(for worker: Worker) -> Int {
+        if let style = assignments[key(worker)]?.style, (0..<96).contains(style) { return style }
+        return worker.seed % 96
+    }
+
+    private func customize(_ worker: Worker, edit: (inout Assignment) -> Void) {
+        let id = key(worker)
+        guard var value = assignments[id] else { return }
+        edit(&value)
+        objectWillChange.send()
+        assignments[id] = value
+        saveCrew()
+    }
+
+    func setOccupation(_ occupation: Occupation?, for worker: Worker) {
+        customize(worker) { $0.selected = occupation }
+    }
+
+    func setAppearance(_ style: Int?, for worker: Worker) {
+        guard style.map({ (0..<96).contains($0) }) ?? true else { return }
+        customize(worker) { $0.style = style }
+    }
+
+    func shuffleAppearance(for worker: Worker) {
+        let hat = appearance(for: worker) % 8
+        setAppearance(Int.random(in: 0..<12) * 8 + (hat + Int.random(in: 1..<8)) % 8, for: worker)
+    }
+
+    func resetWorker(_ worker: Worker) {
+        customize(worker) { $0.style = nil; $0.selected = nil }
     }
 
     private static let loading = Snapshot(workers: [], message: .loading)
@@ -64,6 +159,7 @@ final class CrewStore: ObservableObject {
         }
         collapsed.formIntersection(next.workers.map(\.project))
         collapsedSessions.formIntersection(next.workers.map(\.id))
+        assign(next.workers)
         snapshot = next
         onChange?()
     }

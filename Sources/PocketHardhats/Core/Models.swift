@@ -16,6 +16,22 @@ enum CrewLanguage: String, CaseIterable, Sendable {
     func running(_ count: Int) -> String { text("\(count) running", "\(count) 人运行中") }
 }
 
+/// A visual assignment never implies a particular kind of Codex work.
+enum Occupation: String, CaseIterable, Codable, Sendable {
+    case digger, bricklayer, carpenter, drafter, inspector, hauler
+
+    func label(in language: CrewLanguage) -> String {
+        switch self {
+        case .digger: language.text("Digger", "挖掘工")
+        case .bricklayer: language.text("Bricklayer", "砌砖工")
+        case .carpenter: language.text("Carpenter", "木工")
+        case .drafter: language.text("Drafter", "制图员")
+        case .inspector: language.text("Inspector", "检查员")
+        case .hauler: language.text("Hauler", "搬运工")
+        }
+    }
+}
+
 enum Activity: String, CaseIterable, Sendable {
     case researching, implementing, testing, waiting, idle, error, unknown
     case running, thinking, generating
