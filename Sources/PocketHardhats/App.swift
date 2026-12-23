@@ -254,13 +254,14 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     private func tick() {
-        if popover.isShown { clock.frame = clock.frame % 12 + 1 }
+        if popover.isShown { clock.frame = clock.frame % CrewArt.occupationFrames + 1 }
         menuPhase = (menuPhase + 1) % 12
         drawMenu()
     }
 
     private func drawMenu() {
-        item.button?.image = CrewArt.menuImage(activity: store.snapshot.primary?.activity ?? .unknown, frame: menuPhase)
+        item.button?.image = CrewArt.menuImage(activity: store.snapshot.primary?.activity ?? .unknown, frame: menuPhase,
+                                              ready: store.snapshot.primary?.ready == true)
     }
 
     private func runInteractions(_ button: NSStatusBarButton) async {

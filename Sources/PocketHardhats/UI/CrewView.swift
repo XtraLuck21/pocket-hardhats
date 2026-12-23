@@ -10,10 +10,13 @@ private extension Color {
 
 private struct AnimatedWorker: View {
     let worker: Worker
+    let style: Int
+    let occupation: Occupation
     @ObservedObject var clock: AnimationClock
     var body: some View {
-        WorkerSprite(activity: worker.activity, seed: worker.seed,
-                     frame: clock.frame == 0 ? 0 : clock.frame + worker.seed % 5)
+        let phase = clock.frame == 0 ? 0 : clock.frame + worker.seed % CrewArt.occupationFrames
+        WorkerSprite(activity: worker.activity.working || (worker.activity == .unknown && worker.isRunning) ? .running : worker.activity,
+                     seed: style, frame: phase, occupation: occupation, ready: worker.ready)
     }
 }
 
@@ -183,7 +186,8 @@ struct CrewView: View {
                     .padding(.leading, 12).padding(.trailing, 5)
             }
             let content = HStack(spacing: 9) {
-                AnimatedWorker(worker: worker, clock: clock)
+                AnimatedWorker(worker: worker, style: store.appearance(for: worker),
+                               occupation: store.occupation(for: worker), clock: clock)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(name).font(.system(size: 14, weight: .semibold))
                         .truncationMode(.middle)
@@ -237,19 +241,14 @@ struct CrewView: View {
             let unread = text("Unread in Codex", "在 Codex 中查看结果")
             return worker.parentID != nil || worker.subagentSource ? worker.subagentRole(in: language) + " · " + unread : unread
         }
-        if let role = worker.subagentSubtitle(in: language) { return role }
+        if worker.parentID != nil || worker.subagentSource { return worker.subagentRole(in: language) }
         if worker.activity == .waiting { return text("Reply in Codex", "请回到 Codex 回复") }
-        let last: String? = switch worker.recentPhase {
-        case .thinking: text("Just thought", "刚才思考")
-        case .generating: text("Just wrote", "刚才输出")
-        default: nil
-        }
         if session.workers.count > 1 {
             let n = session.workers.count - 1
             let count = text("\(n) \(n == 1 ? "subagent" : "subagents")", "\(n) 个子代理")
-            return count + " · " + (last ?? text("\(session.activeCount) active", "全组 \(session.activeCount) 人活跃"))
+            return count + " · " + text("\(session.activeCount) active", "全组 \(session.activeCount) 人活跃")
         }
-        return last ?? detail(worker)
+        return worker.activity == .running ? store.occupation(for: worker).label(in: language) : detail(worker)
     }
 
     private func statusColor(_ worker: Worker) -> Color {

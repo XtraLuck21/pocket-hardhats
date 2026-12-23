@@ -5,10 +5,21 @@ struct WorkerSprite: View {
     let activity: Activity
     let seed: Int
     let frame: Int
+    let occupation: Occupation?
+    let ready: Bool
     @Environment(\.colorScheme) private var scheme
 
+    init(activity: Activity, seed: Int, frame: Int, occupation: Occupation? = nil, ready: Bool = false) {
+        self.activity = activity
+        self.seed = seed
+        self.frame = frame
+        self.occupation = occupation
+        self.ready = ready
+    }
+
     var body: some View {
-        Image(decorative: CrewArt.workerImage(activity: activity, seed: seed, frame: frame, dark: scheme == .dark),
+        Image(decorative: CrewArt.workerImage(activity: activity, seed: seed, frame: frame, dark: scheme == .dark,
+                                              occupation: occupation, ready: ready),
               scale: 1, orientation: .up)
             .interpolation(.none)
             .resizable()
@@ -30,18 +41,25 @@ enum CrewArt {
         return cache
     }()
 
-    static func workerImage(activity: Activity, seed: Int, frame: Int, dark: Bool = false) -> CGImage {
+    static let occupationFrames = 48
+
+    static func workerImage(activity: Activity, seed: Int, frame: Int, dark: Bool = false,
+                            occupation: Occupation? = nil, ready: Bool = false) -> CGImage {
         let style = Int(seed.magnitude % 96)
-        let phase = Int(frame.magnitude % 12)
-        let key = "\(style)-\(activity.rawValue)-\(phase)-\(dark)" as NSString
+        // A trade is decorative. It never replaces evidence about a specific activity.
+        let trade = activity == .running && !ready ? occupation : nil
+        let phase = Int(frame.magnitude % UInt(trade == nil ? 12 : occupationFrames))
+        let pose = ready ? "ready" : trade?.rawValue ?? activity.rawValue
+        let key = "\(style)-\(pose)-\(phase)-\(dark)" as NSString
         if let image = cache.object(forKey: key) { return image }
-        let image = Painter(style: style, phase: phase).draw(activity, dark: dark)
+        let painter = Painter(style: style, phase: phase % 12)
+        let image = painter.draw(activity, dark: dark, occupation: trade, frame: phase, ready: ready)
         cache.setObject(image, forKey: key)
         return image
     }
 
-    static func menuImage(activity: Activity, frame: Int) -> NSImage {
-        let image = NSImage(cgImage: Painter.menu(activity, Int(frame.magnitude % 12)),
+    static func menuImage(activity: Activity, frame: Int, ready: Bool = false) -> NSImage {
+        let image = NSImage(cgImage: Painter.menu(activity, Int(frame.magnitude % 12), ready: ready),
                             size: NSSize(width: 18, height: 18))
         image.isTemplate = true
         return image
@@ -439,7 +457,19 @@ private final class Painter {
         }
     }
 
-    func draw(_ activity: Activity, dark: Bool) -> CGImage {
+    func draw(_ activity: Activity, dark: Bool, occupation: Occupation?, frame: Int, ready: Bool) -> CGImage {
+        if ready {
+            finish()
+        } else if let occupation {
+            work(occupation, frame: frame)
+        } else {
+            signal(activity)
+        }
+        if dark { g.liftEdges(ink) }
+        return g.image
+    }
+
+    private func signal(_ activity: Activity) {
         let y = (t == 6 || t == 7) ? 3 : 2
         switch activity {
         case .running: hustle()
@@ -463,13 +493,12 @@ private final class Painter {
                 glove(17, y + 17)
             }
         }
-        if dark { g.liftEdges(ink) }
-        return g.image
     }
 
     // A separate 1-bit motif keeps the hard hat legible on translucent menu bars.
-    static func menu(_ activity: Activity, _ t: Int) -> CGImage {
+    static func menu(_ source: Activity, _ t: Int, ready: Bool) -> CGImage {
         let g = Grid(18)
+        let activity: Activity = ready ? .waiting : source
         let active = [.implementing, .researching, .testing, .running].contains(activity)
         let y = active && t % 6 < 3 ? 1 : 2
         let x = activity == .unknown ? 2 : 0
@@ -496,6 +525,11 @@ private final class Painter {
             } else {
                 g.box(x + eye, y + 9, 1, 3, 0)
             }
+        }
+        if ready {
+            g.stamp(12, (4...7).contains(t) ? 0 : 1,
+                    [".....0", "....00", "0..00.", "0000..", ".00..."], [0])
+            return g.image
         }
         let offset = t < 4 ? 0 : 1
         switch activity {
@@ -524,5 +558,263 @@ private final class Painter {
         case .unknown: break
         }
         return g.image
+    }
+}
+
+// Each trade has two 18-tick passes, then a short pause with its tool still in hand.
+// These are costumes for Running. The tools never imply a particular Codex operation.
+private extension Painter {
+    func work(_ trade: Occupation, frame: Int) {
+        let beat = frame < 36 ? frame % 18 : 0
+        let rest = max(0, frame - 36)
+        switch trade {
+        case .digger: shovel(beat, rest)
+        case .bricklayer: masonry(beat, rest)
+        case .carpenter: hammer(beat, rest)
+        case .drafter: draft(beat, rest)
+        case .inspector: survey(beat, rest)
+        case .hauler: cart(beat, rest)
+        }
+    }
+
+    // Three-pixel articulated handles and sleeves with an unbroken one-pixel edge.
+    func link(_ x: Int, _ y: Int, _ endX: Int, _ endY: Int, _ fill: UInt32) {
+        let length = max(1, abs(endX - x), abs(endY - y))
+        for border in [1, 0] {
+            for i in 0...length {
+                let col = x + (endX - x) * i / length
+                let row = y + (endY - y) * i / length
+                g.box(col - border, row - border, border * 2 + 1, border * 2 + 1, border == 1 ? ink : fill)
+            }
+        }
+    }
+
+    func stance(_ lean: Int = 0, _ dip: Int = 0) {
+        boot(4, 23)
+        boot(10, 23)
+        bib(1, 2 + dip)
+        face(1 + lean, 2 + dip, .running)
+    }
+
+    // Extend the free hand to the brim, then let it fall naturally.
+    func adjustHat(_ rest: Int, from x: Int = 3, y: Int = 19) {
+        let amount = [0, 1, 3, 6, 9, 11, 11, 10, 9, 5, 2, 0][rest]
+        let left = x - (x - 1) * amount / 11
+        let top = y - (y - 8) * amount / 11
+        link(5, 18, left + 1, top + 2, denim[0])
+        glove(left, top)
+    }
+
+    func shovel(_ beat: Int, _ rest: Int) {
+        let blade = [18, 19, 20, 22, 22, 22, 21, 19, 16, 14, 12, 12, 13, 14, 15, 16, 17, 18][beat]
+        let lean = blade >= 20 ? 1 : 0
+        stance(lean, lean)
+        g.stamp(16, 23, [
+            "....11.....", "..12231.11.", "12233333331", "33333333333"
+        ], [ink, 0xe89d54, 0xbe6c45, 0x864437])
+        let y = 17 + lean + (blade < 16 ? 2 : 0)
+        link(7, y, 21, blade, 0xd48749)
+        g.stamp(19, blade - 1, [
+            "000000.", "0122210", "0222330", "0222330", ".03330.", "..000.."
+        ], [ink, cream, 0xacc9d8, 0x607890])
+        link(12, 18, 15, y + (blade - y) / 2, denim[0])
+        glove(14, y + (blade - y) / 2 - 1)
+        if rest > 0 {
+            // Wipe the brow from the temple inwards, keeping the shovel balanced.
+            let col = [6, 4, 2, 2, 3, 5, 6, 5, 3, 2, 4, 6][rest]
+            let row = [16, 14, 12, 10, 9, 9, 9, 9, 10, 12, 14, 16][rest]
+            link(5, 18, 3, row + 2, denim[0])
+            link(3, row + 2, col + 1, row + 1, denim[0])
+            glove(col, row)
+            if (3...8).contains(rest) {
+                g.stamp(18, 5 + rest, [".0.", "010", ".0."], [0x3786b0, sky])
+            }
+        } else {
+            glove(6, y - 1)
+        }
+        if (5...10).contains(beat) {
+            g.box(21, blade - 2, 4, 2, 0xa2613e)
+            g.box(22, blade - 3, 2, 1, 0xe89d54)
+        }
+        if (11...16).contains(beat) {
+            let k = beat - 11
+            let top = [7, 6, 7, 10, 15, 21][k]
+            g.box(22 + min(4, k), top, 2, 2, 0xba6a42)
+            g.box(20 + k, top + 2, 1, 1, 0xe89d54)
+        }
+    }
+
+    func masonry(_ beat: Int, _ rest: Int) {
+        // Bring a brick forward, lower it onto the bed, pat it, advance the course.
+        let x = [10, 11, 12, 13, 15, 16, 17, 17, 17, 17, 17, 17, 17, 18, 20, 23, 26, 28][beat]
+        let top = [16, 15, 14, 13, 13, 14, 15, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17][beat]
+        let reach = (5...13).contains(beat) ? 1 : 0
+        stance(reach, (8...10).contains(beat) ? 1 : 0)
+        func brick(_ left: Int, _ y: Int) {
+            let width = min(11, 28 - left)
+            guard width > 0 else { return }
+            g.box(left, y, width, 5, ink)
+            if width > 1 {
+                g.box(left + 1, y + 1, min(9, width - 1), 1, 0xffad70)
+                g.box(left + 1, y + 2, min(9, width - 1), 2, 0xc35740)
+            }
+        }
+        brick(15, 21)
+        g.box(25, 21, 3, 5, ink)
+        g.box(26, 22, 2, 3, 0xd86a4a)
+        let grip = [18, 19, 20, 21, 23, 24, 24, 23, 21, 20, 20, 20, 19, 18, 17, 17, 18, 18][beat]
+        let hand = [18, 17, 16, 15, 15, 16, 17, 16, 14, 12, 14, 13, 14, 16, 18, 19, 19, 18][beat]
+        link(12, 18, grip + 1, hand + 1, denim[0])
+        brick(x, top)
+        if beat >= 14 { brick(10, 33 - beat) }
+        glove(grip, hand)
+        let near = [8, 9, 10, 11, 13, 14, 14, 14, 14, 14, 14, 13, 12, 10, 8, 8, 8, 8][beat]
+        if rest > 0 {
+            adjustHat(rest, from: 8, y: 18)
+        } else {
+            let h = beat < 14 ? top + 2 : 35 - beat
+            link(6, 19, near + 1, h + 1, denim[0])
+            glove(near, h)
+        }
+    }
+
+    func hammer(_ beat: Int, _ rest: Int) {
+        // Raise the mallet, drive the nail in two strikes, then line up a new nail.
+        let swing = [1, 0, 0, 1, 2, 3, 4, 3, 2, 1, 1, 2, 3, 5, 4, 3, 2, 1][beat]
+        let strike = swing >= 4
+        stance(strike ? 1 : 0, strike ? 1 : 0)
+        adjustHat(rest)
+        g.stamp(15, 21, [
+            "0000000000000", "0111111111110", "0222232222220", "0333333333330", "0000000000000"
+        ], [ink, 0xffcf79, 0xd58943, 0x885033])
+        let nail = beat < 6 || beat == 17 ? 17 : beat < 13 || beat == 16 ? 19 : 20
+        g.box(23, nail, 1, 21 - nail, ink)
+        g.box(22, nail, 3, 1, ink)
+        let x = [19, 20, 21, 22, 23, 23][swing]
+        let y = [5, 6, 8, 11, 15, 16][swing]
+        let grip = 15 + min(3, swing)
+        link(12, 18, grip, 16 + swing / 2, denim[0])
+        link(grip - 1, 19 + swing / 2, x, y, 0xc37d43)
+        let wood: [UInt32] = [ink, 0xffda94, 0xd58943, 0x884428]
+        if swing < 2 {
+            g.stamp(x - 4, y - 2, [
+                "000000000", "011111110", "023222320", "033333330", "000000000"
+            ], wood)
+        } else if swing < 4 {
+            g.stamp(x - 4, y - 4, [
+                "..00.....", ".0110....", "012210...", "0322210..", ".0322210.",
+                "..0322210", "...03220.", "....030..", ".....0..."
+            ], wood)
+        } else {
+            g.stamp(x - 2, y - 4, [
+                "00000", "01230", "01230", "01230", "01230", "01230", "01230", "00000"
+            ], wood)
+        }
+        glove(grip - 2, 15 + swing / 2)
+        if beat == 6 || beat == 13 {
+            g.box(26, y + 2, 2, 1, 0xf59734)
+            g.box(26, y, 1, 1, 0xf59734)
+        }
+    }
+
+    func draft(_ beat: Int, _ rest: Int) {
+        let look = (3...8).contains(rest)
+        boot(4, 23)
+        boot(10, 23)
+        bib(1, 2)
+        face(look ? 1 : 2, 2, look ? .thinking : .running)
+        g.stamp(10, 16, [
+            ".000...........00.", "012100000000001210", "011222222222222110",
+            "011233333222222110", "011232223222222110", "011233233333332110",
+            "011222222222222110", "012100000000001210", ".000...........00."
+        ], [ink, 0x9fe4ff, 0x2165af, 0xf5fcff])
+        glove(9, 19)
+        let point = [20, 20, 19, 18, 17, 17, 17, 18, 19, 20, 21, 21, 21, 21, 21, 21, 20, 20][beat]
+        let lift = rest > 0 ? [0, 1, 2, 3, 4, 4, 4, 4, 3, 2, 1, 0][rest]
+                            : [0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, -1, -2, -1, 0, 0, 0][beat]
+        g.box(18, 19, max(1, point - 17), 1, 0xf5fcff)
+        if (12...15).contains(beat) { g.box(21, 19, 1, 2, 0xf5fcff) }
+        link(13, 17, point + 2, 15 - lift, denim[0])
+        g.stamp(point - 1, 11 - lift, [
+            ".....00.", "....0330", "...01230", "..01220.", ".01220..",
+            "01220...", "0440....", "040.....", "0......."
+        ], [ink, 0xffed91, 0xffa42f, 0xfe7d6b, cream])
+        glove(point + 1, 14 - lift)
+    }
+
+    func survey(_ beat: Int, _ rest: Int) {
+        let tilt = [0, 0, 1, 2, 3, 4, 4, 4, 3, 2, 1, 0][rest]
+        let x = [12, 12, 13, 14, 15, 16, 17, 17, 17, 16, 15, 14, 14, 14, 13, 12, 12, 12][beat] + tilt
+        let y = [9, 9, 9, 10, 11, 12, 13, 13, 13, 13, 12, 12, 12, 12, 11, 10, 9, 9][beat] - tilt / 2
+        let bend = (5...13).contains(beat) ? 1 : 0
+        stance(bend, bend)
+        glove(3, 19 + bend)
+        g.stamp(18, 21, ["0000000000", "0113111310", "0122222210", "0222222220", "0000000000"],
+                [ink, 0xffdd85, 0xd69344, 0x8f4c36])
+        link(11, 18, x - 1, y + 9, denim[0])
+        g.stamp(x - 2, y, [
+            ".....0000...", "....011110..", "...01222210.", "..0123322210",
+            "..0123222210", "..0122222210", "..0122222210", "...01222210.",
+            "..00011110..", ".040.0000...", "040.........", ".0.........."
+        ], [ink, 0x5983a2, sky, 0xffffff, 0xc98153])
+        if tilt > 0 {
+            // Tilt the glass and watch a reflection pass across it.
+            let reflection = min(6, 2 + rest / 2)
+            g.box(x + reflection, y + 4, 1, 3, 0xffffff)
+            g.box(x + reflection - 1, y + 5, 3, 1, 0xffffff)
+        } else if (5...13).contains(beat) {
+            g.box(x + 4, y + 5, 2, 2, 0x47789c)
+            if beat == 7 || beat == 8 { g.box(x + 5, y + 4, 1, 3, cream) }
+        } else {
+            g.box(x + 4, y + 4, 2, 2, ink)
+        }
+        glove(x - 3, y + 9)
+    }
+
+    func cart(_ beat: Int, _ rest: Int) {
+        let step = [0, 1, 2, 2, 1, 0, 0, 1, 0][beat % 9]
+        let bump = (7...8).contains(beat) ? 1 : 0
+        boot(4 - step, 23 - (beat < 9 ? min(1, step) : 0))
+        boot(10 + step, 23 - (beat >= 9 ? min(1, step) : 0))
+        let breath = (3...5).contains(rest) || (8...9).contains(rest) ? 1 : 0
+        bib(1, 2 + breath)
+        face(2 + breath, step == 2 ? 1 : 2 + breath, .running)
+        g.stamp(16, 11 - bump, [
+            "....00.....", "...01100...", ".00122100..", "01122322100", "00000000000"
+        ], [ink, 0xf7bb75, 0xc87936, 0x875440])
+        g.stamp(10, 15 - bump, [
+            ".....000000000000.", "0000001111111110..", "0222022222222230..",
+            "000000222222230...", "......03333330....", ".......000000.....",
+            "........0..00.....", ".......0...00....."
+        ], [ink, 0xa4f4da, 0x3fb99f, 0x257476])
+        g.stamp(20, 20 - bump, [
+            "..000..", ".01110.", "0112110", "0110110", "0111110", ".01110.", "..000.."
+        ], [ink, 0x8da3b7, 0xb6d7dd])
+        let rim = [(0,-2), (1,-1), (2,0), (1,1), (0,2), (-1,1), (-2,0), (-1,-1)]
+        let mark = rim[beat * 8 / 9 % 8]
+        g.box(23 + mark.0, 23 + mark.1 - bump, 1, 1, cream)
+        link(8, 19, 12, 17 - bump, denim[0])
+        glove(11, 16 - bump)
+        if rest > 0 {
+            // Ease one hand off the handle and catch two short breaths.
+            let near = [10, 9, 7, 5, 4, 4, 4, 4, 5, 7, 9, 10][rest]
+            link(6, 19, near + 1, 18 + breath, denim[0])
+            glove(near, 17 + breath)
+        }
+    }
+
+    func finish() {
+        let top = (4...8).contains(t) ? 2 : 1
+        stance()
+        glove(3, 19)
+        link(12, 18, 18, 16 + top, denim[0])
+        g.box(17, top, 3, 21, ink)
+        g.box(18, top + 1, 1, 19, 0xc07d40)
+        g.stamp(17, top, [
+            "00000000000", "01111111110", "01111111210", "01111112210",
+            "01121122110", "01122221110", "01112211110", "01111111110",
+            "03333333330", "00000000000"
+        ], [ink, 0x1c9875, 0xffffff, 0x076255])
+        glove(17, 14 + top)
     }
 }
