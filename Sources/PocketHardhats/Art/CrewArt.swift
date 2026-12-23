@@ -140,9 +140,10 @@ private final class Painter {
             [0xffc7ab, 0xdb8365, 0xf88078], [0xe8a268, 0xaa5942, 0xfa7752]
         ]
         let uniforms: [[UInt32]] = [[0x4576b6, 0x29456f], [0x27878d, 0x205064], [0x8064ab, 0x503f74]]
-        hat = helmets[style % 8]
-        skin = faces[(style / 8 + style % 8) % 4]
-        denim = uniforms[style / 32]
+        let look = WorkerLook(style: style)
+        hat = helmets[look.helmet]
+        skin = faces[look.face]
+        denim = uniforms[look.uniform]
     }
 
     func helmet(_ x: Int, _ y: Int, on canvas: Grid) {

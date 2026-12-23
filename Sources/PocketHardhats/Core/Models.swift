@@ -17,6 +17,27 @@ enum CrewLanguage: String, CaseIterable, Sendable {
     func running(_ count: Int) -> String { text("\(count) running", "\(count) 人运行中") }
 }
 
+/// Use the original 96-style encoding so existing preferences keep their colors.
+struct WorkerLook: Equatable {
+    var helmet: Int
+    var face: Int
+    var uniform: Int
+
+    init(style: Int) {
+        helmet = style % 8
+        face = (style / 8 + helmet) % 4
+        uniform = style / 32
+    }
+
+    var style: Int { uniform * 32 + (face + 8 - helmet) % 4 * 8 + helmet }
+
+    mutating func shuffle() {
+        helmet = (helmet + Int.random(in: 1..<8)) % 8
+        face = (face + Int.random(in: 1..<4)) % 4
+        uniform = (uniform + Int.random(in: 1..<3)) % 3
+    }
+}
+
 /// A visual assignment never implies a particular kind of Codex work.
 enum Occupation: String, CaseIterable, Codable, Sendable {
     case digger, bricklayer, carpenter, drafter, inspector, hauler
@@ -270,6 +291,13 @@ struct Snapshot: Equatable, Sendable {
     }
     var readyCount: Int { workers.filter(\.ready).count }
     var waiting: Int { workers.filter { $0.activity == .waiting }.count }
+    func menuAttention(in language: CrewLanguage) -> String? {
+        let questions = waiting
+        if questions > 0 { return language.waiting(questions) }
+        let unread = readyCount
+        return unread > 0 ? language.ready(unread) : nil
+    }
+
     var primary: Worker? { workers.min { $0.priority < $1.priority } }
 }
 
@@ -283,7 +311,7 @@ enum PreviewSamples {
         [.running, .thinking, .generating, .idle]
     ]
 
-    static func snapshot(_ scene: Int, language: CrewLanguage = .english) -> Snapshot {
+    static func snapshot(_ scene: Int, language: CrewLanguage = .english, includeReady: Bool = false) -> Snapshot {
         let states = scenes.indices.contains(scene) ? scenes[scene] : scenes[0]
         let team = scene == 4
         let roles: [String?] = [nil, "designer", "engineer", "qa"]
@@ -301,7 +329,8 @@ enum PreviewSamples {
             return Worker(id: "preview-\(i)", project: team || i < 2 ? station : island,
                           name: names[i], activity: states[i], isRunning: states[i].working,
                           parentID: role == nil ? nil : "preview-0",
-                          agentPath: role.map { "/root/" + $0 }, agentRole: role)
+                          agentPath: role.map { "/root/" + $0 }, agentRole: role,
+                          isReady: includeReady && states[i] == .idle)
         }, message: .questions)
     }
 }

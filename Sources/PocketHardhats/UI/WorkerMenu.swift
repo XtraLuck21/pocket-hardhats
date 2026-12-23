@@ -72,8 +72,9 @@ struct WorkerMenu: NSViewRepresentable {
                      ("Sky", "天空蓝"), ("Rose", "蔷薇粉"), ("Lime", "青柠绿"), ("Ivory", "象牙白")]
         for (i, name) in names.enumerated() {
             // Retain the face and uniform when changing only the helmet.
-            let face = (current / 8 + current % 8 - i + 8) % 4
-            let style = current / 32 * 32 + face * 8 + i
+            var look = WorkerLook(style: current)
+            look.helmet = i
+            let style = look.style
             add(looks, language.text(name.0, name.1), checked: current == style, style: style) {
                 store.setAppearance(style, for: worker)
             }
@@ -82,7 +83,7 @@ struct WorkerMenu: NSViewRepresentable {
         add(looks, language.text("Original appearance", "恢复原始外观")) {
             store.setAppearance(nil, for: worker)
         }
-        add(root, language.text("Shuffle appearance", "随机更换外观")) { store.shuffleAppearance(for: worker) }
+        add(root, language.text("Shuffle", "随机更换")) { store.shuffle(worker) }
         root.addItem(.separator())
         add(root, language.text("Reset worker", "恢复默认工人")) { store.resetWorker(worker) }
         return root

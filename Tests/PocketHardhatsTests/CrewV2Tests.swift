@@ -225,20 +225,21 @@ final class CrewV2Tests: XCTestCase {
         model.setOccupation(custom, for: target)
         XCTAssertEqual(model.occupation(for: target), custom)
         XCTAssertEqual(model.appearance(for: target), looks[0])
-        model.shuffleAppearance(for: target)
+        model.shuffle(target)
         let shuffled = model.appearance(for: target)
         XCTAssertNotEqual(shuffled, looks[0])
-        XCTAssertEqual(model.occupation(for: target), custom)
+        let shuffledTrade = model.occupation(for: target)
+        XCTAssertNotEqual(shuffledTrade, custom)
         XCTAssertEqual(rows.dropFirst().map { model.occupation(for: $0) }, Array(roles.dropFirst()))
         XCTAssertEqual(rows.dropFirst().map { model.appearance(for: $0) }, Array(looks.dropFirst()))
 
         let relaunched = store(Array(rows.reversed()), defaults: defaults)
-        XCTAssertEqual(relaunched.occupation(for: target), custom)
+        XCTAssertEqual(relaunched.occupation(for: target), shuffledTrade)
         XCTAssertEqual(relaunched.appearance(for: target), shuffled)
         relaunched.setOccupation(nil, for: target)
         XCTAssertEqual(relaunched.occupation(for: target), roles[0])
         XCTAssertEqual(relaunched.appearance(for: target), shuffled)
-        relaunched.shuffleAppearance(for: rows[1])
+        relaunched.shuffle(rows[1])
         let peer = relaunched.appearance(for: rows[1])
         relaunched.setOccupation(custom, for: target)
         relaunched.resetWorker(target)
@@ -279,7 +280,7 @@ final class CrewV2Tests: XCTestCase {
         let row = worker("sensitive-synthetic-thread", project: "/private/example/project")
         let model = store([row], defaults: defaults)
         model.setOccupation(.hauler, for: row)
-        model.shuffleAppearance(for: row)
+        model.shuffle(row)
         let data = try XCTUnwrap(defaults.values.values.compactMap { $0 as? Data }.first)
         let text = String(decoding: data, as: UTF8.self)
         for secret in [row.id, row.name, row.project] {
@@ -295,15 +296,23 @@ final class CrewV2Tests: XCTestCase {
     }
 
     @MainActor
-    func testAppearancePaletteBoundsAndRepeatedShuffleAvoidSameHat() async {
+    func testShuffleChangesTradeAndAllColorsAcrossTheEntirePalette() async {
         let row = worker("palette")
         let model = store([row])
         let original = model.appearance(for: row)
         for index in 0..<96 {
             model.setAppearance(index, for: row)
             XCTAssertEqual(model.appearance(for: row), index)
-            model.shuffleAppearance(for: row)
+            let job = model.occupation(for: row)
+            let previous = WorkerLook(style: index)
+            XCTAssertEqual(previous.style, index)
+            model.shuffle(row)
             let next = model.appearance(for: row)
+            let changed = WorkerLook(style: next)
+            XCTAssertNotEqual(model.occupation(for: row), job)
+            XCTAssertNotEqual(changed.face, previous.face)
+            XCTAssertNotEqual(changed.uniform, previous.uniform)
+            XCTAssertEqual(model.snapshot.workers, [row])
             XCTAssertTrue((0..<96).contains(next))
             XCTAssertNotEqual(next % 8, index % 8)
         }
@@ -316,13 +325,33 @@ final class CrewV2Tests: XCTestCase {
         XCTAssertEqual(model.appearance(for: row), original)
     }
 
+    func testMenuReturnsToUnreadAfterQuestionClears() {
+        var unread = worker("result", .idle, project: "/other")
+        unread.isReady = true
+        var question = worker("question", .waiting)
+        for language in CrewLanguage.allCases {
+            question.activity = .waiting
+            question.isRunning = false
+            let mixed = Snapshot(workers: [unread, question], note: "")
+            XCTAssertEqual(mixed.menuAttention(in: language), language.waiting(1))
+            XCTAssertEqual(mixed.primary?.id, question.id)
+            XCTAssertEqual(mixed.readyCount, 1)
+            question.activity = .running
+            question.isRunning = true
+            let replied = Snapshot(workers: [question, unread], note: "")
+            XCTAssertEqual(replied.menuAttention(in: language), language.ready(1))
+            XCTAssertTrue(replied.primary?.ready == true)
+            XCTAssertNil(Snapshot(workers: [question], note: "").menuAttention(in: language))
+        }
+    }
+
     @MainActor
     func testIsolatedPreferencesNeverLeakIntoOtherStores() async {
         let row = worker("🧱 #?&")
         let a = store([row])
         let b = store([row])
         let before = b.appearance(for: row)
-        a.shuffleAppearance(for: row)
+        a.shuffle(row)
         XCTAssertNotEqual(a.appearance(for: row), before)
         XCTAssertEqual(b.appearance(for: row), before)
         XCTAssertEqual(store([row]).appearance(for: row), before)

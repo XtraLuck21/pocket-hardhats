@@ -118,9 +118,15 @@ final class CrewStore: ObservableObject {
         customize(worker) { $0.style = style }
     }
 
-    func shuffleAppearance(for worker: Worker) {
-        let hat = appearance(for: worker) % 8
-        setAppearance(Int.random(in: 0..<12) * 8 + (hat + Int.random(in: 1..<8)) % 8, for: worker)
+    func shuffle(_ worker: Worker) {
+        let current = occupation(for: worker)
+        let next = Occupation.allCases.filter { $0 != current }.randomElement()
+        var look = WorkerLook(style: appearance(for: worker))
+        look.shuffle()
+        customize(worker) {
+            $0.selected = next
+            $0.style = look.style
+        }
     }
 
     func resetWorker(_ worker: Worker) {

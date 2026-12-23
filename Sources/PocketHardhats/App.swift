@@ -98,7 +98,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let isolated = smoke || interactiveTest || language != nil
         store = CrewStore(project: PocketHardhatsApp.option("--project"),
                           defaults: isolated ? nil : .standard, language: language,
-                          initialSnapshot: smoke ? PreviewSamples.snapshot(0, language: language ?? .english) : nil)
+                          initialSnapshot: smoke ? PreviewSamples.snapshot(0, language: language ?? .english, includeReady: true) : nil)
         appearance = AppearancePreference(defaults: isolated ? nil : .standard)
         appearance.apply(to: NSApp)
         // The status item may sit on a desktop with a differently tinted menu bar.
@@ -210,9 +210,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         configureMainMenu(language)
         let mode = language.source
         let running = store.snapshot.workers.filter(\.isRunning).count
-        let waiting = store.snapshot.waiting
-        let ready = store.snapshot.readyCount
-        let attention = waiting > 0 ? language.waiting(waiting) : (ready > 0 ? language.ready(ready) : nil)
+        let attention = store.snapshot.menuAttention(in: language)
         let status = attention ?? (primary?.label(in: language) ?? store.snapshot.note(in: language))
         let hint = language.appName + " · " + mode + " · " + status + (running > 0 ? " · " + language.running(running) : "")
         item.button?.title = attention ?? (running > 0 ? String(running) : "")
@@ -336,8 +334,12 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             let color = (original + 1) % 8
             looks.performActionForItem(at: color)
             check(store.appearance(for: worker) % 8 == color, "select helmet")
+            check(menu.items[2].title == store.language.text("Shuffle", "随机更换"), "localized Shuffle title")
+            let previous = WorkerLook(style: store.appearance(for: worker))
             menu.performActionForItem(at: 2)
-            check(store.appearance(for: worker) % 8 != color, "shuffle worker")
+            let changed = WorkerLook(style: store.appearance(for: worker))
+            check(changed.helmet != color && changed.face != previous.face && changed.uniform != previous.uniform
+                  && store.occupation(for: worker) != Occupation.allCases[next], "shuffle trade and all colors")
             let style = store.appearance(for: worker)
             jobs.performActionForItem(at: 0)
             check(store.occupation(for: worker) == trade && store.appearance(for: worker) == style, "automatic trade")
@@ -503,6 +505,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             let original = store.language
             let other: CrewLanguage = original == .english ? .simplifiedChinese : .english
             let sample = store.snapshot
+            check(sample.readyCount == 1 && sample.waiting == 1 && button.title == original.waiting(1)
+                  && sample.primary?.activity == .waiting, "waiting takes priority over a concurrent ready result")
             check(!preferences.showInDock, "Dock preference off")
             store.setLanguage(other)
             check(button.toolTip?.hasPrefix(other.appName + " · ") == true, "localized menu brand")
