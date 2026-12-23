@@ -122,7 +122,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // Normal launches and smoke tests still exercise transient dismissal.
         popover.behavior = interactiveTest ? .applicationDefined : .transient
         popover.delegate = self
-        let controller = NSHostingController(rootView: CrewView(store: store, clock: clock, openSettings: { [weak self] in self?.showSettings() }))
+        let controller = NSHostingController(rootView: CrewView(store: store, clock: clock, enablesWorkerMenus: !smoke, openSettings: { [weak self] in self?.showSettings() }))
         controller.sizingOptions = []
         popover.contentViewController = controller
         store.onChange = { [weak self] in self?.update() }

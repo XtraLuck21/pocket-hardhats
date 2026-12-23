@@ -44,6 +44,8 @@ private struct ElapsedLabel: View {
 struct CrewView: View {
     @ObservedObject var store: CrewStore
     let clock: AnimationClock
+    // ImageRenderer cannot draw native hit targets. Enable these only in the hosted popover.
+    var enablesWorkerMenus = false
     var openSettings: () -> Void = {}
     @Environment(\.colorScheme) private var scheme
     private var language: CrewLanguage { store.language }
@@ -237,7 +239,7 @@ struct CrewView: View {
             }
         }
         .overlay {
-            if store.hasLocalProvider { WorkerMenu(store: store, worker: worker) }
+            if enablesWorkerMenus { WorkerMenu(store: store, worker: worker) }
         }
         .background(worker.activity == .waiting || hint ? highlight : Color.clear,
                     in: RoundedRectangle(cornerRadius: 11))
