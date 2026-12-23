@@ -6,13 +6,13 @@ Which Codex sessions are still working, and which ones need a reply? Click the h
 
 <img src="./Docs/Previews/team.gif" alt="Animated example of a Codex session and three subagents" width="360">
 
-*Rendered from the 1.7.0 source build with fictional sessions. The 1.6.5 download below predates trades, timers and unread flags.*
+*Rendered from the 1.7.0 source build with fictional sessions. The 1.7.1 source build adds full-worker Shuffle. The 1.6.5 download below predates trades, timers and unread flags.*
 
 ## Take a look
 
 - Each project has a crew. Each session keeps its own pixel worker and its original Codex title. Expand a parent session to see its subagents.
-- **Right-click a row** to pick a trade, choose a helmet color, shuffle the outfit or reset the worker. Each session keeps one of six automatic trades. The animation illustrates the trade. The label shows the activity Codex reported.
-- A yellow sign means a reply is needed. A green flag with a check mark marks an unread result. Reply or read it in Codex and the crew updates from the local record.
+- **Right-click a row** to pick a trade, choose a helmet color, choose **Shuffle** to change both the trade and all colors, or reset the worker. Each session keeps one of six automatic trades. The animation illustrates the trade. The label shows the activity Codex reported.
+- A yellow sign means a reply is needed. A green flag with a check mark marks an unread result. The menu prioritizes questions. Once you answer the last question in Codex, any remaining unread results take its place.
 - The clock on the right measures the full turn, including waits. The separate wait counter starts when a question arrives. Choose **Recent** to see final durations for ended turns.
 - Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon without closing Settings. Pause the animation or use macOS Reduce Motion.
 

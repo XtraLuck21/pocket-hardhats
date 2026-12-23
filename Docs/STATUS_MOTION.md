@@ -1,4 +1,4 @@
-# Status and motion in 1.7.0
+# Status and motion in 1.7.1
 
 ![Six trades in their eight-second work cycles](Previews/occupations.gif)
 
@@ -13,11 +13,11 @@ A session keeps its assigned trade throughout active work. A worker at a draftin
 | Error | Confused expression | Frozen duration if valid |
 | Unknown | Neutral pose | Hidden |
 
-The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows the highest-priority count. Reading a result in Codex clears its flag when the local receipt changes. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
+The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows only the highest-priority count. With one question and one unread result it shows an exclamation mark and “1 waiting”. Once the question clears, it shows a check and “1 ready” if the result remains unread. Reading a result in Codex clears its flag when the local receipt changes. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
 
 Six work loops use 48 frames at 6 fps. Workers have different starting offsets. Reduce Motion and pause freeze artwork while elapsed time keeps updating in an open popover. A single shared one-second clock stops when the popover closes or all timed live rows collapse. It never queries the provider.
 
-Right-click a row to change the trade or the helmet, shuffle the entire look or reset both. A helmet change preserves face and overalls. Automatic restores the original assignment. Choices are local and keyed by a hash of the worker ID. New workers favor underrepresented trades within their project, with active peers considered first. Previous assignments never rotate to rebalance a crew.
+Right-click a row to change the trade or the helmet, select **Shuffle** or reset the worker. Shuffle changes the trade and all three palette selections in one saved update. Each choice differs from the previous one. A helmet change preserves face and overalls. Automatic restores the original assignment. Choices are local and keyed by a hash of the worker ID. New workers favor underrepresented trades within their project, with active peers considered first. Previous assignments never rotate to rebalance a crew.
 
 See the [local evidence and limits](INTEGRATION.md) and [regression report](QA_V2.md).
 

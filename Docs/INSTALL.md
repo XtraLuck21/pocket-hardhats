@@ -4,9 +4,9 @@
 
 ## Install or reopen
 
-The 1.7.0 source build and the 1.6.5 download target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The 1.7.1 source build and the 1.6.5 download target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. If you have the disk image, open `PocketHardhats-1.7.0.dmg` for the local build or `PocketHardhats-1.6.5.dmg` for the earlier release. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. If you have the disk image, open `PocketHardhats-1.7.1.dmg` for the local build or `PocketHardhats-1.6.5.dmg` for the earlier release. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
@@ -26,9 +26,9 @@ Collapse projects by name and child agents by their parent row or chevron. By de
 
 The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
 
-## Worker options in 1.7.0
+## Worker options in 1.7.1
 
-Right-click a row and choose **Change trade** to override its automatic assignment. **Change appearance** lets you pick one of eight helmets. **Shuffle appearance** changes the look while preserving the trade. Choose **Reset worker** to restore both defaults. These preferences stay on this Mac.
+Right-click a row and choose **Change trade** to override its automatic assignment. **Change appearance** lets you pick one of eight helmets. **Shuffle** picks a different trade, helmet color, skin tone and uniform color. Your new worker keeps the same session, status and timer. **Change trade → Automatic** restores the original trade while keeping the new colors. Choose **Reset worker** to restore both defaults. These preferences stay on this Mac.
 
 The time at right includes time waiting for your response. The subtitle shows how long the current request has been waiting. Ready requires an unread result confirmed by local Codex data. Open the result in Codex to clear the flag. See [coverage limits](INTEGRATION.md).
 

@@ -60,3 +60,7 @@ The Swift package, target, tests, build commands and preference keys now share t
 ## 1.7.0
 
 Each session receives one of six trades. Users can right-click to change it, pick a helmet, shuffle the outfit or reset the worker. The title, project, agent role and activity still come from Codex. The latest turn has a running or frozen total and pending requests have a separate wait clock. A confirmed unread completion stays visible until Codex marks it read or another turn supersedes it. The [status guide](STATUS_MOTION.md) covers scope and priority.
+
+## 1.7.1
+
+Shuffle now changes the trade, helmet, face palette and work clothes together for one worker. The original automatic assignment remains available. A question keeps priority over a simultaneous unread result in the menu bar. Both remain in the expanded list.
