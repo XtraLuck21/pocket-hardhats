@@ -2,7 +2,7 @@
 
 **Decision recorded for 1.4.** We adopted Pocket Hardhats / 口袋工地 and kept the original icon and worker design. We preserved Codex names and added subagent roles. The additional groups and aliases below remained proposals.
 
-[Offline studio](Studio.html) · [Icon and animation comparison](Previews/design-study.png) · [Small icons](Previews/design-study-detail.png) · [Pixel art study](DESIGN_STUDY.md)
+[Pixel art study](DESIGN_STUDY.md)
 
 ## Original recommendation
 
@@ -65,4 +65,4 @@ The smallest version would support multiple selection in Recent, grouping, share
 
 Default to a single project and require explicit selection before applying a change. Suggest matches for new sessions. Keep children with their parent. A collapsed group would show running and waiting counts and reopen when a new request arrived. Local storage would need only thread IDs, custom group names or aliases and display rules. Read original titles afresh each time without retaining copies. Preview, undo and restore would leave Codex untouched. Turning off the feature would restore the original list.
 
-The [studio](Studio.html) lets you compare nickname-first, role-first and grouped layouts before deciding whether custom labels are worth maintaining. We read no names from other projects and renamed no sessions.
+The design review compared nickname-first, role-first and grouped layouts to assess the value of custom labels. We read no names from other projects and renamed no sessions.

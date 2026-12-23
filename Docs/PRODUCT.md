@@ -36,7 +36,7 @@ The app adopted the name Pocket Hardhats, localized as 口袋工地 in Simplifie
 
 ## 1.5
 
-The gear button opens a reusable Settings window with Language, Show in Dock and Launch at Login. Both new switches defaulted to off. Closing Settings leaves the app running. Worker designs, status detection and animations stayed the same. The [staggered movement comparison](Previews/running-study.gif) was an offline study.
+The gear button opens a reusable Settings window with Language, Show in Dock and Launch at Login. Both new switches defaulted to off. Closing Settings leaves the app running. Worker designs, status detection and animations stayed the same. The staggered movement comparison was an offline study.
 
 ## 1.6
 

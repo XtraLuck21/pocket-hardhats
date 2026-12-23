@@ -69,7 +69,7 @@ The user chose the bilingual brand and retained the icon, workers, original sess
 
 The lead built a reusable Settings window. Engineering isolated the login service behind a test double. Design reviewed bilingual output and QA exercised the controls. The window initially lacked an offscreen size, so layout was derived from content. QA found language-dependent wrapping and added height checks for warnings. Results were 60 XCTest cases, 42 smoke assertions and 100 interaction assertions.
 
-The test process successfully switched Dock modes. The login service returned notFound in both build and personal directories. No login item was registered. The [96-frame, 16-second study](Previews/running-study.gif) compared four workers with staggered changes every four seconds. All remained Running. The rotation never shipped.
+The test process successfully switched Dock modes. The login service returned notFound in both build and personal directories. No login item was registered. The 96-frame, 16-second study compared four workers with staggered changes every four seconds. All remained Running. The rotation never shipped.
 
 ## 1.6.0 · Appearance and installation location
 

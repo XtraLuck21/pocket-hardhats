@@ -19,7 +19,7 @@ The repository uses Swift Package Manager. The Swift package, executable target 
 | `Scripts/` | Build, verification, disk image and art tools, plist and localizations |
 | `Tests/PocketHardhatsTests/` | XCTest cases, including generated SQLite fixtures |
 | `Docs/INSTALL.md`, `Docs/INSTALL.zh-CN.md` | Bilingual installation and usage guides |
-| Other public files in `Docs/` | Product, data, design, QA and experiment reports, offline design comparison and synthetic previews |
+| Other public files in `Docs/` | Product, data, design notes, QA and experiment reports, and synthetic product previews |
 
 ## Local only
 
