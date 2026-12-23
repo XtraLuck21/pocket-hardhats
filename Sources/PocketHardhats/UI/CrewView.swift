@@ -126,7 +126,7 @@ struct CrewView: View {
                 WorkerSprite(activity: resting ? .idle : .unknown, seed: 0, frame: 0)
                 Text(unavailable || !hasRecords ? note :
                         text("No active sessions", "暂未检测到活跃会话")).fontWeight(.medium)
-                if hasRecords && !unavailable, let latest = store.snapshot.workers.first {
+                if hasRecords && !unavailable, let latest = store.snapshot.primary {
                     HStack(spacing: 4) {
                         Text(text("Latest  ", "最近  ") + latest.displayName(in: language) + " · " + latest.label(in: language))
                         ElapsedLabel(worker: latest, language: language, clock: store.turnClock).fixedSize()

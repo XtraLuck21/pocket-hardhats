@@ -646,6 +646,85 @@ final class ProviderTests: XCTestCase {
             """)
     }
 
+    @MainActor
+    func testConcurrentProjectsKeepTurnOrderThroughAlternatingWrites() async throws {
+        try makeThreads()
+        try execute(state, """
+            UPDATE threads SET updated_at=\(now-35);
+            INSERT INTO threads(id,cwd,name,updated_at,archived) VALUES
+                ('delta','/b/app','Delta',\(now-33),0),
+                ('echo','/c/app','Echo',\(now-32),0),
+                ('foxtrot','/c/app','Foxtrot',\(now-31),0);
+            """)
+        try makeHistory("""
+            INSERT INTO thread_turns VALUES
+                ('alpha','t',1,'inProgress',\(now-80),NULL),
+                ('beta','t',1,'inProgress',\(now-50),NULL),
+                ('gamma','t',1,'inProgress',\(now-40),NULL),
+                ('delta','t',1,'inProgress',\(now-70),NULL),
+                ('echo','t',1,'inProgress',\(now-60),NULL),
+                ('foxtrot','t',1,'inProgress',\(now-90),NULL);
+            """)
+        let store = CrewStore(project: nil, home: root, defaults: nil)
+        let ids = ["alpha", "delta", "foxtrot", "beta", "gamma", "echo"]
+        for i in 0..<24 {
+            let id = ids[i % ids.count]
+            let kind = i.isMultiple(of: 2) ? "webSearch" : "fileChange"
+            try execute(history, """
+                INSERT INTO thread_items VALUES
+                  ('\(id)','t',\(i+2),'\(kind)',\((now-1)*1000),\((now-1)*1000),NULL)
+                """)
+            try execute(state, "UPDATE threads SET updated_at=\(now-24+i) WHERE id='\(id)'")
+            store.refresh()
+            let phase: Activity = i.isMultiple(of: 2) ? .researching : .implementing
+            for _ in 0..<100 {
+                if let first = store.snapshot.workers.first, first.id == id, first.activity == phase { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(store.snapshot.workers.first?.id, id)
+            XCTAssertEqual(store.snapshot.workers.first?.activity, phase)
+            let groups = store.visibleGroups
+            XCTAssertEqual(groups.map(\.id), ["/b/app", "/a/app", "/c/app"])
+            XCTAssertEqual(groups.map { $0.sessions.map(\.id) },
+                           [["gamma", "delta"], ["beta", "alpha"], ["echo", "foxtrot"]])
+            XCTAssertEqual(store.snapshot.primary?.id, "gamma")
+        }
+        try execute(history, """
+            UPDATE thread_turns SET status='completed',completed_at=\(now-2) WHERE thread_id='foxtrot';
+            INSERT INTO thread_turns VALUES ('foxtrot','new',50,'inProgress',\(now),NULL);
+            """)
+        store.refresh()
+        for _ in 0..<100 where store.snapshot.primary?.id != "foxtrot" {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(store.visibleGroups.map(\.id), ["/c/app", "/b/app", "/a/app"])
+        XCTAssertEqual(store.visibleGroups.first?.sessions.map(\.id), ["foxtrot", "echo"])
+    }
+
+    func testChildQuestionPromotesFamilyAndReplyRestoresTurnOrder() throws {
+        try questionFixture()
+        try execute(state, """
+            INSERT INTO threads(id,cwd,name,updated_at,archived) VALUES ('solo','/a/app','Solo',\(now-5),0);
+            UPDATE threads SET updated_at=\(now+1) WHERE id='beta';
+            """)
+        try execute(history, """
+            UPDATE thread_turns SET started_at=\(now-60) WHERE thread_id='alpha';
+            UPDATE thread_turns SET started_at=\(now-15) WHERE thread_id='gamma';
+            INSERT INTO thread_turns VALUES ('solo','s',1,'inProgress',\(now-45),NULL);
+            """)
+        let asked = read()
+        XCTAssertEqual(asked.groups.map(\.project), ["/a/app", "/b/app"])
+        XCTAssertEqual(asked.groups.first?.sessions.map(\.id), ["alpha", "solo"])
+        XCTAssertEqual(asked.primary?.id, "beta")
+        try execute(history, """
+            INSERT INTO thread_items VALUES ('beta','ask',4,'userMessage',\((now-9)*1000),NULL,NULL,'{}')
+            """)
+        let replied = read()
+        XCTAssertEqual(replied.groups.map(\.project), ["/b/app", "/a/app"])
+        XCTAssertEqual(replied.groups.last?.sessions.map(\.id), ["solo", "alpha"])
+        XCTAssertEqual(replied.groups.last?.sessions.last?.workers.map(\.id), ["alpha", "beta"])
+    }
+
     func testAsyncQuestionSurvivesToolsButNotAReplyOrANewTurn() throws {
         try questionFixture()
         let initial = read()

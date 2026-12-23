@@ -2,6 +2,16 @@
 
 [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
 
+## Local build 18 regression
+
+Version 1.7.2 passed 107 XCTest cases and 274 packaged smoke and interaction assertions. The two new SQLite regressions first reproduced incorrect ordering on 1.7.1. The same cases passed on the updated build.
+
+- Three projects with the same folder name and two independent sessions each received 24 alternating metadata updates. The raw index leader changed after each write. The displayed projects, sessions and menu selection retained their expected order. A new top-level turn then moved its project and session to the front.
+- A child question promoted its parent and project. Replying restored both positions. Additional cases covered nested agent starts, simultaneous alerts, completion order and missing timestamps.
+- English and Simplified Chinese SwiftUI renders used a fixed clock and three permutations of four workers. Row identifiers matched exactly. The bitmap comparison allowed one level per channel for rounding after a byte-level check found a maximum difference of one on a 0–255 scale.
+
+The concurrency fixtures used isolated SQLite databases. They did not modify live Codex sessions. The personal installation was restarted and verified against the tested binary.
+
 ## Independent QA for 1.7.0
 
 **Pass on 23 December 2026.** QA independently ran `Scripts/qa.sh` on the packaged 1.7.0 build 16. The script exited 0. The executable SHA-256 was `35416e8103ddb9637f7204c2948b029421c0ec415da3dc8aec241d7eab2ac2ef` before and after the run. Strict signature verification, localized metadata and version checks passed.

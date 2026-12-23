@@ -187,6 +187,29 @@ struct Worker: Identifiable, Equatable, Sendable {
         if active { return 2 }
         return 3
     }
+
+    // A project or session takes its place from its highest-ranked member.
+    // Only top-level starts move running work. A child can still raise a
+    // question or publish an unread result on behalf of the family.
+    private var orderTime: TimeInterval {
+        let time: TimeInterval?
+        if activity == .waiting {
+            time = waitingSince
+        } else if active {
+            time = parentID == nil && !subagentSource ? turnStartedAt : nil
+        } else {
+            time = turnEndedAt
+        }
+        guard let time, time.isFinite, time > 0 else { return 0 }
+        return time
+    }
+
+    static func precedes(_ lhs: Worker, _ rhs: Worker) -> Bool {
+        // Thread update order changes on every output. Resolve ties independently
+        // of query order, including when the source has no usable timestamp.
+        (lhs.priority, -lhs.orderTime, lhs.project, lhs.id)
+            < (rhs.priority, -rhs.orderTime, rhs.project, rhs.id)
+    }
 }
 
 struct CrewSession: Identifiable {
@@ -224,7 +247,7 @@ struct CrewGroup: Identifiable {
         }
         var order: [String] = []
         var families: [String: [Worker]] = [:]
-        for worker in workers.sorted(by: { $0.priority < $1.priority }) {
+        for worker in workers.sorted(by: Worker.precedes) {
             let id = root(worker)
             if families[id] == nil { order.append(id) }
             families[id, default: []].append(worker)
@@ -282,7 +305,7 @@ struct Snapshot: Equatable, Sendable {
     }
     var groups: [CrewGroup] {
         var seen = Set<String>()
-        let ordered = workers.sorted { $0.priority < $1.priority }
+        let ordered = workers.sorted(by: Worker.precedes)
         let grouped = Dictionary(grouping: ordered, by: \.project)
         return ordered.compactMap {
             guard seen.insert($0.project).inserted, let members = grouped[$0.project] else { return nil }
@@ -298,7 +321,7 @@ struct Snapshot: Equatable, Sendable {
         return unread > 0 ? language.ready(unread) : nil
     }
 
-    var primary: Worker? { workers.min { $0.priority < $1.priority } }
+    var primary: Worker? { workers.min(by: Worker.precedes) }
 }
 
 /// Fixed examples for offline screenshots and smoke tests.
