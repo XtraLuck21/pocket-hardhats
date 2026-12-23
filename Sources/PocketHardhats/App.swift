@@ -192,7 +192,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             popover.performClose(nil)
         } else if let button = item.button {
             store.refresh()
-            NSApp.activate(ignoringOtherApps: true)
+            // Let the popover take key focus without taking the menu bar from
+            // the previous app. A later Dock change then needs no handoff.
             popover.appearance = NSApp.effectiveAppearance
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
@@ -307,6 +308,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         await settle(550)
         for _ in 0..<60 where store.snapshot.workers.isEmpty { await settle(50) }
         check(popover.isShown && button.toolTip?.contains(store.language.source) == true, "local only on launch")
+        check(popover.contentViewController?.view.window?.occlusionState.contains(.visible) == true, "popover is not occluded")
         let initialHeight = store.size.height
         await click(84, 70)
         check(store.collapsed.count == 1 && popover.contentSize.height == 136, "mouse collapse")
@@ -427,6 +429,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
             check(ok, "settings remains frontmost after " + action)
         }
+        checkSettings("initial presentation")
         for attempt in 1...2 {
             await pressSetting(386, 226)
             check(preferences.showInDock && NSApp.activationPolicy() == .regular && item.isVisible, "show in Dock")
@@ -458,6 +461,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                     if !window.isVisible || window.frame != frame
                         || !window.occlusionState.contains(.visible) || NSApp.isHidden {
                         missed += 1
+                        if missed == 1 {
+                            print("Dock interruption visible=\(window.isVisible) sameFrame=\(window.frame == frame) " +
+                                  "occluded=\(!window.occlusionState.contains(.visible)) hidden=\(NSApp.isHidden)")
+                        }
                     }
                     try? await Task.sleep(for: .milliseconds(8))
                 }
@@ -482,6 +489,18 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         window.performClose(nil)
         await settle()
         check(!window.isVisible && NSApp.activationPolicy() == .accessory && item.isVisible, "Dock hidden after Settings closes")
+        // Nonactivating panels must still route key equivalents to Settings.
+        // Send only to this isolated process, with no system-wide input.
+        showSettings()
+        await settle()
+        checkSettings("reopening Settings")
+        if let close = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: 13) {
+            NSApp.sendEvent(close)
+        }
+        await settle()
+        check(!window.isVisible && item.isVisible, "Command-W closes reopened Settings")
         button.performClick(nil)
         await settle()
         check(popover.isShown && !window.isVisible, "crew available after settings")

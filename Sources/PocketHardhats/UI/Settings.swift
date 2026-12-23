@@ -133,8 +133,10 @@ final class SettingsController: NSWindowController {
                                                                        appearance: appearance ?? AppearancePreference(defaults: nil), reveal: reveal))
         hosted.sizingOptions = [.intrinsicContentSize]
         hosted.view.setFrameSize(hosted.view.fittingSize)
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: hosted.view.fittingSize),
-                              styleMask: [.titled, .closable, .miniaturizable],
+        // A nonactivating panel can take keyboard focus during a Dock policy
+        // change, even while macOS is handing activation back to the app.
+        let window = NSPanel(contentRect: NSRect(origin: .zero, size: hosted.view.fittingSize),
+                              styleMask: [.titled, .closable, .miniaturizable, .nonactivatingPanel],
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.hidesOnDeactivate = false
@@ -189,10 +191,7 @@ final class SettingsController: NSWindowController {
         activationObserver = NotificationCenter.default
             .publisher(for: NSApplication.didResignActiveNotification, object: NSApp)
             .first().sink { [weak self] _ in
-                // Allow AppKit to finish resigning before requesting activation.
-                DispatchQueue.main.async { [weak self] in
-                    self?.restoreFocusIfNeeded(policy)
-                }
+                self?.restoreFocusIfNeeded(policy)
             }
         transition = Task { @MainActor [weak self] in
             guard !Task.isCancelled else { return }
@@ -207,6 +206,12 @@ final class SettingsController: NSWindowController {
             } catch { return }
             guard !Task.isCancelled else { return }
             self?.finishTransition()
+            // Returning to normal level can put an inactive app's panel behind
+            // its host. Only reorder if the original panel still has focus.
+            if let window = self?.window, window.isVisible, window.isKeyWindow,
+               !window.isMiniaturized, !NSApp.isHidden {
+                window.orderFrontRegardless()
+            }
         }
     }
 
@@ -214,8 +219,12 @@ final class SettingsController: NSWindowController {
         guard restoreLevel != nil, let window, window.isVisible,
               !window.isMiniaturized, !NSApp.isHidden,
               NSApp.activationPolicy() == policy else { return }
+        // Reestablish the panel first, before waiting for app activation.
+        if !window.isKeyWindow {
+            window.orderFrontRegardless()
+            window.makeKey()
+        }
         if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
-        if !window.isKeyWindow { window.makeKeyAndOrderFront(nil) }
     }
 
     private func finishTransition() {
@@ -231,8 +240,9 @@ final class SettingsController: NSWindowController {
 
     func present() {
         if window?.isMiniaturized == true { window?.deminiaturize(nil) }
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
+        window?.makeKey()
+        if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
     }
 
     func snapshot(dark: Bool) throws -> Data {
