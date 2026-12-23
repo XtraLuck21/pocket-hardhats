@@ -1,0 +1,41 @@
+# SwiftPM, Xcode and local build/test workspaces
+.build*/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+__pycache__/
+*.pyc
+
+# Distribution files belong in release assets
+/dist/
+*.app/
+*.dmg
+*.zip
+*.dSYM/
+
+# Local references, working notes and private development records
+/.reference.png
+/Docs/AGENT_LOG.md
+/Docs/Local/
+/.codex/
+/.agents/
+.DS_Store
+*.log
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile

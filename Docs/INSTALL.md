@@ -1,0 +1,72 @@
+# Installing and using Pocket Hardhats
+
+[简体中文](INSTALL.zh-CN.md) · [English home](../README.md)
+
+## Install or reopen
+
+The 1.6.5 preview targets macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+
+1. If you have the disk image, open `PocketHardhats-1.6.5.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
+3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
+
+**Show in Finder** in Settings locates the running copy. The Finder sidebar usually opens the shared `/Applications` folder. The personal folder `~/Applications` is separate. Before upgrading, quit the old copy. Version 1.6.5 uses a new macOS bundle identifier. When upgrading an earlier preview manually, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
+
+## First launch of a download
+
+The prebuilt preview is signed locally with an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
+
+For an unverified developer or a warning that Apple cannot check for malicious software, first verify the source and integrity of the download. Only if you trust the file, try opening it, then look in **System Settings → Privacy & Security** for **Open Anyway** for this specific item. Confirm the next prompt if appropriate. This option may be unavailable on a managed Mac. Stop if macOS reports malware, damage or a threat to your computer. Leave system protections enabled. You can also review the source and build locally. See [Apple's guide to opening apps safely](https://support.apple.com/en-us/102445).
+
+## Find a session
+
+Launch the app to see local activity. Pending structured questions take priority in the list and menu bar. Return to Codex to answer them. Otherwise the menu bar shows the number of running workers, including subagents. Zero is hidden.
+
+Collapse projects by name and child agents by their parent row or chevron. By default, groups with active members retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
+
+The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
+
+## Settings
+
+[English preview](Previews/settings.png) · [Simplified Chinese preview](Previews/zh-Hans/settings-dark.png)
+
+- **Language** defaults to English. The gear opens a separate window. Choose Simplified Chinese there. Local names and titles retain the original spelling. The bundle filename stays the same.
+- **Appearance** defaults to System. Light and Dark override the popover and Settings without changing macOS. The menu icon retains the system tint.
+- **Show in Dock** defaults off. Turning it on adds a Dock icon and keeps the menu bar icon. Turning it off removes the icon immediately while Settings remains open. The menu bar icon stays available. Changes persist across launches.
+
+Pause stops animation while monitoring continues. System Reduce Motion uses static frames.
+
+## Coverage
+
+Local activity support is **PARTIAL**. The app selects the 30 most recently updated unarchived records and looks for other active sessions and related teammates. File events are coalesced for about 350 ms. Fallback polling runs approximately every 3 seconds with the popover open and every 10 seconds with it closed. Workers animate at 6 fps while open. The closed menu updates at most twice per second.
+
+Running needs a recent unfinished turn. Recent thinking or writing hints refer to completed events. Ended includes interrupted turns. Error represents a failed turn.
+
+An outstanding asynchronous structured question can produce a waiting alert. A later user message in the same turn, an ended turn or a new turn clears it. An unrelated reply can clear it too. Plain text questions, approvals and generic test commands are outside reliable coverage. Unknown triggers no alert. With incompatible history only names may be available. Without an index the app cannot list sessions. See [data source and privacy](INTEGRATION.md).
+
+## Build and verify
+
+Install Xcode and select its command line tools. The tested toolchain was Apple Swift 6.3.3. On a signed-in Mac, run these commands from the project root (the folder containing `Package.swift`, such as `PocketHardhats/`).
+
+```sh
+Scripts/build.sh --clean
+Scripts/qa.sh
+```
+
+The build targets the current machine architecture. Optional disk image packaging uses `Scripts/dmg.sh`. Its first run uses Python 3 and pip to install dmgbuild, ds_store and mac_alias inside `.build-package/dmgtools`. The app has no third-party runtime dependencies.
+
+Normal launch monitors all compatible local projects. For one project, quit the existing instance and launch with an exact working directory. Subdirectories are separate.
+
+```sh
+open "dist/Pocket Hardhats.app" --args --project "$PWD"
+```
+
+The following commands report counts for one project, report global totals, regenerate synthetic previews and watch for 30 seconds respectively. They do not start Codex sessions or make model requests. You can supply an absolute `CODEX_HOME` to the executable. No events during a quiet watch is normal.
+
+```sh
+binary="dist/Pocket Hardhats.app/Contents/MacOS/PocketHardhats"
+"$binary" --probe --project "$PWD"
+"$binary" --probe-all
+"$binary" --preview Docs/Previews
+"$binary" --watch --project "$PWD" --seconds 30
+```

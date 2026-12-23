@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: file:; script-src 'unsafe-inline'">
+<title>Pocket Hardhats · Design studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#183333;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1070px;padding:44px 28px;margin:auto}header,.line,.row,.tools,.tabs{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{margin-bottom:26px}strong{font-weight:650}small,summary,.sub{font-size:13px;color:#536964}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;line-height:1.2;margin:6px 0 0}p{margin:10px 0}button{cursor:pointer;font:inherit;border:0;color:inherit;background:transparent;padding:0}button:focus-visible{outline:3px solid #b05d14;outline-offset:3px}
+#options{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.option{display:flex;flex-direction:column;text-align:left;border:1px solid #d4dcd6;border-radius:17px;background:#ffffffa8;padding:15px;line-height:1.4}
+.option:hover{background:white}.option[aria-pressed=true]{border-color:#087b6b;box-shadow:0 0 0 2px #087b6b;background:#effdf8}
+.option img{width:min(148px,100%);align-self:center;margin:6px 0}.option strong{font-size:17px}.option span{font-size:14px}.option small{font-weight:600}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;margin:26px 0;align-items:center}.preview{min-height:438px;padding:25px 12px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background-color:#d0e6e1;background-image:radial-gradient(#abcfc9 1px,transparent 1px);background-size:14px 14px;border-radius:22px}
+#panel{background:#fafbf8;color:#232932;padding:15px;width:min(100%,360px);min-width:0;border-radius:17px;box-shadow:0 10px 35px #0c383528;border:1px solid #0002;overflow:hidden}
+#panel .title{font-size:17px;line-height:1.2}#panel .title img{width:33px;margin:-4px 0;vertical-align:middle}#panel small{color:inherit;opacity:.8;font-size:12px}#panel .line{flex-wrap:wrap;padding:0 0 10px;border-bottom:1px solid #878e942e}#panel .project{margin:10px 6px 2px;font-size:13px;font-weight:650}
+.row{gap:7px;padding:6px 6px 6px 0;min-height:63px;border-radius:9px;font-size:14px}.row img{width:56px;image-rendering:pixelated}.row>div{min-width:0;flex:1}.row strong,.row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.row>span{flex:none;font-size:12px;font-weight:550;color:#006c62}.row.child{margin-left:14px;padding-left:3px;border-left:1px solid #9bacb1;border-radius:0 8px 8px 0}
+.row.wait{background:#ffe9c9}.wait>span{color:#8c4800}.dark #panel{background:#272932;color:#fafbfc}.dark .row.wait{background:#554027}.dark .row span{color:#87d8c1}.dark .wait span{color:#ffc47a}.dark{background-color:#183333;background-image:radial-gradient(#35514e 1px,transparent 1px)}
+#detail h2{font-size:25px;letter-spacing:-.03em;margin:0}.tabs{gap:2px;background:#e5e9e4;border-radius:10px;padding:4px;width:fit-content;flex-wrap:wrap}.tabs button{padding:6px 12px;border-radius:7px;font-size:14px}.tabs [aria-pressed=true]{background:white;box-shadow:0 1px 4px #10272d1c;font-weight:600}
+label{cursor:pointer}input{accent-color:#087b6b}#detail .tools{margin:20px 0 10px;flex-wrap:wrap}#worker{image-rendering:pixelated;width:84px;height:84px}#hint{font-size:14px;min-height:88px;color:#415c59}
+footer{border-top:1px solid #cbd7d1;padding-top:18px;font-size:13px;color:#536964}a{color:#126951}
+@media(max-width:820px){#options{grid-template-columns:repeat(2,1fr)}#stage{grid-template-columns:1fr;gap:10px}main{padding:24px 14px}.option img{width:104px}.option{padding:10px}.option strong{font-size:15px}header{flex-wrap:wrap}#worker{width:56px;height:56px}}
+</style>
+<main>
+<header><div><small>Pocket Hardhats / Archived design study</small><h1>Which crew feels right?</h1></div><div class="tabs" id="lang" aria-label="Preview language"><button>English</button><button>简体中文</button></div></header>
+<div id="options" aria-label="Visual direction"></div>
+<div id="stage">
+<section id="detail"><div class="line"><h2 id="choice"></h2><img id="worker" alt=""></div><p id="desc"></p>
+<div class="tools"><strong>Session layout</strong></div>
+<nav class="tabs" id="mode" aria-label="Session layout"><button>Nickname first</button><button>Role first</button><button>Grouped</button></nav>
+<p id="hint"></p>
+<div class="tools"><label><input type="checkbox" id="theme"> Dark mode</label> <label><input type="checkbox" checked id="waiting"> Simulate a request</label></div>
+<small>All sessions are fictional. Switching the preview language preserves their titles.</small>
+</section>
+<section class="preview" id="back"><div id="panel" aria-live="polite"></div></section>
+</div>
+<footer>This offline study leaves the app unchanged. It never connects to Codex or saves choices. <a href="Previews/design-study.png">Compare actions and small icons</a> <a href="Previews/art-workers.gif">See the current animations</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const opts=[
+['current','Current name and art','Pocket Hardhats','口袋工地','The original worker has a square face, a gold helmet and blue overalls. Another agent tool uses the same short name. The Chinese interface also used the English name at the time.'],
+['a','A · Job site','Crew on Site','施工一队','A reflective vest, heavy boots and a crane silhouette put this worker on a job site. At small sizes, the crane competes with the helmet brim.'],
+['b','B · Companion','Hardhat Buddies','帽帽施工队','A round face, short boots and a coral sky make this worker a friendly desktop companion. Requests still need clear labels. The smile would disappear on error.'],
+['c','C · Proposed redesign','Pocket Hardhats','口袋工地','A headlamp and contrasting workwear keep this worker recognizable at small sizes. The Chinese name evokes a tiny job site, and the English plural suggests a team. Version 1.4 adopted these names and kept the original art.']];
+let brand=3,lang=0,mode=1;
+const pic=(i,part)=>'Previews/design-study-'+opts[i][0]+'-'+part+'.png';
+$('options').innerHTML=opts.map((o,i)=>'<button class="option"><small>'+o[1]+'</small><img src="'+pic(i,'icon')+'" alt=""><strong>'+o[2]+'</strong><span>'+(i?o[3]:'Chinese name undecided')+'</span></button>').join('');
+function group(id,index,fn){Array.from($(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.onclick=()=>{fn(i);draw()}})}
+function draw(){
+ group('options',brand,i=>brand=i);group('lang',lang,i=>lang=i);group('mode',mode,i=>mode=i);
+ const o=opts[brand],t=(en,zh)=>lang?zh:en,w=$('waiting').checked;
+ $('panel').lang=lang?'zh-Hans':'en';
+ $('back').classList.toggle('dark',$('theme').checked);$('choice').textContent=o[lang+2];$('worker').src=pic(brand,'worker');$('desc').textContent=o[4];
+ $('hint').textContent=['Nicknames help identify each worker. In this layout, you need to scan the second line to find a role.','Lead with a confirmed role and keep the nickname underneath. When the role is unknown, keep the original name. The status stays on the right.','These three parent sessions share a prefix. Moving it into a local group title shortens each row. The second line preserves the full original title.'][mode];
+ let html='<div class="line"><strong class="title"><img src="'+pic(brand,'icon')+'" alt=""> '+o[2+lang]+'</strong><small>'+t('Demo','演示')+' · '+(w?t('1 waiting','1 等你'):t('Running','运行中'))+'</small></div><div class="project">⌄ Atlas'+(mode===2?' / Payments':'')+'</div>';
+ function row(name,sub,state,child=false,wait=false,i=0){
+ html+='<div class="row'+(child?' child':'')+(wait?' wait':'')+'"><img src="'+pic(brand,'worker')+'" alt=""><div><strong>'+name+'</strong><small>'+sub+'</small></div><span>'+state+'</span></div>'}
+ const r=t('Running','运行中'),q=t('Needs input','等你回复'),e=t('Ended','已结束');
+ if(mode===2){['Check refunds','Edit checkout','Run regression tests'].forEach((n,i)=>row(n,'Payments · '+n,[w?q:r,r,e][i],false,!i&&w,i))}
+ else{
+ row('Add bilingual settings',t('3 subagents','3 个子代理'),r);
+ const people=[[t('Design','设计'),'Moss'],[t('Engineering','开发'),'Pip'],[t('QA','测试'),'Luna']];
+ people.forEach(([role,n],i)=>row(mode?role:n,!mode&&!i&&w?t('Reply in Codex','请回到 Codex 回复'):(mode?n:role),[w?q:r,r,e][i],true,!i&&w,i+1))}
+ $('panel').innerHTML=html;
+}
+$('theme').onchange=draw;$('waiting').onchange=draw;draw()
+</script></html>

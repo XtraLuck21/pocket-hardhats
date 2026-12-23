@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export CLANG_MODULE_CACHE_PATH="$PWD/.build-cache/clang"
+export SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build-cache/swift"
+mkdir -p "$CLANG_MODULE_CACHE_PATH" "$SWIFTPM_MODULECACHE_OVERRIDE"
+action=$1
+shift
+exec swift "$action" --disable-sandbox --cache-path "$PWD/.build-cache/packages" "$@"

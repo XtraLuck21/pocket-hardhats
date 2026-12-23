@@ -1,0 +1,58 @@
+# Pocket Hardhats
+
+Glance at the menu bar to see what Codex is doing. Click the hard hat to open a native popover about 360 pt wide. Sessions with a detected request for input appear first. Projects collapse individually, and each session keeps a consistent pixel worker.
+
+Workers dig for research, carry bricks for implementation, raise a sign for input, rest when idle and look confused on error. Unknown activity has a neutral pose. The app supports light and dark appearances and Reduce Motion.
+
+The only live provider reads local data without modifying it. Insufficient evidence produces Unknown. The app stores no conversations. The README shows a looping illustration rendered offline with fictional sessions. It has no productivity scores and installs no background service.
+
+Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
+
+## 1.1
+
+The local view shows which sessions are still active. Each project can have multiple main sessions. Expand a main session to see its subagents. The whole group remains visible while any member is active. The default view hides fully ended sessions, which remain accessible in Recent.
+
+The current turn supplies evidence for Running, Ended and Error. The app distinguishes ongoing reasoning and writing from recently completed activity. A gap with no unfinished item provides no evidence of thinking.
+
+## 1.2
+
+A disk image supports drag-and-drop installation. Launching the app opens the crew popover. Monitoring continues after dismissal. For a detected structured question, the menu bar shows the number of workers waiting for input and the popover prioritizes the relevant session. Replies stay in Codex. Pocket Hardhats copies neither questions nor answers.
+
+## 1.3
+
+English is the default. Switching between English and Simplified Chinese takes effect immediately and persists across launches. All built-in text and demo data follow the choice. Local names remain unchanged.
+
+The app retained its existing identifier and icon. The [naming, visual design and batch organization proposal](BRAND_AND_SESSIONS.md) served as an offline comparison and made no changes to real sessions.
+
+## 1.4
+
+The app adopted the name Pocket Hardhats, localized as 口袋工地 in Simplified Chinese. It kept the 1.3 icon, pixel workers and menu bar behavior. Projects display the names supplied by Codex. Only confirmed subagents receive role labels. The hierarchy remains project, main session and subagents. No topic groups, aliases or automatic summaries were added.
+
+## 1.5
+
+The gear button opens a reusable Settings window with Language, Show in Dock and Launch at Login. Both new switches defaulted to off. Closing Settings leaves the app running. Worker designs, status detection and animations stayed the same. The [staggered movement comparison](Previews/running-study.gif) was an offline study.
+
+## 1.6
+
+Appearance options now include System, Light and Dark. Show in Finder at the bottom of Settings locates the running app, including a copy installed for the current user. A study of fixed worker actions remained offline and did not change the workers, statuses or alerts in the app.
+
+## 1.6.1
+
+The app launches manually. This release removed the login item feature introduced in 1.5. Switching off Show in Dock kept the existing Settings window usable. Activity still determines the worker’s action. Proposals for fixed tools and timed rotation remain on hold. [Status and motion](STATUS_MOTION.md) documents the evidence and limits for each state.
+
+## 1.6.2
+
+Turning off Show in Dock saves the choice immediately. With Settings open, the app explains that the Dock icon will disappear when the window closes. Turning the switch back on cancels the pending change. Hiding, minimizing or switching away from Settings leaves the window alone. If the app quits with the change pending, the next launch uses the saved preference.
+
+## 1.6.3
+
+Show in Dock now takes effect with Settings still open. Turning it off keeps the menu item available. The action no longer depends on closing or minimizing Settings. The repository has an English landing page with a link to the Simplified Chinese version and a reciprocal English link. These links do not change the app preference.
+
+
+## 1.6.4
+
+Both development and packaged builds open directly on local activity. The interactive demo, source switch, manual activity cycling and scenario controls were removed. Recent and Active remain available. The English and Simplified Chinese README files each show an animated crew rendered with the same SwiftUI view. The retired sample command exits before app initialization to protect users who might otherwise reveal private names during a presentation.
+
+## 1.6.5
+
+The Swift package, target, tests, build commands and preference keys now share the PocketHardhats name. The production bundle identifier is `local.pockethardhats.companion`. The footer keeps history, settings, pause and quit. The redundant access label has been removed in both languages. Activity queries remain read-only.

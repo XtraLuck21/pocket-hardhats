@@ -1,0 +1,249 @@
+import Foundation
+
+/// The app's own preference, independent of the macOS display language.
+enum CrewLanguage: String, CaseIterable, Sendable {
+    case english = "en"
+    case simplifiedChinese = "zh-Hans"
+
+    static let defaultsKey = "PocketHardhats.language"
+    var appName: String { text("Pocket Hardhats", "口袋工地") }
+    var nativeName: String { self == .english ? "English" : "简体中文" }
+    func text(_ english: String, _ chinese: String) -> String {
+        self == .english ? english : chinese
+    }
+    var source: String { text("Local", "本机") }
+    func waiting(_ count: Int) -> String { text("\(count) waiting", "\(count) 等你") }
+    func running(_ count: Int) -> String { text("\(count) running", "\(count) 人运行中") }
+}
+
+enum Activity: String, CaseIterable, Sendable {
+    case researching, implementing, testing, waiting, idle, error, unknown
+    case running, thinking, generating
+
+    var label: String { label(in: .english) }
+    func label(in language: CrewLanguage) -> String {
+        switch self {
+        case .researching: language.text("Researching", "查资料")
+        case .implementing: language.text("Building", "写代码")
+        case .testing: language.text("Testing", "测试中")
+        case .waiting: language.text("Needs input", "等你回复")
+        case .idle: language.text("Ended", "已结束")
+        case .error: language.text("Error", "出错了")
+        case .unknown: language.text("Unknown", "未知")
+        case .running: language.text("Running", "运行中")
+        case .thinking: language.text("Thinking", "思考中")
+        case .generating: language.text("Writing", "输出中")
+        }
+    }
+
+    var working: Bool {
+        switch self {
+        case .running, .thinking, .generating, .implementing, .researching, .testing: true
+        default: false
+        }
+    }
+}
+
+struct Worker: Identifiable, Equatable, Sendable {
+    let id: String
+    let project: String
+    let name: String
+    var activity: Activity
+    var isRunning: Bool = false
+    var parentID: String? = nil
+    var agentPath: String? = nil
+    var recentPhase: Activity? = nil
+    var usesFallbackName = false
+    var agentRole: String? = nil
+    var subagentSource = false
+
+    var seed: Int {
+        // Swift's built-in hash changes between launches.
+        let value = id.utf8.reduce(UInt64(14695981039346656037)) { ($0 ^ UInt64($1)) &* 1099511628211 }
+        return Int(value % 1_000_000)
+    }
+
+    var label: String { label(in: .english) }
+    func label(in language: CrewLanguage) -> String {
+        (activity == .unknown && isRunning ? Activity.running : activity).label(in: language)
+    }
+    func displayName(in language: CrewLanguage) -> String {
+        usesFallbackName ? language.text("Session ", "会话 ") + id.suffix(6) : name
+    }
+
+    /// Only exact role metadata or the final path component can identify a
+    /// specialty. Names, ancestors and current tool activity are not roles.
+    private func roleTitle(_ raw: String?, in language: CrewLanguage) -> String? {
+        guard let raw else { return nil }
+        switch raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "design", "designer": return language.text("Designer", "设计师")
+        case "engineer", "software_engineer": return language.text("Engineer", "工程师")
+        case "coder", "programmer": return language.text("Coder", "程序员")
+        case "developer": return language.text("Developer", "开发者")
+        case "qa", "qa_engineer", "qa engineer", "tester": return language.text("QA", "测试工程师")
+        case "reviewer", "code_reviewer": return language.text("Reviewer", "审查员")
+        case "researcher": return language.text("Researcher", "研究员")
+        case "explorer": return language.text("Explorer", "探索员")
+        case "planner": return language.text("Planner", "规划员")
+        case "writer": return language.text("Writer", "撰稿人")
+        default: return nil
+        }
+    }
+
+    func subagentSubtitle(in language: CrewLanguage) -> String? {
+        guard parentID != nil || subagentSource else { return nil }
+        let leaf = agentPath?.split(separator: "/").last.map(String.init)
+        let title = roleTitle(agentRole, in: language) ?? roleTitle(leaf, in: language)
+            ?? language.text("Subagent", "子代理")
+        if activity == .waiting {
+            return title + language.text(" · Reply in Codex", " · 请在 Codex 回复")
+        }
+        switch recentPhase {
+        case .thinking: return title + language.text(" · Just thought", " · 刚才思考")
+        case .generating: return title + language.text(" · Just wrote", " · 刚才输出")
+        default: return title
+        }
+    }
+
+    var active: Bool { isRunning || activity.working || activity == .waiting }
+    var priority: Int {
+        if activity == .waiting { return 0 }
+        if active { return 1 }
+        return 2
+    }
+}
+
+struct CrewSession: Identifiable {
+    let id: String
+    let workers: [Worker]
+    var isActive: Bool { workers.contains(where: \.active) }
+    var waiting: Int { workers.filter { $0.activity == .waiting }.count }
+    var activeCount: Int { workers.filter(\.active).count }
+}
+
+struct CrewGroup: Identifiable {
+    let project: String
+    let workers: [Worker]
+    var id: String { project }
+    var title: String { title(in: .english) }
+    func title(in language: CrewLanguage) -> String {
+        let last = (project as NSString).lastPathComponent
+        return last.isEmpty ? language.text("Untitled project", "未命名项目") : last
+    }
+    var waiting: Int { workers.filter { $0.activity == .waiting }.count }
+
+    // Resolve only edges within this project. Never invent a parent for a missing thread.
+    var sessions: [CrewSession] {
+        let index = Dictionary(workers.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        func root(_ worker: Worker) -> String {
+            var node = worker
+            var visited = Set<String>()
+            while let parent = node.parentID, let next = index[parent] {
+                guard visited.insert(node.id).inserted else { return worker.id }
+                node = next
+            }
+            return node.id
+        }
+        var order: [String] = []
+        var families: [String: [Worker]] = [:]
+        for worker in workers.sorted(by: { $0.priority < $1.priority }) {
+            let id = root(worker)
+            if families[id] == nil { order.append(id) }
+            families[id, default: []].append(worker)
+        }
+        return order.compactMap { id in
+            guard let head = index[id], let family = families[id] else { return nil }
+            // Events can update thread recency multiple times a second. Keep siblings
+            // stationary within a priority band so the target of a click stays put.
+            let children = family.filter { $0.id != id }.sorted {
+                ($0.priority, $0.id) < ($1.priority, $1.id)
+            }
+            return CrewSession(id: id, workers: [head] + children)
+        }
+    }
+}
+
+enum SourceHealth: Sendable {
+    case ready, indexUnavailable, historyUnavailable, busy
+}
+
+enum SourceMessage: Equatable, Sendable {
+    case loading, empty, indexUnavailable, historyUnavailable, busy, questions, noQuestions
+    case custom(String)
+
+    func text(in language: CrewLanguage) -> String {
+        switch self {
+        case .loading: language.text("Loading local sessions…", "正在读取本机会话…")
+        case .empty: language.text("No unarchived sessions found", "暂无未归档的本机会话")
+        case .indexUnavailable: language.text("Can’t read local Codex sessions", "无法读取 Codex 本机会话")
+        case .historyUnavailable: language.text("Activity history unavailable", "无法读取活动记录 · 状态未知")
+        case .busy: language.text("Codex data is busy", "本机数据暂时繁忙")
+        case .questions: language.text("Detects structured questions only. Approval requests are not shown.",
+                                       "仅识别结构化提问，不含审批")
+        case .noQuestions: language.text("This version cannot detect questions.", "此版本无法识别提问")
+        case .custom(let string): string
+        }
+    }
+}
+
+struct Snapshot: Equatable, Sendable {
+    let workers: [Worker]
+    private let message: SourceMessage
+    var health: SourceHealth = .ready
+    init(workers: [Worker], message: SourceMessage, health: SourceHealth = .ready) {
+        self.workers = workers
+        self.message = message
+        self.health = health
+    }
+    init(workers: [Worker], note: String, health: SourceHealth = .ready) {
+        self.init(workers: workers, message: .custom(note), health: health)
+    }
+    var note: String { note(in: .english) }
+    func note(in language: CrewLanguage) -> String {
+        (health == .busy ? SourceMessage.busy : message).text(in: language)
+    }
+    var groups: [CrewGroup] {
+        var seen = Set<String>()
+        let ordered = workers.sorted { $0.priority < $1.priority }
+        let grouped = Dictionary(grouping: ordered, by: \.project)
+        return ordered.compactMap {
+            guard seen.insert($0.project).inserted, let members = grouped[$0.project] else { return nil }
+            return CrewGroup(project: $0.project, workers: members)
+        }
+    }
+    var waiting: Int { workers.filter { $0.activity == .waiting }.count }
+    var primary: Worker? { workers.min { $0.priority < $1.priority } }
+}
+
+/// Fixed examples for offline screenshots and smoke tests.
+enum PreviewSamples {
+    private static let scenes: [[Activity]] = [
+        [.implementing, .waiting, .researching, .idle],
+        [.testing, .implementing, .idle, .researching],
+        [.error, .testing, .waiting, .unknown],
+        [.idle, .idle, .idle, .idle],
+        [.running, .thinking, .generating, .idle]
+    ]
+
+    static func snapshot(_ scene: Int, language: CrewLanguage = .english) -> Snapshot {
+        let states = scenes.indices.contains(scene) ? scenes[scene] : scenes[0]
+        let team = scene == 4
+        let roles: [String?] = [nil, "designer", "engineer", "qa"]
+        let names: [String] = switch language {
+        case .english:
+            team ? ["Build the platform", "Pip", "Blue", "Bean"]
+                 : ["Build the platform", "Set departure time", "Find a ferry route", "Design tickets"]
+        case .simplifiedChinese:
+            team ? ["搭建月台", "小麦", "阿蓝", "豆丁"] : ["搭建月台", "调整发车时间", "查找航线", "绘制车票"]
+        }
+        let station = language.text("Moonlight Station", "月光车站")
+        let island = language.text("Island Journal", "海岛旅行记")
+        return Snapshot(workers: names.indices.map { i in
+            let role = team ? roles[i] : nil
+            return Worker(id: "preview-\(i)", project: team || i < 2 ? station : island,
+                          name: names[i], activity: states[i], isRunning: states[i].working,
+                          parentID: role == nil ? nil : "preview-0",
+                          agentPath: role.map { "/root/" + $0 }, agentRole: role)
+        }, message: .questions)
+    }
+}
