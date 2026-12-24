@@ -56,3 +56,7 @@ Pocket Hardhats reads compatible local Codex metadata. It does not install hooks
 Run `Scripts/qa.sh` after building in a signed-in macOS desktop session. It uses synthetic data by default.
 
 [Project report](Docs/PROJECT_REPORT.md) · [State and motion](Docs/STATUS_MOTION.md) · [Local data](Docs/INTEGRATION.md) · [QA](Docs/QA_V2.md) · [Collaboration](Docs/EXPERIMENT_REPORT.md) · [Repository layout](Docs/REPOSITORY.md)
+
+## License
+
+[MIT License](./LICENSE) · Copyright © 2026 XL (XtraLuck21)

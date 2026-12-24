@@ -56,3 +56,7 @@ open "dist/Pocket Hardhats.app"
 构建后可在已登录的 macOS 桌面运行 `Scripts/qa.sh`。默认使用合成数据。以下开发资料使用英文。
 
 [项目报告](Docs/PROJECT_REPORT.md) · [状态与动作](Docs/STATUS_MOTION.md) · [本机接入](Docs/INTEGRATION.md) · [质量验证](Docs/QA_V2.md) · [协作实验](Docs/EXPERIMENT_REPORT.md) · [仓库结构](Docs/REPOSITORY.md)
+
+## 许可证
+
+[MIT 许可证](./LICENSE) · 版权所有 © 2026 XL (XtraLuck21)
