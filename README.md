@@ -9,7 +9,7 @@ Who needs a reply? Which results are ready? Who’s still working? Click the har
   <img src="./Docs/Previews/team.gif" alt="Moon Mail is waiting for input, Luna has an unread result, and Bolt, Mochi and the route planner are running" width="360">
 </picture>
 
-*Pocket Hardhats 1.7.1 with a fictional Moon Mail crew · [Still image](Docs/Previews/team.png)*
+*Pocket Hardhats 1.7.2 with a fictional Moon Mail crew · [Still image](Docs/Previews/team.png)*
 
 | Status | What to look for |
 | --- | --- |
@@ -21,7 +21,7 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Meet your crew
 
-- **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles.
+- **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles. Running sessions stay in place as output streams in. New turns, questions and unread results can change the order.
 - **Right-click a worker.** Each session keeps an automatically assigned trade. Pick a different trade or helmet, choose **Shuffle** for a new trade and palette, or reset the worker.
 - **Check elapsed time.** The right-hand timer includes waits. Choose **Recent** to see the final duration of each session’s last turn.
 - **Set your preferences.** Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon. You can pause the animation or use macOS Reduce Motion.
@@ -30,7 +30,7 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Try it on your Mac
 
-[**Download Pocket Hardhats 1.7.1 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg) · [Installation and first launch](Docs/INSTALL.md)
+[**Download Pocket Hardhats 1.7.2 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.2/PocketHardhats-1.7.2.dmg) · [Installation and first launch](Docs/INSTALL.md)
 
 Requires macOS 14 or later. Quit the previous version, open the disk image and drag the app into Applications or `~/Applications`. Launch it and click the hardhat in the menu bar. Open Settings to switch between English and Simplified Chinese.
 

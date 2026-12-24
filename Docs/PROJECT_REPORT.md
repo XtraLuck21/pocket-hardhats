@@ -1,6 +1,6 @@
 # Pocket Hardhats
 
-**Project report · 1.7.1 · Native macOS preview**
+**Project report · 1.7.2 · Native macOS preview**
 
 Pocket Hardhats puts a small construction crew in the Mac menu bar. Each project has a group, each session keeps its Codex title and each subagent can show a role. A click opens a 360-point popover with the current workers and their turn times.
 
@@ -37,7 +37,7 @@ A prior sample found all 12 reasoning and message items complete at first observ
 
 Design, engineering and QA agents worked in parallel with a lead integrating their work. The project moved from a pose for each tool toward stable trades after local observations showed that many live turns only exposed Running. The interactive demo was retired in 1.6.4. The README uses the same SwiftUI rows with isolated sample data.
 
-The 1.7.1 build passed 101 unit tests and 274 packaged checks. The later documentation regression brought the source suite to 102 tests. It checks the visible mix of statuses, worker identities, trade diversity and layout in both languages. See the [1.7.x QA report](QA_V2.md) and [collaboration record](EXPERIMENT_REPORT.md).
+Version 1.7.2 passed 107 tests and 274 packaged checks. A regression test replayed 24 alternating updates across six sessions in three fictional projects. The list kept its order as new output arrived. A new top-level turn moved its session and project to the front. See the [1.7.x QA report](QA_V2.md) and [collaboration record](EXPERIMENT_REPORT.md).
 
 ## Dock behavior
 
@@ -45,7 +45,7 @@ Settings stays open when switching the Dock icon on or off. The menu bar remains
 
 ## Try the preview
 
-The source targets macOS 14 and later. Local builds were tested on Apple silicon and use an ad hoc signature without Developer ID signing or notarization. Download the [1.7.1 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.7.1) or build from source on a Mac with Xcode and its command line tools.
+The source targets macOS 14 and later. Local builds were tested on Apple silicon and use an ad hoc signature without Developer ID signing or notarization. Download the [1.7.2 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.7.2) or build from source on a Mac with Xcode and its command line tools.
 
 ```sh
 Scripts/build.sh --clean

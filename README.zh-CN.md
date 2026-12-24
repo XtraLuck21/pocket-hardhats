@@ -9,7 +9,7 @@
   <img src="./Docs/Previews/zh-Hans/team.gif" alt="月球邮局的主会话等你回复，露娜的结果待查看，阿栓、糯米和规划月面邮路的工人正在工作" width="360">
 </picture>
 
-*1.7.1 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
+*1.7.2 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
 
 | 状态 | 你会看到什么 |
 | --- | --- |
@@ -21,7 +21,7 @@
 
 ## 认识你的工地
 
-- **按项目查看。** 每个会话保留 Codex 原名。展开主会话，就能看到子代理的昵称和职责。
+- **按项目查看。** 每个会话保留 Codex 原名。展开主会话，就能看到子代理的昵称和职责。连续输出时，项目和会话不会来回换位。新一轮工作、待回复问题和未读结果会影响排序。
 - **右键更换工人。** 每位工人会自动分配并记住一个工种。可以单独换工种或安全帽颜色，也能用「随机更换」一次换掉工种和整套配色。
 - **查看本轮耗时。** 右侧计时包含等待回复的时间。「查看最近」会列出已结束会话最后一轮的耗时。
 - **按自己的习惯使用。** 在设置中切换英文或简体中文，选择跟随系统、浅色或深色，以及是否在 Dock 中显示。可以暂停动画，也支持 macOS 的「减少动态效果」。
@@ -30,7 +30,7 @@
 
 ## 在 Mac 上使用
 
-[**下载口袋工地 1.7.1（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.1/PocketHardhats-1.7.1.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
+[**下载口袋工地 1.7.2（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.2/PocketHardhats-1.7.2.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md)
 
 需要 macOS 14 或更高版本。先退出旧版，打开安装盘，将应用拖入“应用程序”或个人目录 `~/Applications`。打开后点菜单栏的安全帽，在齿轮菜单的 **Language** 中选择「简体中文」。
 
