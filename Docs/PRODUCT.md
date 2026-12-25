@@ -8,7 +8,11 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
-## Current behavior in 1.7.2
+## Open in Codex in 1.8.0
+
+Click a worker in Active or Recent to open its main conversation. A separate 44 × 64 pt disclosure control toggles children. Only accepted navigation dismisses local Ready reminders for the clicked child or the whole family when its main row was clicked. Questions, ongoing tasks and later results remain independent.
+
+## 1.7.2
 
 The [Moon Mail preview](Previews/team.gif) shows the three states together. The menu bar prioritizes Needs Input, then Ready, then Running across projects. The popover keeps workers in their session families. Within the running group, newer top-level turns come first. Output and child tasks no longer shuffle the list. A green flag persists until the unread evidence clears or a new turn takes precedence. The latest turn includes any time spent waiting. See [the status guide](STATUS_MOTION.md) for the complete mapping.
 

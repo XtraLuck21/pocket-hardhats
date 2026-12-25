@@ -2,7 +2,13 @@
 
 Pocket Hardhats monitors local Codex SQLite metadata in read-only mode. Since version 1.2, it can flag some structured requests for user input. It cannot reliably identify plain-text questions, approval requests or test commands. Check Codex for the original request and final outcome.
 
-## Turn clocks and unread results in 1.7.x
+## Open in Codex in 1.8.0
+
+The [local chat link](https://learn.chatgpt.com/docs/reference/commands) uses only the canonical top-level thread UUID from the existing same-project family. The split history key, title and path never enter the URL. NSWorkspace sends the URL to a registered handler with the Codex bundle identifier. Launch acceptance does not confirm which window or chat rendered. The app never submits, resumes or interrupts a turn.
+
+Only an accepted request can acknowledge Ready locally. A main row captures the current family, a child captures itself. A bounded list in UserDefaults stores the last 512 SHA-256 digests of thread and completed turn pairs. A fresh completion has a different digest. An older result can reappear after eviction if Codex still reports it unread. The provider and diagnostic probes keep reporting raw Codex evidence. The UI also respects independent changes to Codex receipts.
+
+## Turn clocks and unread results
 
 The clock uses the latest selected turn in each thread. For a supported open turn the total is wall time since `started_at`, including any wait. A valid terminal timestamp freezes it at `completed_at - started_at`. The second clock uses the structured request timestamp in milliseconds. Missing or inconsistent evidence suppresses the associated clock. Unknown activity does not advance a guessed duration.
 

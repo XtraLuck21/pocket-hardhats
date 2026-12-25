@@ -34,11 +34,17 @@ A pending question takes precedence even when another project has unread results
 
 Within each priority level, newer questions, unread completions or top-level turn starts come first. Streaming output and new subagents leave running projects in place.
 
-Collapse projects by name and child agents by their parent row or chevron. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
+Click a project name to collapse it. In the 1.8.0 source build, click the area around the right chevron to collapse a family. The 1.7.2 download also accepts a click anywhere on the parent row. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
 
 The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
 
-## Worker options in 1.7.2
+## Open in Codex (1.8.0 source build)
+
+In Active or Recent, click a worker to open the main conversation in the desktop client. Rows with an unresolved parent or invalid thread ID have no shortcut. Hover over a supported row to see the action. Right-click still opens customization.
+
+Once macOS accepts the request, Pocket Hardhats dismisses Ready flags for that family, including collapsed children. Clicking a child dismisses only its own flag. If the request fails, reminders stay in place. The app cannot confirm that Codex displayed the conversation. New results can raise new flags. Questions still need an answer in Codex.
+
+## Worker options
 
 Right-click a row and choose **Change trade** to override its automatic assignment. **Change appearance** lets you pick one of eight helmets. **Shuffle** picks a different trade, helmet color, skin tone and uniform color. Your new worker keeps the same session, status and timer. **Change trade → Automatic** restores the original trade while keeping the new colors. Choose **Reset worker** to restore both defaults. These preferences stay on this Mac.
 

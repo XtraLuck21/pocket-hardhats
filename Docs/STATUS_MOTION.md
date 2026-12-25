@@ -1,4 +1,4 @@
-# Status and motion in 1.7.2
+# Status and motion in 1.8.0
 
 [Light example](Previews/team.gif) · [Dark example](Previews/team-dark.gif) · [Still image](Previews/team.png)
 
@@ -17,7 +17,7 @@ A session keeps its assigned trade throughout active work. A worker at a draftin
 | Error | Confused expression | Frozen duration if valid |
 | Unknown | Neutral pose | Hidden |
 
-The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows only the highest-priority count. With one question and one unread result it shows an exclamation mark and “1 waiting”. Once the question clears, it shows a check and “1 ready” if the result remains unread. Reading a result in Codex clears its flag when the local receipt changes. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
+The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows only the highest-priority count. With one question and one unread result it shows an exclamation mark and “1 waiting”. Once the question clears, it shows a check and “1 ready” if the result remains unread. Reading a result in Codex clears its flag when the local receipt changes. Opening the main row also dismisses the current family’s Ready flags locally, including collapsed workers. Opening a child dismisses just that child’s flag. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
 
 ## Project and session order
 

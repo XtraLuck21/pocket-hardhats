@@ -1,6 +1,15 @@
-# Pocket Hardhats QA · 1.7.x
+# Pocket Hardhats QA · 1.8 and 1.7
 
 [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Local build 19 regression
+
+Version 1.8.0 passed a clean production build, strict ad hoc signature verification, 113 XCTest cases and 292 packaged smoke and interaction assertions. The suite ran with synthetic SQLite homes. The application received native mouse events, with a test handler intercepting outbound links.
+
+- English and Simplified Chinese checks covered the avatar, timer, child row and Recent. Each sent one main conversation URL and dismissed the popover. Opposite corners of the 44 × 64 pt disclosure control and the worker menu sent none. The child Ready flag survived folding. After opening that child, the menu returned to three running workers and stayed there across refreshes.
+- Model tests covered nested routes, invalid targets, same-title sessions, collapsed families, per-turn persistence, duplicate requests, failed launch and a new completion arriving during a launch. A question continued to take priority over Ready.
+- The first run lost Settings focus on reopening with the popover visible. A reopen request while Settings is visible now raises that window. All four packaged interaction runs passed with an explicit reopen event in the regression check.
+- Separate local check with the running Codex client used only this project's current thread and three direct child identifiers. All four routes resolved to the current main thread. macOS accepted the main link without restarting the client. This check does not verify the rendered destination, a cold start or window selection across Spaces.
 
 ## Local build 18 regression
 

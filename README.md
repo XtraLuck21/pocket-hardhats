@@ -22,6 +22,7 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 ## Meet your crew
 
 - **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles. Running sessions stay in place as output streams in. New turns, questions and unread results can change the order.
+- **Open in Codex (1.8.0 source build).** Click a worker to open the main conversation. Use the area around the right chevron to fold the team. Opening a parent dismisses its team's current Ready flags in Pocket Hardhats. Opening a subagent dismisses only its own flag. Questions still need an answer in Codex.
 - **Right-click a worker.** Each session keeps an automatically assigned trade. Pick a different trade or helmet, choose **Shuffle** for a new trade and palette, or reset the worker.
 - **Check elapsed time.** The right-hand timer includes waits. Choose **Recent** to see the final duration of each session’s last turn.
 - **Set your preferences.** Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon. You can pause the animation or use macOS Reduce Motion.
@@ -47,7 +48,7 @@ open "dist/Pocket Hardhats.app"
 
 ## What the app can see
 
-Pocket Hardhats reads compatible local Codex metadata. It does not install hooks, send session data over the network or store conversations. Local trade and appearance preferences are keyed by a hash of the session ID. Project names and session titles can be private. Close the popover before sharing your screen.
+Pocket Hardhats reads compatible local Codex metadata. It does not install hooks, send session data over the network or store conversations. Local trade and appearance preferences are keyed by a hash of the session ID. The app remembers up to 512 acknowledged results as hashes of thread and turn IDs. Project names and session titles can be private. Close the popover before sharing your screen.
 
 **Live coverage is partial.** Ready requires a compatible receipt. Older unread results can be missed. Local database formats may change. The app can miss short phases, plain text questions and approval requests. Unknown means there is insufficient evidence. Confirm requests and final outcomes in Codex. This is an independent project.
 

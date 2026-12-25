@@ -138,3 +138,7 @@ The clean build produced version 1.7.0 (16). [Independent QA](QA_V2.md) passed 1
 The user requested one Shuffle action for the whole worker and retained the menu priority of questions, unread results and running work. The lead reproduced a Settings visibility issue twice during regression and applied the focused panel fix. The [build 17 report](QA_V2.md#build-17-regression) records the verification.
 
 At the user’s request, the lead backed up the personal 1.6.5 installation, quit the running 1.7.0 project build and started 1.7.1 from the personal Applications folder. A different cast was chosen for the bilingual README animations. Only the offline sample names changed. The [updated examples](ART.md) use fictional records and preserve the tested app’s priority rule. No release was published in this step.
+
+## Open in Codex · Local build 19
+
+The user chose row navigation without a link icon, a separate full-height disclosure control, main conversation routing for subagents and click-specific Ready acknowledgement. The lead implemented this iteration and ran the tests. No new delegation or independent QA run took place. An initial Settings focus failure led to an explicit application reopen check. The clean rerun passed 113 XCTest cases and 292 packaged assertions. The separate live check covered one main thread and three child routes. See [the regression report](QA_V2.md#local-build-19-regression) for limits.
