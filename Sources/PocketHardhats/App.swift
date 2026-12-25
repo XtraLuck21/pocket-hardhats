@@ -126,6 +126,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         controller.sizingOptions = []
         popover.contentViewController = controller
         store.onChange = { [weak self] in self?.update() }
+        store.onOpened = { [weak self] in self?.popover.performClose(nil) }
+        if interactiveTest || smoke { store.launchSession = { _ in false } }
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(accessibilityChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
         accessibilityChanged()
@@ -140,7 +142,12 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        presentCrew()
+        // A reopen during Settings activation must not give the popover key focus.
+        if settings?.window?.isVisible == true && !popover.isShown {
+            settings?.present()
+        } else {
+            presentCrew()
+        }
         return false
     }
 
@@ -264,6 +271,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     private func runInteractions(_ button: NSStatusBarButton) async {
+        var destinations: [URL] = []
+        store.launchSession = { url in destinations.append(url); return true }
         var lastPoint = CGPoint.zero
         func check(_ condition: Bool, _ label: String) {
             print("\(condition ? "PASS" : "FAIL") \(label)")
@@ -364,16 +373,36 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         check(!store.showingHistory && store.visibleGroups.flatMap(\.sessions).allSatisfy({ $0.isActive || $0.readyCount > 0 }), "only active or unread sessions")
         if let first = store.visibleGroups.first?.sessions.first, first.workers.count > 1 {
             let expanded = popover.contentSize.height
-            await click(319, 118)
+            await click(306, 95)
             check(store.collapsedSessions.contains(first.id) && popover.contentSize.height <= expanded, "collapse agents")
-            await click(319, 118)
+            await click(340, 145)
             check(store.collapsedSessions.isEmpty && popover.contentSize.height == expanded, "expand agents")
+            check(destinations.isEmpty, "disclosure corners and context menu never navigate")
+            check(first.readyCount == 1 && button.title == store.language.ready(1), "fold retains child Ready")
+            for (x, y) in [(90, 182), (45, 119), (280, 119)] {
+                destinations.removeAll()
+                await click(CGFloat(x), CGFloat(y))
+                check(destinations.map(\.absoluteString) == ["codex://threads/\(first.id)"] && !popover.isShown,
+                      "row opens main conversation once and dismisses popover at \(x),\(y)")
+                button.performClick(nil)
+                await settle()
+                check(store.snapshot.readyCount == 0 && button.title == "3",
+                      "acknowledgement survives refresh with all three tasks still running")
+            }
         }
         let historyX: CGFloat = CommandLine.arguments.contains("--test-label-gap") ? 36 : 54
         await click(historyX, store.size.height - 24)
         check(store.showingHistory && store.visibleGroups.flatMap(\.workers).count == store.snapshot.workers.count, "show history")
         if store.listHeight > store.visibleHeight {
             check(popover.contentSize.height == 500, "long list height cap")
+            if let main = store.visibleGroups.first?.sessions.first, main.workers.count > 1 {
+                destinations.removeAll()
+                await click(120, 120)
+                check(destinations.map(\.absoluteString) == ["codex://threads/\(main.id)"] && !popover.isShown,
+                      "Recent opens the same conversation")
+                button.performClick(nil)
+                await settle()
+            }
             await click(80, 70)
             check(store.collapsed.count == 1 && popover.contentSize.height == 136, "collapse long list")
             await click(80, 70)
@@ -492,6 +521,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // Nonactivating panels must still route key equivalents to Settings.
         // Send only to this isolated process, with no system-wide input.
         showSettings()
+        _ = applicationShouldHandleReopen(NSApp, hasVisibleWindows: true)
         await settle()
         checkSettings("reopening Settings")
         if let close = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,

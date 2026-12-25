@@ -11,6 +11,11 @@ final class CrewStore: ObservableObject {
     private let defaults: UserDefaults?
     @Published var paused = false
     @Published var reduced = false
+    @Published var navigationFailed = false
+    private var opening = false
+    private var receipts: ReadyReceipts
+    var launchSession: @MainActor (URL) async -> Bool = CodexLauncher.open
+    var onOpened: (() -> Void)?
     private let local: LocalProvider?
     private var inFlight = false
     private var pending = false
@@ -30,7 +35,9 @@ final class CrewStore: ObservableObject {
         self.home = home
         // An injected snapshot is permanent. Never resolve or watch a Codex database for it.
         local = initialSnapshot == nil ? LocalProvider(home: home, project: project) : nil
-        snapshot = initialSnapshot ?? Self.loading
+        let receipts = ReadyReceipts(defaults: defaults)
+        self.receipts = receipts
+        snapshot = receipts.applying(to: initialSnapshot ?? Self.loading)
         if let data = defaults?.data(forKey: Self.crewKey),
            let saved = try? JSONDecoder().decode([String: Assignment].self, from: data) {
             assignments = saved
@@ -150,17 +157,33 @@ final class CrewStore: ObservableObject {
         Task { [local] in
             let result = await Task.detached(priority: .utility) { local.read() }.value
             inFlight = false
-            if result != snapshot { setSnapshot(result) }
+            setSnapshot(result)
             if pending { pending = false; refresh() }
         }
     }
 
-    private func setSnapshot(_ next: Snapshot) {
+    func openSession(_ link: SessionLink) async {
+        guard !opening else { return }
+        opening = true
+        defer { opening = false }
+        navigationFailed = false
+        guard await launchSession(link.url) else {
+            navigationFailed = true
+            return
+        }
+        receipts.acknowledge(link.tokens, defaults: defaults)
+        setSnapshot(snapshot)
+        onOpened?()
+    }
+
+    func setSnapshot(_ source: Snapshot) {
+        let next = receipts.applying(to: source)
+        guard next != snapshot else { return }
         let waiting = Set(snapshot.workers.filter { $0.activity == .waiting }.map(\.id))
-        let ready = Set(snapshot.workers.filter(\.ready).map(\.id))
+        let ready = Set(snapshot.workers.filter(\.ready).map { $0.readyToken ?? $0.id })
         for group in next.groups {
             for session in group.sessions where session.workers.contains(where: {
-                ($0.activity == .waiting && !waiting.contains($0.id)) || ($0.ready && !ready.contains($0.id))
+                ($0.activity == .waiting && !waiting.contains($0.id)) || ($0.ready && !ready.contains($0.readyToken ?? $0.id))
             }) {
                 collapsed.remove(group.id)
                 collapsedSessions.remove(session.id)

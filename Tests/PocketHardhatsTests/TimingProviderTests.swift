@@ -153,6 +153,7 @@ extension TimingProviderTests {
         XCTAssertEqual(unread.activity, .idle)
         XCTAssertFalse(unread.active)
         XCTAssertTrue(unread.isReady)
+        XCTAssertEqual(unread.readyToken, ReadyReceipts.token(thread: unread.id, turn: turn))
         XCTAssertEqual(unread.turnEndedAt, Double(now - 20))
         try write(state, "UPDATE thread_read_receipts SET first_unread_turn=NULL,revision='2'")
         XCTAssertFalse(try worker().isReady)

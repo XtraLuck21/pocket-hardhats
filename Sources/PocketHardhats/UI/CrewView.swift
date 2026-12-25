@@ -8,6 +8,16 @@ private extension Color {
     }
 }
 
+private struct RowHover: ViewModifier {
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.primary.opacity(hovering ? 0.065 : 0), in: RoundedRectangle(cornerRadius: 9))
+            .onHover { hovering = $0 }
+    }
+}
+
 private struct AnimatedWorker: View {
     let worker: Worker
     let style: Int
@@ -83,6 +93,12 @@ struct CrewView: View {
         .buttonStyle(.plain)
         .lineLimit(1)
         .environment(\.locale, Locale(identifier: language.rawValue))
+        .alert(text("Couldn’t open Codex", "无法打开 Codex"), isPresented: $store.navigationFailed) {
+            Button(text("OK", "好"), role: .cancel) {}
+        } message: {
+            Text(text("Check that the Codex desktop app is installed and try again.",
+                      "请确认已安装 Codex 桌面应用，然后重试。"))
+        }
     }
 
     private var header: some View {
@@ -187,10 +203,6 @@ struct CrewView: View {
         let unread = compact && parent && !hint && session.readyCount > 0
         let label = unread ? language.ready(session.readyCount) : worker.label(in: language)
         return HStack(spacing: 0) {
-            if child {
-                Rectangle().fill(muted.opacity(0.26)).frame(width: 1, height: 64)
-                    .padding(.leading, 12).padding(.trailing, 5)
-            }
             let content = HStack(spacing: 9) {
                 AnimatedWorker(worker: worker, style: store.appearance(for: worker),
                                occupation: store.occupation(for: worker), clock: clock)
@@ -221,11 +233,24 @@ struct CrewView: View {
                     }
                 }.fixedSize()
             }
-            .padding(.leading, 5).padding(.trailing, parent ? 2 : 11).frame(height: 64)
+            .padding(.leading, child ? 23 : 5).padding(.trailing, parent ? 2 : 11).frame(height: 64)
+            .overlay(alignment: .leading) {
+                if child {
+                    Rectangle().fill(muted.opacity(0.26)).frame(width: 1).padding(.leading, 12)
+                }
+            }
             .contentShape(Rectangle()).accessibilityElement(children: .combine)
-            if parent {
-                Button { store.toggleSession(session.id) } label: { content }
-                    .help(name + text(" · Show or hide subagents", " · 点击展开或收起子代理"))
+            if SessionLink.destination(for: session) != nil {
+                let action = child ? text("Open main conversation in Codex", "在 Codex 中打开主会话")
+                                   : text("Open in Codex", "在 Codex 中打开")
+                Button {
+                    if let link = SessionLink(session: session, clicked: worker.id) {
+                        Task { await store.openSession(link) }
+                    }
+                } label: { content }
+                .modifier(RowHover())
+                .accessibilityHint(action)
+                .help(name + " · " + action + text(" · Right-click to customize", " · 右键自定义工人"))
             } else {
                 content.help(name + text(" · Right-click to customize", " · 右键自定义工人"))
             }
@@ -233,8 +258,9 @@ struct CrewView: View {
                 Button { store.toggleSession(session.id) } label: {
                     Image(systemName: compact ? "chevron.right" : "chevron.down")
                         .font(.system(size: 10, weight: .bold)).foregroundStyle(muted)
-                        .frame(width: 28, height: 48).contentShape(Rectangle())
+                        .frame(width: 44, height: 64).contentShape(Rectangle())
                 }
+                .modifier(RowHover())
                 .accessibilityLabel(compact ? text("Show subagents", "展开子代理") : text("Hide subagents", "收起子代理"))
             }
         }

@@ -98,6 +98,7 @@ struct Worker: Identifiable, Equatable, Sendable {
     var turnEndedAt: TimeInterval? = nil
     var waitingSince: TimeInterval? = nil
     var isReady = false
+    var readyToken: String? = nil
 
     /// A turn spans the full wall-clock interval, including any wait for input.
     func durationText(at now: TimeInterval, in language: CrewLanguage) -> String? {
@@ -288,7 +289,7 @@ enum SourceMessage: Equatable, Sendable {
 }
 
 struct Snapshot: Equatable, Sendable {
-    let workers: [Worker]
+    var workers: [Worker]
     private let message: SourceMessage
     var health: SourceHealth = .ready
     init(workers: [Worker], message: SourceMessage, health: SourceHealth = .ready) {

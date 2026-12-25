@@ -378,6 +378,9 @@ private struct Evidence {
         result.turnEndedAt = endedAt
         result.waitingSince = waitingSince
         result.isReady = isReady
+        if isReady, let completedTurn {
+            result.readyToken = ReadyReceipts.token(thread: worker.id, turn: completedTurn)
+        }
         return result
     }
 }
@@ -560,7 +563,7 @@ private final class Rows {
         let parent = text(4).flatMap { $0.isEmpty || $0 == id ? nil : $0 }
         return Worker(id: id, project: path, name: label ?? "Session \(id.suffix(6))",
                       activity: .unknown, parentID: parent, agentPath: text(5), usesFallbackName: label == nil,
-                      agentRole: text(6), subagentSource: sqlite3_column_int(statement, 7) == 1)
+                      agentRole: text(6), subagentSource: text(4) == id || sqlite3_column_int(statement, 7) == 1)
     }
 
     func activity(now: TimeInterval, includeTurn: Bool) -> Evidence {

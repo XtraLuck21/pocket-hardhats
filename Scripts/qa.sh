@@ -58,6 +58,11 @@ ALTER TABLE threads ADD COLUMN agent_path TEXT;
 UPDATE threads SET agent_path='/root/agent-'||id WHERE id IN ('2','3','5');
 CREATE TABLE thread_spawn_edges(child_thread_id TEXT PRIMARY KEY, parent_thread_id TEXT NOT NULL, status TEXT NOT NULL);
 INSERT INTO thread_spawn_edges VALUES ('2','1','active'), ('3','1','active'), ('5','1','completed');
+UPDATE threads SET id='00000000-0000-4000-8000-000000000001' WHERE id='1';
+UPDATE thread_spawn_edges SET parent_thread_id='00000000-0000-4000-8000-000000000001' WHERE parent_thread_id='1';
+CREATE TABLE thread_read_receipts(thread_id TEXT PRIMARY KEY NOT NULL,first_unread_turn TEXT,
+  revision TEXT NOT NULL,last_published_turn TEXT);
+INSERT INTO thread_read_receipts VALUES ('5','t','v1','t');
 PRAGMA wal_checkpoint(TRUNCATE);
 SQL
 sqlite3 "$previews/checkpoint/thread_history_1.sqlite" <<'SQL'
@@ -73,6 +78,8 @@ INSERT INTO thread_turns SELECT i,'t',1,
 INSERT INTO thread_items SELECT thread_id,'t',2,
   CASE thread_id WHEN '1' THEN 'webSearch' WHEN '2' THEN 'fileChange' ELSE 'commandExecution' END,
   started_at*1000, started_at*1000, NULL FROM thread_turns WHERE status='inProgress';
+UPDATE thread_turns SET thread_id='00000000-0000-4000-8000-000000000001' WHERE thread_id='1';
+UPDATE thread_items SET thread_id='00000000-0000-4000-8000-000000000001' WHERE thread_id='1';
 PRAGMA wal_checkpoint(TRUNCATE);
 SQL
 # Reproduce a fully checkpointed, closed Codex without WAL/SHM files.
