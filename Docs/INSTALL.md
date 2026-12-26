@@ -42,7 +42,7 @@ The app only displays local records. Close the popover before screen sharing if 
 
 In Active or Recent, click a worker to open the main conversation in the desktop client. Rows with an unresolved parent or invalid thread ID have no shortcut. Hover over a supported row to see the action. Right-click still opens customization.
 
-Once macOS accepts the request, Pocket Hardhats dismisses Ready flags for that family, including collapsed children. Clicking a child dismisses only its own flag. If the request fails, reminders stay in place. The app cannot confirm that Codex displayed the conversation. New results can raise new flags. Questions still need an answer in Codex.
+Only main conversations can raise Needs Input or Ready. Once macOS accepts a main-row request, Pocket Hardhats dismisses that turn’s Ready flag. Clicking a child opens the same conversation without recording an acknowledgement. Changes to Codex’s own read receipts still apply. Subagents show Running or Ended with their role and elapsed time. Unknown indicates insufficient evidence. If the request fails, reminders stay in place. The app cannot confirm that Codex displayed the conversation. New results can raise new flags. Questions still need an answer in Codex.
 
 ## Worker options
 

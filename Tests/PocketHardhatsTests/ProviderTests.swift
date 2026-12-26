@@ -628,9 +628,15 @@ final class ProviderTests: XCTestCase {
         XCTAssertTrue(provider.read().workers.allSatisfy { $0.id.hasPrefix("new-") })
     }
 
-    private func questionFixture() throws {
+    private func questionFixture(child: Bool = false) throws {
         try makeThreads()
         try linkWorkers()
+        if !child {
+            try execute(state, """
+                UPDATE thread_spawn_edges SET child_thread_id='alpha', parent_thread_id='beta';
+                UPDATE threads SET agent_path=CASE WHEN id='alpha' THEN '/root/design' END;
+                """)
+        }
         try makeHistory("""
             ALTER TABLE thread_items ADD COLUMN item_json TEXT;
             INSERT INTO thread_turns VALUES
@@ -701,8 +707,8 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(store.visibleGroups.first?.sessions.map(\.id), ["foxtrot", "echo"])
     }
 
-    func testChildQuestionPromotesFamilyAndReplyRestoresTurnOrder() throws {
-        try questionFixture()
+    func testChildQuestionPreservesOrderAndNeverRequestsUserInput() throws {
+        try questionFixture(child: true)
         try execute(state, """
             INSERT INTO threads(id,cwd,name,updated_at,archived) VALUES ('solo','/a/app','Solo',\(now-5),0);
             UPDATE threads SET updated_at=\(now+1) WHERE id='beta';
@@ -713,9 +719,12 @@ final class ProviderTests: XCTestCase {
             INSERT INTO thread_turns VALUES ('solo','s',1,'inProgress',\(now-45),NULL);
             """)
         let asked = read()
-        XCTAssertEqual(asked.groups.map(\.project), ["/a/app", "/b/app"])
-        XCTAssertEqual(asked.groups.first?.sessions.map(\.id), ["alpha", "solo"])
-        XCTAssertEqual(asked.primary?.id, "beta")
+        XCTAssertEqual(asked.groups.map(\.project), ["/b/app", "/a/app"])
+        XCTAssertEqual(asked.groups.last?.sessions.map(\.id), ["solo", "alpha"])
+        XCTAssertEqual(asked.waiting, 0)
+        let child = try XCTUnwrap(asked.workers.first { $0.id == "beta" })
+        XCTAssertEqual(child.activity, .running)
+        XCTAssertNil(child.waitingSince)
         try execute(history, """
             INSERT INTO thread_items VALUES ('beta','ask',4,'userMessage',\((now-9)*1000),NULL,NULL,'{}')
             """)
@@ -731,7 +740,7 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(initial.waiting, 1)
         XCTAssertEqual(initial.primary?.id, "beta")
         XCTAssertEqual(initial.primary?.activity, .waiting)
-        XCTAssertEqual(initial.groups.first?.sessions.first?.id, "alpha")
+        XCTAssertEqual(initial.groups.first?.sessions.first?.id, "beta")
         XCTAssertFalse(String(describing: initial).contains("PRIVATE"))
         try execute(history, """
             INSERT INTO thread_items VALUES ('beta','ask',4,'userMessage',\((now-9)*1000),NULL,NULL,'{}')
@@ -780,7 +789,7 @@ final class ProviderTests: XCTestCase {
         let store = CrewStore(project: nil, home: root, defaults: nil)
         store.refresh()
         for _ in 0..<100 where store.snapshot.workers.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
-        store.toggleSession("alpha")
+        store.toggleSession("beta")
         store.toggle("/a/app")
         try execute(history, "UPDATE thread_items SET item_type='agentMessage' WHERE rollout_ordinal=2")
         store.refresh()

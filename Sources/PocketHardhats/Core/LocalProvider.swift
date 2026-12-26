@@ -65,7 +65,7 @@ struct LocalProvider: Sendable {
         // after the last user item in this turn. Never retrieve text or question options.
         let hasQuestions = history.hasColumn("thread_items", "item_json")
         let question = hasQuestions ? """
-            CASE WHEN t.status = 'inProgress' AND t.completed_at IS NULL THEN (
+            CASE WHEN ?2 = 'main' AND t.status = 'inProgress' AND t.completed_at IS NULL THEN (
                 SELECT q.created_at_ms FROM thread_items q
                 WHERE q.thread_id=t.thread_id AND q.turn_id=t.turn_id
                   AND q.rollout_ordinal > COALESCE((
@@ -92,7 +92,7 @@ struct LocalProvider: Sendable {
                 WHERE thread_id = t.thread_id AND turn_id = t.turn_id
                 ORDER BY rollout_ordinal DESC LIMIT 1
             ) END
-            WHERE t.thread_id = ?
+            WHERE t.thread_id = ?1
             ORDER BY t.rollout_ordinal DESC LIMIT 1
             """)
         let receipts = try? ReadReceipts(index: sessions.index, history: history)
@@ -100,11 +100,14 @@ struct LocalProvider: Sendable {
         let (tracked, retryUntil, full) = discovery.previous(at: tick)
         let priorIDs = Set(tracked)
         var retries: [String: ContinuousClock.Instant] = [:]
-        func activity(_ id: String, checkReceipt: Bool = true) throws -> Evidence {
+        func activity(_ id: String, child: Bool, checkReceipt: Bool = true) throws -> Evidence {
+            // Keep the heartbeat timestamps for all workers. Skip question JSON,
+            // receipt reads and completion retries for subagents.
+            if hasQuestions { try rows.bind(child ? "child" : "main", at: 2) }
             var key = try sessions.historyID(for: id)
             try rows.bind(key)
             guard try rows.next() else { return Evidence(.unknown) }
-            let includeTurn = checkReceipt && (receipts != nil || retryUntil[id] != nil)
+            let includeTurn = !child && checkReceipt && (receipts != nil || retryUntil[id] != nil)
             var current = rows.activity(now: now, includeTurn: includeTurn)
             // Ordinals are local to a history. Compare the latest turn times,
             // never let a stale open turn override a later terminal record.
@@ -115,7 +118,7 @@ struct LocalProvider: Sendable {
                     current = rows.activity(now: now, includeTurn: includeTurn)
                 }
             }
-            if checkReceipt, let receipts, let turn = current.completedTurn {
+            if !child, checkReceipt, let receipts, let turn = current.completedTurn {
                 current.isReady = (try? receipts.isUnread(thread: id, historyKey: key, turn: turn)) == true
             }
             // History and receipts commit separately. Only retry previously
@@ -127,14 +130,14 @@ struct LocalProvider: Sendable {
             }
             return current
         }
-        var workers = try recent.map { worker in try activity(worker.id).apply(to: worker) }
+        var workers = try recent.map { worker in try activity(worker.id, child: worker.isSubagent).apply(to: worker) }
         var seen = Set(workers.map(\.id))
         if workers.count == SessionIndex.limit {
             let candidates = try sessions.candidates(since: full ? nil : Int64(now) - 600)
-            for id in candidates where seen.insert(id).inserted {
+            for (id, child) in candidates where seen.insert(id).inserted {
                 // Older sessions can transition from active to unread. Never
                 // query receipts for every historical thread in a full scan.
-                let evidence = try activity(id, checkReceipt: priorIDs.contains(id))
+                let evidence = try activity(id, child: child, checkReceipt: priorIDs.contains(id))
                 // Only resolve path and display name for visible workers.
                 if evidence.active || evidence.isReady, let worker = try sessions.fetch(id) {
                     workers.append(evidence.apply(to: worker))
@@ -143,11 +146,11 @@ struct LocalProvider: Sendable {
             for id in tracked where seen.insert(id).inserted {
                 // Re-check eligibility of old cached IDs before reading history.
                 guard let worker = try sessions.fetch(id) else { continue }
-                let evidence = try activity(id)
+                let evidence = try activity(id, child: worker.isSubagent)
                 if evidence.active || evidence.isReady { workers.append(evidence.apply(to: worker)) }
             }
         }
-        // Walk both directions: an active or unread child can have an older supervisor,
+        // Walk both directions: an active child can have an older supervisor,
         // siblings and finished descendants. Never synthesize a missing parent.
         if recent.count == SessionIndex.limit, let children = sessions.children {
             var included = Dictionary(uniqueKeysWithValues: workers.map { ($0.id, $0) })
@@ -165,7 +168,7 @@ struct LocalProvider: Sendable {
                     if let known = included[id] {
                         if known.project == worker.project { pending.append(known) }
                     } else if let member = try sessions.fetch(id), member.project == worker.project {
-                        let next = try activity(id).apply(to: member)
+                        let next = try activity(id, child: member.isSubagent).apply(to: member)
                         included[id] = next
                         workers.append(next)
                         pending.append(next)
@@ -217,6 +220,7 @@ private struct SessionIndex {
     private let project: String?
     private let filter: String
     private let columns: String
+    private let candidateColumns: String
     private let lookup: Rows
     private let rollout: Rows?
     private let owner: Rows?
@@ -246,6 +250,7 @@ private struct SessionIndex {
         let path = index.hasColumn("threads", "agent_path") ? "agent_path" : "NULL"
         let role = index.hasColumn("threads", "agent_role") ? "agent_role" : "NULL"
         let subagent = index.hasColumn("threads", "thread_source") ? "thread_source = 'subagent'" : "0"
+        candidateColumns = "id, \(parent), \(path), \(subagent)"
         columns = "id, cwd, name, agent_nickname, \(parent), \(path), \(role), \(subagent)"
         lookup = try index.prepare("SELECT \(columns) FROM threads WHERE \(filter) AND id = ?2")
         if let project { try lookup.bind(project) }
@@ -289,18 +294,20 @@ private struct SessionIndex {
         return workers
     }
 
-    func candidates(since cutoff: Int64?) throws -> [String] {
+    func candidates(since cutoff: Int64?) throws -> [(String, Bool)] {
         let range = cutoff.map { "AND updated_at >= \($0)" } ?? ""
         let rows = try index.prepare("""
-            SELECT id FROM threads WHERE \(filter) \(range)
+            SELECT \(candidateColumns) FROM threads WHERE \(filter) \(range)
             ORDER BY updated_at DESC, id ASC
             """)
         if let project { try rows.bind(project) }
-        var ids: [String] = []
+        var candidates: [(String, Bool)] = []
         while try rows.next() {
-            if let id = rows.text(0) { ids.append(id) }
+            guard let id = rows.text(0) else { continue }
+            let child = Worker.isSubagent(parent: rows.text(1), path: rows.text(2), source: rows.isTrue(3))
+            candidates.append((id, child))
         }
-        return ids
+        return candidates
     }
 
     func fetch(_ id: String) throws -> Worker? {
@@ -555,6 +562,8 @@ private final class Rows {
         return Double(sqlite3_column_int64(statement, index)) / (index >= 4 ? 1_000 : 1)
     }
 
+    func isTrue(_ index: Int32) -> Bool { sqlite3_column_int(statement, index) == 1 }
+
     func worker() -> Worker? {
         guard let id = text(0), let path = text(1) else { return nil }
         let label = [text(2), text(3)].compactMap {
@@ -563,7 +572,7 @@ private final class Rows {
         let parent = text(4).flatMap { $0.isEmpty || $0 == id ? nil : $0 }
         return Worker(id: id, project: path, name: label ?? "Session \(id.suffix(6))",
                       activity: .unknown, parentID: parent, agentPath: text(5), usesFallbackName: label == nil,
-                      agentRole: text(6), subagentSource: text(4) == id || sqlite3_column_int(statement, 7) == 1)
+                      agentRole: text(6), subagentSource: text(4) == id || isTrue(7))
     }
 
     func activity(now: TimeInterval, includeTurn: Bool) -> Evidence {

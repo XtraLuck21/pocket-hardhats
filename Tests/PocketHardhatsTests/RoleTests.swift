@@ -30,17 +30,17 @@ final class RoleTests: XCTestCase {
         var worker = child("/root/coder", role: " QA ")
         let seed = worker.seed
         worker.recentPhase = .thinking
-        XCTAssertEqual(worker.subagentSubtitle(in: .english), "QA · Just thought")
+        XCTAssertEqual(worker.subagentSubtitle(in: .english), "QA")
         worker.activity = .waiting
-        XCTAssertEqual(worker.subagentSubtitle(in: .english), "QA · Reply in Codex")
-        XCTAssertEqual(worker.subagentSubtitle(in: .simplifiedChinese), "测试工程师 · 请在 Codex 回复")
+        XCTAssertEqual(worker.subagentSubtitle(in: .english), "QA")
+        XCTAssertEqual(worker.subagentSubtitle(in: .simplifiedChinese), "测试工程师")
         XCTAssertEqual(worker.name, "Pip")
         XCTAssertEqual(worker.seed, seed)
     }
 
     func testRootNeverGetsARoleFromNamePathOrActivity() {
         let main = Worker(id: "session", project: "/fixture", name: "designer",
-                          activity: .testing, agentPath: "/root/coder", agentRole: "qa")
+                          activity: .testing, agentPath: "/root", agentRole: "qa")
         XCTAssertNil(main.subagentSubtitle(in: .english))
         let worker = child("/root/engineer")
         let group = CrewGroup(project: main.project, workers: [worker, main])

@@ -167,21 +167,38 @@ struct Worker: Identifiable, Equatable, Sendable {
             ?? language.text("Subagent", "子代理")
     }
 
+    static func isSubagent(parent: String?, path: String?, source: Bool) -> Bool {
+        source || !(parent ?? "").isEmpty || (path ?? "").split(separator: "/").count > 1
+    }
+
+    var isSubagent: Bool {
+        Self.isSubagent(parent: parentID, path: agentPath, source: subagentSource)
+    }
+
     func subagentSubtitle(in language: CrewLanguage) -> String? {
-        guard parentID != nil || subagentSource else { return nil }
-        let title = subagentRole(in: language)
-        if activity == .waiting {
-            return title + language.text(" · Reply in Codex", " · 请在 Codex 回复")
+        isSubagent ? subagentRole(in: language) : nil
+    }
+
+    // Only the main conversation can ask the user to act. Apply this invariant
+    // to every snapshot, including injected fixtures and offline previews.
+    var forDisplay: Worker {
+        guard isSubagent else { return self }
+        var row = self
+        row.isReady = false
+        row.readyToken = nil
+        row.recentPhase = nil
+        row.waitingSince = nil
+        if active {
+            row.activity = .running
+            row.isRunning = true
+        } else if activity == .error {
+            row.activity = .idle
         }
-        switch recentPhase {
-        case .thinking: return title + language.text(" · Just thought", " · 刚才思考")
-        case .generating: return title + language.text(" · Just wrote", " · 刚才输出")
-        default: return title
-        }
+        return row
     }
 
     var active: Bool { isRunning || activity.working || activity == .waiting }
-    var ready: Bool { isReady && activity == .idle && !active }
+    var ready: Bool { isReady && activity == .idle && !active && !isSubagent }
     var priority: Int {
         if activity == .waiting { return 0 }
         if ready { return 1 }
@@ -190,14 +207,13 @@ struct Worker: Identifiable, Equatable, Sendable {
     }
 
     // A project or session takes its place from its highest-ranked member.
-    // Only top-level starts move running work. A child can still raise a
-    // question or publish an unread result on behalf of the family.
+    // Only top-level starts move running work.
     private var orderTime: TimeInterval {
         let time: TimeInterval?
         if activity == .waiting {
             time = waitingSince
         } else if active {
-            time = parentID == nil && !subagentSource ? turnStartedAt : nil
+            time = isSubagent ? nil : turnStartedAt
         } else {
             time = turnEndedAt
         }
@@ -293,7 +309,7 @@ struct Snapshot: Equatable, Sendable {
     private let message: SourceMessage
     var health: SourceHealth = .ready
     init(workers: [Worker], message: SourceMessage, health: SourceHealth = .ready) {
-        self.workers = workers
+        self.workers = workers.map(\.forDisplay)
         self.message = message
         self.health = health
     }
@@ -332,7 +348,8 @@ enum PreviewSamples {
         [.testing, .implementing, .idle, .researching],
         [.error, .testing, .waiting, .unknown],
         [.idle, .idle, .idle, .idle],
-        [.running, .thinking, .generating, .idle]
+        [.running, .running, .running, .idle],
+        [.thinking, .generating, .running, .idle]
     ]
 
     static func snapshot(_ scene: Int, language: CrewLanguage = .english, includeReady: Bool = false) -> Snapshot {

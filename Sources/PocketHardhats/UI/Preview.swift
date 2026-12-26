@@ -13,7 +13,7 @@ enum Preview {
                          trade: Occupation, style: Int, seconds: Double)
         let rows: [Row] = team ? [
             ("Launch Moon Mail", "开设月球邮局", nil, .waiting, false, .digger, 0, 192),
-            ("Luna", "露娜", "designer", .idle, true, .carpenter, 42, 74),
+            ("Luna", "露娜", nil, .idle, true, .carpenter, 42, 74),
             ("Bolt", "阿栓", "engineer", .running, false, .bricklayer, 25, 98),
             ("Mochi", "糯米", "qa", .running, false, .inspector, 67, 39),
             ("Plan lunar routes", "规划月面邮路", nil, .running, false, .drafter, 20, 77)

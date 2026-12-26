@@ -110,7 +110,7 @@ final class CrewTests: XCTestCase {
         XCTAssertEqual(ids, ["preview-0", "preview-1", "preview-2", "preview-3"])
         XCTAssertEqual(Set(original.workers.map(\.seed)).count, ids.count)
         var states = Set<Activity>()
-        for scene in [4, 2, 3, 0, 1] {
+        for scene in [5, 4, 2, 3, 0, 1] {
             let snapshot = PreviewSamples.snapshot(scene)
             XCTAssertEqual(snapshot.workers.map(\.id), ids)
             XCTAssertEqual(snapshot.workers.map(\.seed), original.workers.map(\.seed))
@@ -137,7 +137,7 @@ final class CrewTests: XCTestCase {
         XCTAssertEqual(team.visibleGroups.flatMap(\.sessions).first?.activeCount, 3)
     }
 
-    func testNestedAndWaitingAgentsStayWithParentAndWinSessionOrder() throws {
+    func testNestedQuestionStaysWithParentWithoutAskingTheUser() throws {
         let workers = [
             Worker(id: "solo", project: "/p", name: "Same name", activity: .running),
             Worker(id: "root", project: "/p", name: "Same name", activity: .idle),
@@ -150,7 +150,8 @@ final class CrewTests: XCTestCase {
         let team = try XCTUnwrap(sessions.first)
         XCTAssertEqual(team.workers.first?.id, "root")
         XCTAssertEqual(team.workers.map(\.id).sorted(), ["leaf", "node", "root"])
-        XCTAssertEqual(team.waiting, 1)
+        XCTAssertEqual(team.waiting, 0)
+        XCTAssertEqual(snapshot.primary?.activity, .running)
         XCTAssertTrue(team.isActive)
         XCTAssertEqual(snapshot.primary?.id, "leaf")
     }
@@ -179,7 +180,7 @@ final class CrewTests: XCTestCase {
         XCTAssertEqual(session.activeCount, 3)
         XCTAssertEqual(session.workers.first?.id, session.id)
         XCTAssertEqual(session.workers.count, 4)
-        XCTAssertEqual(Set(session.workers.map(\.activity)), [.running, .thinking, .generating, .idle])
+        XCTAssertEqual(Set(session.workers.map(\.activity)), [.running, .idle])
         XCTAssertTrue(session.workers.dropFirst().allSatisfy { $0.parentID == session.id })
     }
 }

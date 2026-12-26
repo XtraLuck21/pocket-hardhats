@@ -2,6 +2,16 @@
 
 [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
 
+## Local build 20 regression
+
+The user tested navigation in build 19 and confirmed that both main and child rows opened the main conversation. The live question cleared after the user replied. All three subagents completed and none had a read receipt after the retry interval. The user chose to restrict interaction reminders to main conversations.
+
+Build 20 passed a clean production build, 114 XCTest cases and 292 packaged assertions with isolated local data. The first development run exposed an incorrect SQLite bind index during the question filter change. Explicit parameter numbering fixed it before the clean run.
+
+- The same receipt on a child and a main thread produced zero and one Ready flags respectively. An ignored child receipt did not reopen a collapsed family. A later main receipt did.
+- A structured child question did not raise a wait clock or promote the project. Main questions continued to surface and clear after a reply. Both localized popovers kept the three running workers counted despite a child receipt.
+- A nested click opened the main route without creating an acknowledgement. A main click acknowledged only that turn. Navigation callbacks in automated tests were isolated from the live desktop client.
+
 ## Local build 19 regression
 
 Version 1.8.0 passed a clean production build, strict ad hoc signature verification, 113 XCTest cases and 292 packaged smoke and interaction assertions. The suite ran with synthetic SQLite homes. The application received native mouse events, with a test handler intercepting outbound links.

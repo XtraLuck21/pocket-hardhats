@@ -18,7 +18,7 @@ final class NavigationTests: XCTestCase {
         return try XCTUnwrap(SessionLink(session: session, clicked: target.id))
     }
 
-    func testMainClickIncludesCollapsedChildrenOnlyWithinOneFamily() async throws {
+    func testMainClickDismissesOnlyThatMainTurn() async throws {
         let root = worker(), child = worker(parent: root), nested = worker(parent: child)
         let second = worker(), other = worker(project: "/other/site")
         let raw = Snapshot(workers: [nested, other, child, root, second], note: "")
@@ -35,7 +35,7 @@ final class NavigationTests: XCTestCase {
         XCTAssertEqual(try request(store, nested).url.absoluteString, "codex://threads/\(root.id)")
     }
 
-    func testNestedClickAcknowledgesOnlyClickedWorkerAndPersistsDigest() async throws {
+    func testNestedClickNeverAcknowledgesParentOrWritesAChildReceipt() async throws {
         let root = worker(), child = worker(parent: root), nested = worker(parent: child)
         let raw = Snapshot(workers: [root, child, nested], note: "")
         let name = UUID().uuidString
@@ -46,41 +46,58 @@ final class NavigationTests: XCTestCase {
         store.launchSession = { urls.append($0); return true }
         await store.openSession(try request(store, nested))
         XCTAssertEqual(urls.map(\.absoluteString), ["codex://threads/\(root.id)"])
-        XCTAssertEqual(defaults.stringArray(forKey: ReadyReceipts.key), [try XCTUnwrap(nested.readyToken)])
+        XCTAssertNil(defaults.stringArray(forKey: ReadyReceipts.key))
+        XCTAssertEqual(store.snapshot.readyCount, 1)
+        await store.openSession(try request(store, root))
+        XCTAssertEqual(defaults.stringArray(forKey: ReadyReceipts.key), [try XCTUnwrap(root.readyToken)])
         let reopened = CrewStore(project: nil, defaults: defaults, initialSnapshot: raw)
-        XCTAssertEqual(reopened.snapshot.workers.filter(\.ready).map(\.id), [root.id, child.id])
+        XCTAssertEqual(reopened.snapshot.workers.filter(\.ready).map(\.id), [])
     }
 
     func testNewResultArrivingDuringLaunchSurvivesAndExpands() async throws {
         let root = worker(), child = worker(parent: root)
         let initial = Snapshot(workers: [root, child], note: "")
         let store = CrewStore(project: nil, defaults: nil, initialSnapshot: initial)
-        var next = child
-        next.readyToken = ReadyReceipts.token(thread: child.id, turn: "second")
-        let refreshed = Snapshot(workers: [root, next], note: "")
+        var next = root
+        next.readyToken = ReadyReceipts.token(thread: root.id, turn: "second")
+        let refreshed = Snapshot(workers: [next, child], note: "")
         store.toggleSession(root.id)
         store.launchSession = { [unowned store] _ in store.setSnapshot(refreshed); return true }
         await store.openSession(try request(store, root))
         XCTAssertFalse(store.collapsedSessions.contains(root.id))
-        XCTAssertEqual(store.snapshot.workers.filter(\.ready).map(\.id), [child.id])
+        XCTAssertEqual(store.snapshot.workers.filter(\.ready).map(\.id), [root.id])
         store.setSnapshot(refreshed)
         XCTAssertEqual(store.snapshot.readyCount, 1)
     }
 
     func testPendingQuestionsAndRunningTasksAreNotAcknowledged() async throws {
-        let root = worker(turn: nil), ready = worker(parent: root)
-        var waiting = worker(parent: root, turn: nil)
-        waiting.activity = .waiting
-        waiting.waitingSince = 100
-        let store = CrewStore(project: nil, defaults: nil,
-                              initialSnapshot: Snapshot(workers: [root, waiting, ready], note: ""))
+        var root = worker(turn: nil)
+        root.activity = .waiting
+        root.waitingSince = 100
+        let child = worker(parent: root, turn: nil)
+        let initial = Snapshot(workers: [root, child], note: "")
+        let store = CrewStore(project: nil, defaults: nil, initialSnapshot: initial)
         store.launchSession = { _ in true }
-        await store.openSession(try request(store, waiting))
-        XCTAssertEqual(store.snapshot.readyCount, 1)
+        await store.openSession(try request(store, child))
         await store.openSession(try request(store, root))
-        XCTAssertEqual(store.snapshot.readyCount, 0)
-        XCTAssertEqual(store.snapshot.workers.prefix(2).map { $0 }, [root, waiting])
+        XCTAssertEqual(store.snapshot, initial)
         XCTAssertEqual(store.snapshot.menuAttention(in: .english), CrewLanguage.english.waiting(1))
+    }
+
+    func testEveryChildPhaseUsesOnlyLifecycleEvidence() async {
+        let root = worker()
+        for phase in Activity.allCases {
+            var child = worker(parent: root)
+            child.activity = phase
+            child.waitingSince = 10
+            child.recentPhase = .thinking
+            let row = Snapshot(workers: [child], note: "").workers[0]
+            XCTAssertEqual(row.activity, phase == .unknown ? .unknown : (child.active ? .running : .idle))
+            XCTAssertFalse(row.isReady)
+            XCTAssertNil(row.readyToken)
+            XCTAssertNil(row.waitingSince)
+            XCTAssertNil(row.recentPhase)
+        }
     }
 
     func testFailedLaunchPreservesReadyAndRetryDoesNotReenter() async throws {

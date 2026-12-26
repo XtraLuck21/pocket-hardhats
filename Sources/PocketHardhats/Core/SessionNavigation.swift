@@ -8,8 +8,7 @@ struct SessionLink {
 
     static func destination(for session: CrewSession) -> URL? {
         guard let root = session.workers.first, root.id == session.id,
-              root.parentID == nil, !root.subagentSource,
-              (root.agentPath ?? "").split(separator: "/").count < 2,
+              !root.isSubagent,
               let uuid = UUID(uuidString: root.id),
               uuid.uuidString.lowercased() == root.id.lowercased() else { return nil }
         return URL(string: "codex://threads/\(root.id)")
@@ -19,10 +18,14 @@ struct SessionLink {
         guard let url = Self.destination(for: session),
               let root = session.workers.first,
               session.workers.allSatisfy({ $0.project == root.project }),
-              let member = session.workers.first(where: { $0.id == clicked }) else { return nil }
+              session.workers.contains(where: { $0.id == clicked }) else { return nil }
         self.url = url
-        let scope = clicked == root.id ? session.workers : [member]
-        tokens = scope.filter(\.ready).compactMap(\.readyToken)
+        // A child row is a shortcut only. It cannot acknowledge its supervisor.
+        if clicked == root.id, root.ready, let token = root.readyToken {
+            tokens = [token]
+        } else {
+            tokens = []
+        }
     }
 }
 

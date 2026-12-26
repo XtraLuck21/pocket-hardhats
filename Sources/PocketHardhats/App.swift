@@ -378,7 +378,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             await click(340, 145)
             check(store.collapsedSessions.isEmpty && popover.contentSize.height == expanded, "expand agents")
             check(destinations.isEmpty, "disclosure corners and context menu never navigate")
-            check(first.readyCount == 1 && button.title == store.language.ready(1), "fold retains child Ready")
+            check(first.readyCount == 0 && button.title == "3", "child receipt never changes running count")
             for (x, y) in [(90, 182), (45, 119), (280, 119)] {
                 destinations.removeAll()
                 await click(CGFloat(x), CGFloat(y))
@@ -387,7 +387,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 button.performClick(nil)
                 await settle()
                 check(store.snapshot.readyCount == 0 && button.title == "3",
-                      "acknowledgement survives refresh with all three tasks still running")
+                      "navigation preserves running count and ignores child receipt")
             }
         }
         let historyX: CGFloat = CommandLine.arguments.contains("--test-label-gap") ? 36 : 54

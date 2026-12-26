@@ -2,7 +2,7 @@
 
 [Light example](Previews/team.gif) · [Dark example](Previews/team-dark.gif) · [Still image](Previews/team.png)
 
-In Moon Mail, the parent needs a reply, Luna has an unread result, and three workers are running. The menu says **1 waiting**. Answering that question reveals **1 ready** as long as Luna’s result stays unread. The worker count can change as sessions start or finish.
+In Moon Mail, one main conversation needs a reply, another main conversation called Luna has an unread result, and three workers are running. The menu says **1 waiting**. Answering that question reveals **1 ready** as long as Luna’s result stays unread. The worker count can change as sessions start or finish.
 
 ![Six trades in their eight-second work cycles](Previews/occupations.gif)
 
@@ -17,7 +17,7 @@ A session keeps its assigned trade throughout active work. A worker at a draftin
 | Error | Confused expression | Frozen duration if valid |
 | Unknown | Neutral pose | Hidden |
 
-The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows only the highest-priority count. With one question and one unread result it shows an exclamation mark and “1 waiting”. Once the question clears, it shows a check and “1 ready” if the result remains unread. Reading a result in Codex clears its flag when the local receipt changes. Opening the main row also dismisses the current family’s Ready flags locally, including collapsed workers. Opening a child dismisses just that child’s flag. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
+The first worker in each family stays at the top. A family with a question precedes one with unread results, followed by active work. The menu shows only the highest-priority count. With one question and one unread result it shows an exclamation mark and “1 waiting”. Once the question clears, it shows a check and “1 ready” if the result remains unread. Reading a result in Codex clears its flag when the local receipt changes. Opening the main row also dismisses its current Ready flag locally. Clicking a child only navigates. A new turn supersedes the old result. The role under a child name comes from Codex metadata.
 
 ## Project and session order
 
@@ -30,7 +30,7 @@ The active list ranks projects and session families by their highest-priority me
 | Running | Start of a top-level turn |
 | Inactive in Recent | Turn completion |
 
-Output, tool calls and changes between working phases leave the order alone. Starting a child or grandchild cannot move an already running family ahead of another. A child question or unread result can promote the family. Once the alert clears, the remaining evidence determines the position again. A new top-level turn can move the session and its project forward.
+Output, tool calls and changes between working phases leave the order alone. Starting a child or grandchild cannot move an already running family ahead of another. Only main conversations can move a family into Needs Input or Ready. Subagents keep their trade and total timer while running. All confirmed terminal states, including interruption or failure, display as Ended for subagents. Unknown remains the fallback for incomplete evidence. A new top-level turn can move the session and its project forward.
 
 Missing timestamps follow known times within a level. Full project paths and thread identifiers break ties, even when project names match. Parents remain above their children, with siblings ordered by priority and stable identifier. The menu uses the same priority and event times as the list.
 

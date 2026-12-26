@@ -199,9 +199,6 @@ struct CrewView: View {
         let name = worker.displayName(in: language)
         let child = worker.id != session.id
         let parent = !child && session.workers.count > 1
-        let hint = compact && parent && session.waiting > 0
-        let unread = compact && parent && !hint && session.readyCount > 0
-        let label = unread ? language.ready(session.readyCount) : worker.label(in: language)
         return HStack(spacing: 0) {
             let content = HStack(spacing: 9) {
                 AnimatedWorker(worker: worker, style: store.appearance(for: worker),
@@ -211,9 +208,6 @@ struct CrewView: View {
                         .truncationMode(.middle)
                     HStack(spacing: 4) {
                         if worker.activity == .waiting && worker.waitingSince != nil {
-                            if child {
-                                Text(worker.subagentRole(in: language) + " ·").truncationMode(.tail)
-                            }
                             ElapsedLabel(worker: worker, language: language, clock: store.turnClock, waiting: true)
                                 .layoutPriority(1)
                         } else {
@@ -224,10 +218,10 @@ struct CrewView: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 5) {
-                    Text(hint ? language.waiting(session.waiting) : label)
+                    Text(worker.label(in: language))
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(hint ? amber : (unread || worker.ready ? active : statusColor(worker)))
-                    if !hint && !unread, worker.turnStartedAt != nil {
+                        .foregroundStyle(worker.ready ? active : statusColor(worker))
+                    if worker.turnStartedAt != nil {
                         ElapsedLabel(worker: worker, language: language, clock: store.turnClock)
                             .font(.system(size: 11)).foregroundStyle(muted)
                     }
@@ -267,16 +261,13 @@ struct CrewView: View {
         .overlay {
             if enablesWorkerMenus { WorkerMenu(store: store, worker: worker) }
         }
-        .background(worker.activity == .waiting || hint ? highlight : Color.clear,
+        .background(worker.activity == .waiting ? highlight : Color.clear,
                     in: RoundedRectangle(cornerRadius: 11))
     }
 
     private func subtitle(_ worker: Worker, session: CrewSession) -> String {
-        if worker.ready {
-            let unread = text("Unread in Codex", "在 Codex 查看")
-            return worker.parentID != nil || worker.subagentSource ? worker.subagentRole(in: language) + " · " + unread : unread
-        }
-        if worker.parentID != nil || worker.subagentSource { return worker.subagentRole(in: language) }
+        if let role = worker.subagentSubtitle(in: language) { return role }
+        if worker.ready { return text("Unread in Codex", "在 Codex 查看") }
         if worker.activity == .waiting { return text("Reply in Codex", "请回到 Codex 回复") }
         if session.workers.count > 1 {
             let n = session.workers.count - 1

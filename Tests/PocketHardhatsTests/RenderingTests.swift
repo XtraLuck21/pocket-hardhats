@@ -13,7 +13,8 @@ final class RenderingTests: XCTestCase {
             XCTAssertEqual(crew.snapshot.menuAttention(in: language), language.waiting(1))
             XCTAssertEqual(crew.snapshot.readyCount, 1)
             XCTAssertEqual(rows.first?.activity, .waiting)
-            let unread = try XCTUnwrap(rows.dropFirst().first)
+            let unread = try XCTUnwrap(rows.first(where: \.ready))
+            XCTAssertFalse(unread.isSubagent)
             XCTAssertTrue(unread.ready)
             XCTAssertEqual(unread.durationText(at: Preview.instant, in: language),
                            unread.durationText(at: Preview.instant + 7, in: language))

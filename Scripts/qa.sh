@@ -86,7 +86,7 @@ SQL
 cp "$previews/checkpoint/"*.sqlite "$previews/"
 original="$(shasum "$previews"/*.sqlite*)"
 fixture="$(CODEX_HOME="$previews" "$binary" --probe --project /qa/fixture)"
-for expected in 'projects=1 workers=30 running=3' researching=1 implementing=1 testing=0 waiting=0 idle=26 error=1 unknown=0 genericRunning=1 thinking=0 generating=0; do
+for expected in 'projects=1 workers=30 running=3' researching=1 implementing=0 testing=0 waiting=0 idle=26 error=1 unknown=0 genericRunning=2 ready=0 thinking=0 generating=0; do
   grep -Fxq "$expected" <<< "$fixture" || { echo "Missing $expected in synthetic probe output" >&2; echo "$fixture" >&2; exit 1; }
 done
 CODEX_HOME="$previews" "$binary" --interaction-test --project /qa/fixture
@@ -129,8 +129,8 @@ sqlite3 "$receipts/state_5.sqlite" "UPDATE thread_read_receipts SET first_unread
 checkReadyCount 0
 sqlite3 "$receipts/state_5.sqlite" "UPDATE thread_read_receipts SET first_unread_turn='prior', last_published_turn='prior', revision='v4';"
 checkReadyCount 0
-# Only the ready child is in the recent 30. Its older supervisor and sibling belong
-# to the same family and must be fetched even though no turn remains active.
+# A completed child receipt cannot promote or expand an inactive family.
+# A real main receipt on the same recent row must still bring back its children.
 sqlite3 "$receipts/state_5.sqlite" <<'SQL'
 UPDATE thread_read_receipts SET first_unread_turn='latest',last_published_turn='latest',revision='v5';
 INSERT INTO threads VALUES ('parent','/qa/ready','P',NULL,1,0),('sibling','/qa/ready','S',NULL,2,0);
@@ -142,6 +142,12 @@ SQL
 sqlite3 "$receipts/thread_history_1.sqlite" <<'SQL'
 INSERT INTO thread_turns VALUES ('parent','t',1,'completed',110,120),('sibling','t',1,'completed',80,90);
 SQL
+familyHash="$(shasum "$receipts"/*.sqlite*)"
+family="$(CODEX_HOME="$receipts" "$binary" --probe --project /qa/ready)"
+grep -Fxq 'projects=1 workers=30 running=0' <<< "$family"
+grep -Fxq 'ready=0' <<< "$family"
+test "$familyHash" = "$(shasum "$receipts"/*.sqlite*)"
+sqlite3 "$receipts/state_5.sqlite" "DELETE FROM thread_spawn_edges WHERE child_thread_id='qa'; INSERT INTO thread_spawn_edges VALUES ('parent','qa','completed');"
 familyHash="$(shasum "$receipts"/*.sqlite*)"
 family="$(CODEX_HOME="$receipts" "$binary" --probe --project /qa/ready)"
 grep -Fxq 'projects=1 workers=32 running=0' <<< "$family"

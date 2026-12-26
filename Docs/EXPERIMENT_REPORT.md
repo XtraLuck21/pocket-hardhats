@@ -142,3 +142,7 @@ At the user’s request, the lead backed up the personal 1.6.5 installation, qui
 ## Open in Codex · Local build 19
 
 The user chose row navigation without a link icon, a separate full-height disclosure control, main conversation routing for subagents and click-specific Ready acknowledgement. The lead implemented this iteration and ran the tests. No new delegation or independent QA run took place. An initial Settings focus failure led to an explicit application reopen check. The clean rerun passed 113 XCTest cases and 292 packaged assertions. The separate live check covered one main thread and three child routes. See [the regression report](QA_V2.md#local-build-19-regression) for limits.
+
+## Main conversation reminders · Local build 20
+
+The three original agents ran separate build 19 tests while the user checked navigation. Designer ran 8 tests, Engineer ran 18 each in Debug and Release, and QA ran 113 plus a 25-test subset. Completion times were deliberately staggered for observation. No unread receipts appeared for those three completed children. The user chose main-only reminders. The lead changed the provider, interface, navigation and samples, then ran the [build 20 regression](QA_V2.md#local-build-20-regression). Build 20 had no independent agent review.

@@ -111,7 +111,7 @@ final class CrewV2Tests: XCTestCase {
     }
 
     @MainActor
-    func testReadyChildRetainsItsEndedParentAndSiblings() async throws {
+    func testChildReceiptCannotPromoteEndedFamily() async throws {
         let parent = worker("parent", .idle)
         var child = worker("c", .idle)
         child.parentID = parent.id
@@ -119,6 +119,9 @@ final class CrewV2Tests: XCTestCase {
         var sibling = worker("s", .idle)
         sibling.parentID = parent.id
         let model = store([parent, sibling, child])
+        XCTAssertTrue(model.visibleGroups.isEmpty)
+        XCTAssertEqual(model.snapshot.readyCount, 0)
+        model.toggleHistory()
         let group = try XCTUnwrap(model.visibleGroups.first)
         let session = try XCTUnwrap(group.sessions.first)
         XCTAssertEqual(session.workers.map(\.id), ["parent", "c", "s"])
@@ -176,6 +179,12 @@ final class CrewV2Tests: XCTestCase {
         try write("thread_history_1.sqlite", """
             UPDATE thread_turns SET status='completed',completed_at=strftime('%s','now') WHERE thread_id='c'
             """)
+        try await refreshUntil { model.snapshot.workers.allSatisfy { $0.activity == .idle } }
+        XCTAssertEqual(model.snapshot.readyCount, 0)
+        XCTAssertTrue(model.collapsedSessions.contains("p"))
+        XCTAssertTrue(model.collapsed.contains("/qa"))
+        XCTAssertTrue(model.visibleGroups.isEmpty)
+        try write("state_5.sqlite", "INSERT INTO thread_read_receipts VALUES ('p','t','1','t')")
         try await refreshUntil { model.snapshot.readyCount == 1 }
         XCTAssertTrue(model.collapsed.isEmpty)
         XCTAssertTrue(model.collapsedSessions.isEmpty)
@@ -268,8 +277,8 @@ final class CrewV2Tests: XCTestCase {
                 XCTAssertEqual(model.occupation(for: current), job)
                 XCTAssertEqual(current.displayName(in: language), child.name)
                 XCTAssertEqual(current.subagentSubtitle(in: language), child.subagentSubtitle(in: language))
-                XCTAssertEqual(current.activity, .waiting)
-                XCTAssertEqual(model.snapshot.waiting, 1)
+                XCTAssertEqual(current.activity, .running)
+                XCTAssertEqual(model.snapshot.waiting, 0)
             }
         }
     }

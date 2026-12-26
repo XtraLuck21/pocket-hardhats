@@ -10,7 +10,7 @@ Deliverables include a runnable macOS app, source code, visual previews, install
 
 ## Open in Codex in 1.8.0
 
-Click a worker in Active or Recent to open its main conversation. A separate 44 × 64 pt disclosure control toggles children. Only accepted navigation dismisses local Ready reminders for the clicked child or the whole family when its main row was clicked. Questions, ongoing tasks and later results remain independent.
+Click a worker in Active or Recent to open its main conversation. A separate 44 × 64 pt disclosure control toggles children. Only a main conversation can prompt the user or flag a result. An accepted main-row request dismisses that turn’s Ready reminder. A child click is navigation only. Subagents retain roles, trades and timers, with confirmed work shown as Running and terminal turns as Ended. Unknown remains available when the evidence is insufficient.
 
 ## 1.7.2
 

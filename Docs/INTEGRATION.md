@@ -6,7 +6,11 @@ Pocket Hardhats monitors local Codex SQLite metadata in read-only mode. Since ve
 
 The [local chat link](https://learn.chatgpt.com/docs/reference/commands) uses only the canonical top-level thread UUID from the existing same-project family. The split history key, title and path never enter the URL. NSWorkspace sends the URL to a registered handler with the Codex bundle identifier. Launch acceptance does not confirm which window or chat rendered. The app never submits, resumes or interrupts a turn.
 
-Only an accepted request can acknowledge Ready locally. A main row captures the current family, a child captures itself. A bounded list in UserDefaults stores the last 512 SHA-256 digests of thread and completed turn pairs. A fresh completion has a different digest. An older result can reappear after eviction if Codex still reports it unread. The provider and diagnostic probes keep reporting raw Codex evidence. The UI also respects independent changes to Codex receipts.
+Only an accepted request can acknowledge Ready locally. A main row captures its current Ready turn. A child never records a local acknowledgement. A bounded list in UserDefaults stores the last 512 SHA-256 digests of thread and completed turn pairs. A fresh completion has a different digest. An older result can reappear after eviction if Codex still reports it unread. The provider and diagnostic probes keep reporting raw Codex evidence. The UI also respects independent changes to Codex receipts.
+
+## Main conversations and subagents
+
+A parent edge, an explicit subagent source or a nested agent path identifies a child. Its activity query skips structured question extraction and unread receipt checks. Heartbeat timestamps and validated turn boundaries still drive Running and Ended. This also applies to nested and detached workers. A failed or interrupted child is shown as Ended. Missing or stale evidence remains Unknown. Only a main conversation can set the question count, unread count, wait clock or attention priority. Codex may update its own receipts when a link opens.
 
 ## Turn clocks and unread results
 
@@ -114,7 +118,7 @@ In a later live check, the user confirmed that the structured question appeared 
 
 ## 1.4 subagent roles
 
-The main label uses `name` in the local Codex index, then `agent_nickname`, then a placeholder containing a short ID. Only records with a parent link or an explicit subagent source can display a role. The app checks for a recognized `agent_role` first and then tries the final component of `agent_path`. An unrecognized role appears as Subagent. Names, conversation content and activities are never used to infer a job. The provider reads the existing projects and relationships without modifying them.
+The main label uses `name` in the local Codex index, then `agent_nickname`, then a placeholder containing a short ID. Records with a parent link, a nested agent path or an explicit subagent source can display a role. The app checks for a recognized `agent_role` first and then tries the final component of `agent_path`. An unrecognized role appears as Subagent. Names, conversation content and activities are never used to infer a job. The provider reads the existing projects and relationships without modifying them.
 
 ## 1.6.5 · When the menu shows Running
 
