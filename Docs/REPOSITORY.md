@@ -19,7 +19,16 @@ The repository uses Swift Package Manager. The Swift package, executable target 
 | `Scripts/` | Build, verification, disk image and art tools, plist and localizations |
 | `Tests/PocketHardhatsTests/` | XCTest cases, including generated SQLite fixtures |
 | `Docs/INSTALL.md`, `Docs/INSTALL.zh-CN.md` | Bilingual installation and usage guides |
+| [Docs/CHANGELOG.md](CHANGELOG.md) | Version history, build changes and release status |
 | Other public files in `Docs/` | Product, data, design notes, QA and experiment reports, and synthetic product previews |
+
+## Version updates
+
+When changing `CFBundleShortVersionString` or `CFBundleVersion` in [Info.plist](../Scripts/Info.plist), update the [changelog](CHANGELOG.md) in the same change.
+
+1. Put a new version at the top. If only the build number changes, add a build subsection to that version and keep earlier behavior in its original entry.
+2. Record the Pacific date and mark the build **Local**. Describe the user-visible additions, changes, fixes and removals that apply. Include evidence for important limitations or reversals.
+3. For the release commit, link **Public** to the matching GitHub Release and identify the exact shipped build. Keep later local changes separate. Check the binary version against the tag and verify the download links in both READMEs.
 
 ## Local only
 

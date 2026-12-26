@@ -145,4 +145,10 @@ The user chose row navigation without a link icon, a separate full-height disclo
 
 ## Main conversation reminders · Local build 20
 
-The three original agents ran separate build 19 tests while the user checked navigation. Designer ran 8 tests, Engineer ran 18 each in Debug and Release, and QA ran 113 plus a 25-test subset. Completion times were deliberately staggered for observation. No unread receipts appeared for those three completed children. The user chose main-only reminders. The lead changed the provider, interface, navigation and samples, then ran the [build 20 regression](QA_V2.md#local-build-20-regression). Build 20 had no independent agent review.
+The three original agents ran separate build 19 tests while the user checked navigation. Designer ran 8 tests, Engineer ran 18 each in Debug and Release, and QA ran 113 plus a 25-test subset. Completion times were deliberately staggered for observation. No unread receipts appeared for those three completed children. The user chose main-only reminders. The lead changed the provider, interface, navigation and samples, then ran the [build 20 regression](QA_V2.md#local-build-20-regression). Independent review of build 20 followed in the next session.
+
+## 2026-12-25 · Build 20 live navigation follow-up
+
+The lead resumed the three original agents with staggered observation windows. Designer passed 12 selected tests plus one state check and inspected the bilingual previews. Engineer passed 33 tests in each of Debug and Release. QA independently passed all 114 Debug tests, repeated eight focused tests and checked five additional synthetic scenarios. These runs overlap. QA recommended permanent coverage for children identified only by source or path.
+
+With three real children working, the user confirmed that the main conversation showed the question sign, both row types returned to the same conversation and child rows looked correct. The scoped metadata check saw the main turn change from waiting to running after the reply and all three children finish. This exercise did not test an unread main result or cold launch. The [changelog](CHANGELOG.md) now records local builds separately from public releases.

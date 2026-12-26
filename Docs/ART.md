@@ -2,7 +2,7 @@
 
 ![Six current trade loops](Previews/occupations.gif)
 
-## Trades in 1.7.2
+## Trades in 1.8.0
 
 A worker keeps a shovel, bricks, mallet, drawing board, magnifying glass or wheelbarrow throughout a working turn. Small pauses and gestures vary by trade. A separate green flag marks confirmed unread results. See [current status behavior](STATUS_MOTION.md) and the [animated popover](Previews/team-dark.gif).
 
@@ -33,7 +33,7 @@ A stable session seed selects one of eight helmets, four skin tones and three se
 | Thinking | Rests chin on hand and looks up at dots lighting up in a blue bubble | Animated dots |
 | Writing | Short lines grow inside a green speech bubble | Three lines |
 
-The original gallery includes the jog and speech bubble. In 1.7.2 the worker keeps the assigned trade while working, including during brief Thinking or Writing phases. A question, unread result or terminal state has a separate pose.
+The original gallery includes the jog and speech bubble. In 1.8.0 the worker keeps the assigned trade while working, including during brief Thinking or Writing phases. A question, unread result or terminal state has a separate pose.
 
 The original poses span 12 ticks each. Current trade loops span 48 ticks at six ticks per second while the popover is open. Repeated frames create pauses. Frame zero shows the prop clearly for Pause and Reduce Motion. macOS handles light, dark and selected appearances for a separate 18 × 18 pt monochrome menu bar template. The worker image cache has a suggested limit of 384 entries. Its key contains only the style number, action, tick and appearance.
 
@@ -50,7 +50,7 @@ On December 22, 2026, the Codex Designer subagent wrote the native Swift pixel a
 
 ## Reproducing the README animations
 
-The [English](Previews/team.gif) and [Simplified Chinese](Previews/zh-Hans/team.gif) examples use the same synthetic workers, frame offsets and timers. Luna raises the Ready flag, Bolt lays bricks, Mochi uses a magnifier and the route planner draws. The parent session holds the Needs Input sign. Names stay fixed for the entire loop. Only the offline fixture in `UI/Preview.swift` controls this cast.
+The [English](Previews/team.gif) and [Simplified Chinese](Previews/zh-Hans/team.gif) examples use the same synthetic workers, frame offsets and timers. The Moon Mail main conversation holds the Needs Input sign. Its two subagents, Bolt and Mochi, lay bricks and inspect with a magnifier. Luna is a separate main conversation with a Ready flag. The route planner draws. Names stay fixed for the entire loop. Only the offline fixture in `UI/Preview.swift` controls this cast.
 
 After building from this checkout, run the following from the project root. Use the bundled executable so Settings includes the version and app name. The preview command renders fictional records without starting a live watcher.
 

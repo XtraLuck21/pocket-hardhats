@@ -1,6 +1,14 @@
 # Pocket Hardhats QA · 1.8 and 1.7
 
-[1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+[1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Release verification for 1.8.0
+
+The [1.8.0 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.0) ships build 20 for Apple silicon. The locally mounted disk image passed checksum verification. The app passed strict ad hoc signature verification, and the executable matched the tested personal installation byte for byte. The installer includes an Applications shortcut. No Developer ID signature or notarization is included.
+
+- **Live check.** With three real subagents running, the user confirmed that only the main row showed the question sign and both row types returned to the correct conversation. The main turn returned to Running after the reply. Ready scope and failure handling used synthetic tests.
+- **Release checks.** All 114 XCTest cases and 46 packaged smoke assertions passed. Four isolated interaction runs against the shipping executable passed 246 assertions in total, covering the English and Simplified Chinese worker lists and input scenarios. The eight Dock transitions in those runs had no sampled focus or visibility gaps.
+- **Intermittent focus issue.** Earlier end-to-end attempts stopped at Settings focus checks during Dock changes or when reopening Settings. A separate clean rebuild also showed a focus failure, then passed the same 56-check input scenario in isolation. The release checks above combine separate runs. The cause of the intermittent failures is unresolved. The focus thresholds were unchanged.
 
 ## Local build 20 regression
 
@@ -57,12 +65,14 @@ For a focused check of the display model and worker preferences, run `Scripts/sw
 
 ## Acceptance checks
 
+- **Open in Codex.** Check both lists, nested child routing, the separate disclosure target, keyboard focus when reopening Settings and failed launch. A new result arriving while a link opens must keep its flag.
+
 - **Elapsed time.** Exercise English and Simplified Chinese at subminute, minute, hour and day boundaries. Total turn duration includes waiting time. The wait counter starts at the request for input. Completion and failure freeze the total. Missing or inconsistent timestamps must not create a duration.
-- **Ready results.** A completed unread result should stay visible below requests for input and above running sessions. A ready child should keep its group together. Neither the running count nor the waiting count should increase. The packaged probe uses a synthetic receipt for the latest turn, a valid earlier unread turn, a cleared receipt and a stale receipt. It checks the database hashes before and after each read.
+- **Ready results.** A completed unread result should stay visible below requests for input and above running sessions. Check that child receipts cannot promote the group, trigger Ready or clear a main conversation’s flag. Only main conversations can request user input. Neither the running count nor the waiting count should increase. The packaged probe uses a synthetic receipt for the latest turn, a valid earlier unread turn, a cleared receipt and a stale receipt. It checks the database hashes before and after each read.
 - **Worker customization.** Exercise two crews with the same project basename and workers sharing a name. Compare the six default occupations across reordered snapshots. Change a single worker's occupation and appearance, restore from saved values and reset the worker. Verify that coworkers, role metadata, the original name and requests for input remain intact.
 - **Regression.** Verify the bundle metadata, localized names, signature, menu bar, popover, history filter, parent and project disclosure controls, Settings, appearance, Dock transitions, reduced motion, local change detection, split history keys and structured waiting state.
 
-## Defects found and retested
+## Defects found and retested in 1.7.0
 
 1. **A ready child lost its family at the history limit.** A synthetic project contained 32 sessions. Its only unread child fell within the latest 30 records. Its parent and sibling fell outside that window. The initial provider returned 30 workers and put the child in its own session. After the engineer extended family discovery to ready workers, the same database returned 32 workers with the child and sibling under the parent. The packaged probe now checks this case.
 2. **The context menu obscured a row in exported images.** The first integrated run passed the existing automated assertions. Visual review found a yellow placeholder with a red prohibition mark where the waiting worker should have appeared. SwiftUI's offscreen renderer had attempted to render the native context-menu overlay. The lead limited that overlay to the real hosting controller. QA added a pixel regression in `ProviderTests` and inspected both corrected language variants. On an eight-pixel grid, 1,242 of 4,590 samples in each original image matched the yellow range. Only 8 of 4,590 did after the fix. Both corrected rows showed the worker, original name, waiting age, current attention label and total duration.

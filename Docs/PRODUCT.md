@@ -1,5 +1,7 @@
 # Pocket Hardhats
 
+[Version history and release status](CHANGELOG.md)
+
 Glance at the menu bar to see what Codex is doing. Click the hard hat to open a native popover about 360 pt wide. Sessions with a detected request for input appear first. Projects collapse individually, and each session keeps a consistent pixel worker.
 
 Workers keep their trade during active work, raise a sign for input, show a check flag for unread results, rest when idle and look confused on error. Unknown activity has a neutral pose. The app supports light and dark appearances and Reduce Motion.
@@ -8,7 +10,7 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
-## Open in Codex in 1.8.0
+## Open in Codex · [1.8.0](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.0)
 
 Click a worker in Active or Recent to open its main conversation. A separate 44 × 64 pt disclosure control toggles children. Only a main conversation can prompt the user or flag a result. An accepted main-row request dismisses that turn’s Ready reminder. A child click is navigation only. Subagents retain roles, trades and timers, with confirmed work shown as Running and terminal turns as Ended. Unknown remains available when the evidence is insufficient.
 

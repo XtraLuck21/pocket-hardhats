@@ -46,6 +46,8 @@ The project root is now `PocketHardhats/`. Earlier measurements used the origina
 
 ## Evidence and displayed activity
 
+This table describes main conversations. Subagents use the [simplified status rules](#main-conversations-and-subagents).
+
 | Latest valid evidence | Status or hint |
 | --- | --- |
 | `completed` with valid timestamps and a matching unread receipt | Ready. It contributes to the unread count only. |

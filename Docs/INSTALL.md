@@ -6,17 +6,19 @@
 
 For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
 
-The [1.7.2 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.2/PocketHardhats-1.7.2.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The [1.8.0 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.0/PocketHardhats-1.8.0.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. Open `PocketHardhats-1.7.2.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. Open `PocketHardhats-1.8.0.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
-Versions 1.6.5 through 1.7.2 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
+Versions 1.6.5 through 1.8.0 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
 
 ## First launch of a download
 
-The prebuilt preview is signed locally with an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
+To verify the 1.8.0 disk image, run `shasum -a 256 PocketHardhats-1.8.0.dmg` in the download folder. The expected SHA-256 is `f702ab68c8aea1dee41b19275a4207b8acf0a8a2085031e2f26ab8b142f0065e`.
+
+The app in the disk image uses an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
 
 For an unverified developer or a warning that Apple cannot check for malicious software, first verify the source and integrity of the download. Only if you trust the file, try opening it, then look in **System Settings → Privacy & Security** for **Open Anyway** for this specific item. Confirm the next prompt if appropriate. This option may be unavailable on a managed Mac. Stop if macOS reports malware, damage or a threat to your computer. Leave system protections enabled. You can also review the source and build locally. See [Apple's guide to opening apps safely](https://support.apple.com/en-us/102445).
 
@@ -34,13 +36,13 @@ A pending question takes precedence even when another project has unread results
 
 Within each priority level, newer questions, unread completions or top-level turn starts come first. Streaming output and new subagents leave running projects in place.
 
-Click a project name to collapse it. In the 1.8.0 source build, click the area around the right chevron to collapse a family. The 1.7.2 download also accepts a click anywhere on the parent row. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
+Click a project name to collapse it. Click the area around the right chevron to expand or collapse a family. The rest of the row opens the conversation. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
 
 The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
 
-## Open in Codex (1.8.0 source build)
+## Open in Codex
 
-In Active or Recent, click a worker to open the main conversation in the desktop client. Rows with an unresolved parent or invalid thread ID have no shortcut. Hover over a supported row to see the action. Right-click still opens customization.
+Install the Codex desktop app on this Mac. In Active or Recent, click a worker to open the main conversation. Navigation never starts a turn or submits a reply. Rows with an unresolved parent or invalid thread ID have no shortcut. Hover over a supported row to see the action. Right-click still opens customization.
 
 Only main conversations can raise Needs Input or Ready. Once macOS accepts a main-row request, Pocket Hardhats dismisses that turn’s Ready flag. Clicking a child opens the same conversation without recording an acknowledgement. Changes to Codex’s own read receipts still apply. Subagents show Running or Ended with their role and elapsed time. Unknown indicates insufficient evidence. If the request fails, reminders stay in place. The app cannot confirm that Codex displayed the conversation. New results can raise new flags. Questions still need an answer in Codex.
 
@@ -58,13 +60,15 @@ The time at right includes time waiting for your response. The subtitle shows ho
 - **Appearance** defaults to System. Light and Dark override the popover and Settings without changing macOS. The menu icon retains the system tint.
 - **Show in Dock** defaults off. Turning it on adds a Dock icon and keeps the menu bar icon. Turning it off removes the icon immediately while Settings remains open. The menu bar icon stays available. Changes persist across launches.
 
+If Settings loses focus after a Dock change, click the window or reopen it from the gear in the popover.
+
 Pause stops animation while monitoring continues. System Reduce Motion uses static frames.
 
 ## Coverage
 
 Local activity support is **PARTIAL**. The app selects the 30 most recently updated unarchived records and looks for other active sessions and related teammates. File events are coalesced for about 350 ms. Fallback polling runs approximately every 3 seconds with the popover open and every 10 seconds with it closed. Workers animate at 6 fps while open. The closed menu updates at most twice per second.
 
-Running needs a recent unfinished turn. Thinking and Writing require evidence of a currently open item. Ended includes interrupted turns. Error represents a failed turn.
+Running needs a recent unfinished turn. Thinking and Writing require evidence of a currently open item. Ended includes interrupted turns. A failed main turn shows Error. A failed subagent turn shows Ended.
 
 An outstanding asynchronous structured question can produce a waiting alert. A later user message in the same turn, an ended turn or a new turn clears it. An unrelated reply can clear it too. Plain text questions, approvals and generic test commands are outside reliable coverage. Unknown triggers no alert. With incompatible history only names may be available. Without an index the app cannot list sessions. See [data source and privacy](INTEGRATION.md).
 

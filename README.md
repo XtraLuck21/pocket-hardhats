@@ -22,7 +22,7 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 ## Meet your crew
 
 - **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles. Running sessions stay in place as output streams in. New turns, questions and unread results can change the order.
-- **Open in Codex (1.8.0 source build).** Click a worker to open the main conversation. Use the area around the right chevron to fold the team. Only main conversations show **Needs Input** and **Ready**. Open a main row to dismiss its current Ready flag. A subagent shows **Running** or **Ended** and links back to the main conversation without dismissing its flag locally.
+- **Open in Codex.** Click a worker to open the main conversation. Use the area around the right chevron to fold the team. Only main conversations show **Needs Input** and **Ready**. Open a main row to dismiss its current Ready flag. A subagent shows **Running** or **Ended** and links back to the main conversation without dismissing its flag locally.
 - **Right-click a worker.** Each session keeps an automatically assigned trade. Pick a different trade or helmet, choose **Shuffle** for a new trade and palette, or reset the worker.
 - **Check elapsed time.** The right-hand timer includes waits. Choose **Recent** to see the final duration of each session’s last turn.
 - **Set your preferences.** Choose English or Simplified Chinese, follow the system appearance or set a theme, and show or hide the Dock icon. You can pause the animation or use macOS Reduce Motion.
@@ -31,9 +31,9 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Try it on your Mac
 
-[**Download Pocket Hardhats 1.7.2 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.7.2/PocketHardhats-1.7.2.dmg) · [Installation and first launch](Docs/INSTALL.md)
+[**Download Pocket Hardhats 1.8.0 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.0/PocketHardhats-1.8.0.dmg) · [Installation and first launch](Docs/INSTALL.md) · [Changelog](Docs/CHANGELOG.md)
 
-Requires macOS 14 or later. Quit the previous version, open the disk image and drag the app into Applications or `~/Applications`. Launch it and click the hardhat in the menu bar. Open Settings to switch between English and Simplified Chinese.
+Requires macOS 14 or later. Install the Codex desktop app to open conversations directly. Quit the previous version, open the disk image and drag the app into Applications or `~/Applications`. Launch it and click the hardhat in the menu bar. Open Settings to switch between English and Simplified Chinese.
 
 This build uses an ad hoc signature. It has no Apple Developer ID signature or notarization. macOS may block first launch. See the installation guide before opening a downloaded copy.
 
