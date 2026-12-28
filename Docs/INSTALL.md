@@ -6,17 +6,17 @@
 
 For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
 
-The [1.8.2 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.2/PocketHardhats-1.8.2.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The [1.9.0 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.9.0/PocketHardhats-1.9.0.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. Open `PocketHardhats-1.8.2.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. Open `PocketHardhats-1.9.0.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
-Versions 1.6.5 through 1.8.2 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language and Appearance after reopening. To uninstall, quit and remove the app.
+Versions 1.6.5 through 1.9.0 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language and Appearance after reopening. To uninstall, quit and remove the app.
 
 ## First launch of a download
 
-To verify the 1.8.2 disk image, run `shasum -a 256 PocketHardhats-1.8.2.dmg` in the download folder. The expected SHA-256 is `0be376f947e143115b4839464751dfe205747b1690c6b622db4b272599b0a59c`.
+To verify the 1.9.0 disk image, run `shasum -a 256 PocketHardhats-1.9.0.dmg` in the download folder. The expected SHA-256 is `8bb43d665689bd9b1ecf1b07185b7729ca47ac47cb81aa04289d93968eb945cf`.
 
 The app in the disk image uses an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
 
@@ -48,7 +48,13 @@ Only main conversations can raise Needs Input or Ready. Once macOS accepts a mai
 
 ## Worker options
 
-Right-click a row and choose **Change trade** to override its automatic assignment. **Change appearance** lets you pick one of eight helmets. **Shuffle** picks a different trade, helmet color, skin tone and uniform color. Your new worker keeps the same session, status and timer. **Change trade → Automatic** restores the original trade while keeping the new colors. Choose **Reset worker** to restore both defaults. These preferences stay on this Mac.
+Open [Settings → Characters](Previews/settings-animals.png) and choose **People** (default) or **Animals**. The whole crew changes immediately. The app remembers your selection and saves the two appearances separately on this Mac. Both styles share a trade, session, timer and reminders.
+
+Right-click a worker to customize it.
+
+- **Animals** · Choose **Change animal** for an orange cat, puppy, rabbit, bear, penguin or hamster. **Helmet color** offers eight colors. A manual color follows the worker across species. **Change animal → Original appearance** restores the default animal and helmet while keeping the trade. [Watch the animal crew](Previews/animals.gif)
+- **People** · Use **Change appearance** to pick a helmet color. **Shuffle** changes the trade, helmet, skin tone and uniform together. In Animals mode, it changes the trade, animal and helmet color.
+- **Reset** · **Change trade → Automatic** restores only the trade. **Reset worker** restores the trade and the current style’s appearance.
 
 The time at right includes time waiting for your response. The subtitle shows how long the current request has been waiting. Ready requires an unread result confirmed by local Codex data. Open the result in Codex to clear the flag. See [coverage limits](INTEGRATION.md).
 

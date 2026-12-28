@@ -1,6 +1,6 @@
 # Pocket Hardhats
 
-**Project report · 1.8.2 · Native macOS menu bar app**
+**Project report · 1.9.0 · Native macOS menu bar app**
 
 Pocket Hardhats puts a small construction crew in the Mac menu bar. Each project has a group, each session keeps its Codex title and each subagent can show a role. A click opens a 360-point popover with the current workers and their turn times.
 
@@ -33,7 +33,7 @@ The [Moon Mail example](Previews/team.png) has one question, one unread result a
 
 Luna, Bolt and Mochi are fictional names in the documentation. Live sessions retain their original titles. Workers keep a trade while active, including when a main conversation’s label briefly changes to Thinking, Writing, Researching or Building. A magnifier can belong to any worker assigned the inspector trade. It provides no evidence that a test command is running.
 
-A right-click lets you choose a trade, change a helmet or use **Shuffle** to change the trade, helmet, skin tone and overalls in one step. Reset restores the original worker. Choices are local to the Mac and indexed by hashed session identifiers. The app offers English and Simplified Chinese, light and dark themes, Reduce Motion and a pause control.
+In 1.9.0, **Settings → Characters** switches the crew between People and [Animals](Previews/animals.gif). All six species can perform all six trades. Right-click to change a single choice. **Shuffle** changes the trade and either the animal and helmet color or the human worker’s palette. Reset restores the trade and current style’s appearance. Choices are local to the Mac and indexed by hashed session identifiers. The app offers English and Simplified Chinese, light and dark themes, Reduce Motion and a pause control.
 
 ## Local data and privacy
 
@@ -44,6 +44,8 @@ A prior sample found all 12 reasoning and message items complete at first observ
 ## Tests and collaboration
 
 Design, engineering and QA agents worked in parallel with a lead integrating their work. The project moved from a pose for each tool toward stable trades after local observations showed that many live turns only exposed Running. The interactive demo was retired in 1.6.4. The README uses the same SwiftUI rows with isolated sample data.
+
+[Version 1.9.0 build 25](QA_V2.md#release-verification-for-190) passed 117 tests. New coverage includes animal and helmet selection, saved preferences, switching styles and steady facial expressions. The release checks include a separate desktop retest after a Settings shortcut failure.
 
 Version 1.8.2 build 22 passed 110 tests and 226 packaged checks. The suite retired checks for the removed Dock switch and added focus and window lifecycle checks.
 
@@ -57,7 +59,7 @@ Pocket Hardhats keeps its Dock icon and menu bar hardhat while running. Closing 
 
 ## Install Pocket Hardhats
 
-The disk image requires Apple silicon and macOS 14 or later. It contains an ad hoc signed app without Developer ID signing or notarization. Download the [1.8.2 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2) or build from source on a Mac with Xcode and its command line tools.
+The disk image requires Apple silicon and macOS 14 or later. It contains an ad hoc signed app without Developer ID signing or notarization. Download the [1.9.0 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.9.0) or build from source on a Mac with Xcode and its command line tools.
 
 ```sh
 Scripts/build.sh --clean

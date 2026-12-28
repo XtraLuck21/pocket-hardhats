@@ -6,9 +6,13 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 ## 1.9.0 — Animal characters
 
-### Build 25 — Eyes open at rest
+2026-12-28 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.9.0)** · Build 25
 
-2026-12-28 · **Local** · Build 25
+Choose **Settings → Characters → Animals** for six hardhat animals. Right-click any worker to change its animal or helmet color. The release includes the steady expressions from build 24 and open eyes at rest from build 25.
+
+[Download the DMG](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.9.0/PocketHardhats-1.9.0.dmg) · [Animal preview](Previews/animals.gif) · [Release checks](QA_V2.md#release-verification-for-190) · [Changes since 1.8.2](https://github.com/XtraLuck21/pocket-hardhats/compare/v1.8.2...v1.9.0)
+
+### Build 25 — Eyes open at rest
 
 - **Changed** — All six animals now keep their eyes open during coffee breaks. Their resting pose and cup stay the same.
 

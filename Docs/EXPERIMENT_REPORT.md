@@ -153,6 +153,8 @@ The lead resumed the three original agents with staggered observation windows. D
 
 With three real children working, the user confirmed that the main conversation showed the question sign, both row types returned to the same conversation and child rows looked correct. The scoped metadata check saw the main turn change from waiting to running after the reply and all three children finish. This exercise did not test an unread main result or cold launch. The [changelog](CHANGELOG.md) now records local builds separately from public releases.
 
-## Local character study · Build 23
+## Animal characters · 1.9.0
 
 The user selected the continuous motion of version B after comparing workwear, natural coats, simplified tools and a slower loop. The lead ported the selected artwork to Swift, separated species from the current trade and added regression tests. This iteration used a single agent. See [the local QA record](QA_V2.md#animal-characters-in-190-local-build-23) for frame comparisons and scope.
+
+The user kept the hardhats and requested steady eyes and mouths. Build 24 removed blinking, including the rabbit’s extra blink. After reviewing the resting pose, the user requested open eyes there too. Build 25 changed four eye pixels in each of 96 resting renders. The user accepted this build for release. See [release verification](QA_V2.md#release-verification-for-190).

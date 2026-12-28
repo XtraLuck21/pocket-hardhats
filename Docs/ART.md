@@ -6,11 +6,11 @@
 
 A worker keeps a shovel, bricks, mallet, drawing board, magnifying glass or wheelbarrow throughout a working turn. Small pauses and gestures vary by trade. A separate green flag marks confirmed unread results. See [current status behavior](STATUS_MOTION.md) and the [animated popover](Previews/team-dark.gif).
 
-## Animal characters (local builds 23–25)
+## Animal characters in 1.9.0
 
 The native Swift painter draws a cat, puppy, rabbit, bear, penguin and hamster with natural coats and eight helmet colors. Each can dig, carry bricks, hammer, draw plans, inspect or haul a parcel. All use the same 48-frame cycle as People. Each working pose loops continuously, with offset phases per worker. Signs, coffee breaks, errors and neutral poses replace tools according to the existing session state. Since build 24, the eyes and mouth follow the head without blinking or changing expression during an action. As of build 25, resting animals keep their eyes open while holding a cup. The menu icon stays a hardhat.
 
-The offline preview command also renders animals.gif, animals-dark.gif, corresponding PNGs and settings-animals.png from synthetic data. These previews do not change the installed character selection.
+The [light](Previews/animals.gif) and [dark](Previews/animals-dark.gif) previews show five of the six species in the same fictional sessions as the People examples. The [Settings preview](Previews/settings-animals.png) shows the crew selector. These previews do not change the installed character selection.
 
 ## Original pose library
 
@@ -67,7 +67,7 @@ binary="dist/Pocket Hardhats.app/Contents/MacOS/PocketHardhats"
 "$binary" --preview "$PWD/.build/previews/zh-Hans" --language zh-Hans
 ```
 
-Review `team.gif`, `team-dark.gif`, corresponding stills, the collapsed view and both Settings images before copying them into `Docs/Previews/` and `Docs/Previews/zh-Hans/`.
+Review `team.gif`, `team-dark.gif`, `animals.gif`, `animals-dark.gif`, corresponding stills, the collapsed view and all three Settings images before copying them into `Docs/Previews/` and `Docs/Previews/zh-Hans/`.
 
 ## Reproducing the original gallery
 

@@ -1,15 +1,21 @@
 # 口袋工地 · Pocket Hardhats
 
-[English](./README.md)　|　**简体中文**
+[English](./README.md)　|　**简体中文**　|　[下载与版本说明 · v1.9.0](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.9.0)
 
 谁在等你回复，谁已经交工，谁还在忙？点一下 Mac 菜单栏里的安全帽，就能看到各个项目中 Codex 会话的最新状态。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./Docs/Previews/zh-Hans/team-dark.gif">
-  <img src="./Docs/Previews/zh-Hans/team.gif" alt="月球邮局的主会话等你回复，露娜的结果待查看，阿栓、糯米和规划月面邮路的工人正在工作" width="360">
+  <img src="./Docs/Previews/zh-Hans/team.gif" alt="月球邮局的主会话等你回复，露娜的结果待查看，阿栓、糯米和规划月面邮路的工人正在工作" width="330">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./Docs/Previews/zh-Hans/animals-dark.gif">
+  <img src="./Docs/Previews/zh-Hans/animals.gif" alt="同一组会话换成动物角色，分别举起黄牌、绿旗和使用工具" width="330">
 </picture>
 
-*1.8.2 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
+*口袋工地 1.9.0 · 虚构项目「月球邮局」 · 静态图 [人物](Docs/Previews/zh-Hans/team.png) / [动物](Docs/Previews/zh-Hans/animals.png)*
+
+在 **设置 → 角色 → 动物** 中，把整支队伍换成戴安全帽的橘猫、小狗、兔子、小熊、企鹅和仓鼠。默认使用「人物」。切换时，会话、工种、计时和提醒都保留。
 
 | 状态 | 你会看到什么 |
 | --- | --- |
@@ -24,16 +30,16 @@
 - **按 Codex 项目查看。** 当前列表和「查看最近」都显示 Codex 项目名。同一项目下不同目录的会话会归到一起。鼠标悬停在项目名上可以查看列表中涉及的目录。无法确认项目归属时，仍按目录分组。
 - **查找会话。** 每个会话保留 Codex 原名。展开主会话，就能看到子代理的昵称和职责。连续输出时，项目和会话不会来回换位。新一轮工作、待回复问题和未读结果会影响排序。
 - **在 Codex 中打开。** 安装 Codex 桌面应用后，点击工人所在行进入主会话，点右侧箭头周围的区域展开或收起子代理。只有主会话显示「等你回复」和「待查看」。点击主会话清除本轮「待查看」提醒。子代理只显示「运行中」或「已结束」，点击后返回主会话，不会在口袋工地里主动清除主会话的提醒。
-- **右键更换工人。** 每位工人会自动分配并记住一个工种。可以单独换工种或安全帽颜色，也能用「随机更换」一次换掉工种和整套配色。
+- **右键自定义工人。** 可以单独更换工种、动物或安全帽颜色。动物模式下，「随机更换」会一起换掉工种、动物和帽色。人物和动物的外观分别保存在本机。
 - **查看本轮耗时。** 右侧计时包含等待回复的时间。「查看最近」会列出已结束会话最后一轮的耗时。
 - **按自己的习惯使用。** 在设置中切换英文或简体中文，选择跟随系统、浅色或深色。可以暂停动画，也支持 macOS 的「减少动态效果」。
 - **从 Dock 重新打开。** 运行期间，Dock 图标和菜单栏安全帽会同时显示。点击 Dock 图标可以查看工人列表。如果设置窗口已打开，它会回到前台。
 
-[六种工种](Docs/Previews/occupations.gif) · [已结束与计时](Docs/Previews/zh-Hans/crew.gif) · [深色动图](Docs/Previews/zh-Hans/team-dark.gif) · [设置](Docs/Previews/zh-Hans/settings.png)
+[六种工种](Docs/Previews/occupations.gif) · [已结束与计时](Docs/Previews/zh-Hans/crew.gif) · [深色动图](Docs/Previews/zh-Hans/team-dark.gif) · [设置](Docs/Previews/zh-Hans/settings.png) · [动物设置](Docs/Previews/zh-Hans/settings-animals.png)
 
 ## 在 Mac 上使用
 
-[**下载口袋工地 1.8.2（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.2/PocketHardhats-1.8.2.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md) · [版本记录（英文）](Docs/CHANGELOG.md)
+[**下载口袋工地 1.9.0（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.9.0/PocketHardhats-1.9.0.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md) · [版本记录（英文）](Docs/CHANGELOG.md)
 
 需要 macOS 14 或更高版本。先退出旧版，打开安装盘，将应用拖入“应用程序”或个人目录 `~/Applications`。打开后点菜单栏的安全帽，在齿轮菜单的 **Language** 中选择「简体中文」。
 

@@ -1,6 +1,16 @@
 # Pocket Hardhats QA · 1.9, 1.8 and 1.7
 
-[1.8.2 release checks](#settings-window-in-182) · [1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+[1.9.0 release checks](#release-verification-for-190) · [1.8.2 release checks](#settings-window-in-182) · [1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Release verification for 1.9.0
+
+The [1.9.0 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.9.0) ships build 25 for Apple silicon. The tests used local synthetic sessions on macOS 26.6. No live Codex detection or Intel compatibility claims follow from these checks.
+
+- **Automated tests** · 117 XCTest cases passed. Tests cover all 36 animal and trade pairings in both themes, selection and persistence, reminders, stable expressions and open eyes at rest. Comparing builds 24 and 25 across six animals, eight helmet colors and two themes showed exactly four eye pixels changed per resting image.
+- **Packaged app** · 44 smoke assertions and 190 interaction assertions passed. For the four desktop scenarios a temporary runner used macOS Launch Services to open the same packaged app with the original test arguments and fixtures. Each scenario selected Animals, switched back to People, reopened Settings and closed it with Command-W. The receipt, database integrity, watcher and project grouping checks also passed.
+- **Settings caveat** · The first run of `Scripts/qa.sh` launched the executable directly and stopped at `Command-W closes reopened Settings`. A second direct-launch run passed the first three desktop scenarios but stopped in the fourth. The panel was visible and key but was not the main window (`settings remains frontmost after initial presentation`). The Launch Services run used the same assertions. The cause remains unconfirmed. These results do not establish a general fix for Settings focus.
+- **README media** · The eight People and Animals GIFs cover English and Simplified Chinese in both themes. Each loop is 720 × 924 pixels, 48 frames and eight seconds. All five illustrated workers move in every GIF.
+- **Distribution** · The DMG passed `hdiutil verify`. The read-only mounted app passed strict ad hoc signature verification and matched the accepted installation byte for byte. The app lacks Developer ID signing and notarization. See the [install guide](INSTALL.md) for the SHA-256 checksum and first-launch limitations.
 
 ## Animal characters in 1.9.0 (local build 23)
 

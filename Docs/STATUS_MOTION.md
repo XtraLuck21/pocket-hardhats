@@ -38,7 +38,9 @@ Missing timestamps follow known times within a level. Full project paths and thr
 
 Six work loops use 48 frames at 6 fps. Workers have different starting offsets. Reduce Motion and pause freeze artwork while elapsed time keeps updating in an open popover. A single shared one-second clock stops when the popover closes or all timed live rows collapse. It never queries the provider.
 
-Right-click a row to change the trade or the helmet, select **Shuffle** or reset the worker. Shuffle changes the trade and all three palette selections in one saved update. Each choice differs from the previous one. A helmet change preserves face and overalls. Automatic restores the original assignment. Choices are local and keyed by a hash of the worker ID. New workers favor underrepresented trades within their project, with active peers considered first. Previous assignments never rotate to rebalance a crew.
+**Settings → Characters** switches between [People](Previews/team.gif) and [Animals](Previews/animals.gif). Both use the same trade and status rules. Animals keep their eyes open during coffee breaks and never blink. Each species can perform every trade. Changing the trade leaves the animal in place.
+
+Right-click a row to change one choice or select **Shuffle**. For people, Shuffle changes the trade, helmet, skin tone and uniform. For animals, it changes the trade, species and helmet color. Each choice differs from the previous one. Automatic restores only the trade. Reset worker restores the trade and the current style’s appearance. Choices are local and keyed by a hash of the worker ID. New workers favor underrepresented trades within their project, with active peers considered first. Previous assignments never rotate to rebalance a crew.
 
 See the [local evidence and limits](INTEGRATION.md) and [regression report](QA_V2.md).
 
