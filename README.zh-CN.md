@@ -9,7 +9,7 @@
   <img src="./Docs/Previews/zh-Hans/team.gif" alt="月球邮局的主会话等你回复，露娜的结果待查看，阿栓、糯米和规划月面邮路的工人正在工作" width="360">
 </picture>
 
-*1.8.1 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
+*1.8.2 界面 · 虚构项目「月球邮局」 · [查看静态图](Docs/Previews/zh-Hans/team.png)*
 
 | 状态 | 你会看到什么 |
 | --- | --- |
@@ -26,13 +26,14 @@
 - **在 Codex 中打开。** 安装 Codex 桌面应用后，点击工人所在行进入主会话，点右侧箭头周围的区域展开或收起子代理。只有主会话显示「等你回复」和「待查看」。点击主会话清除本轮「待查看」提醒。子代理只显示「运行中」或「已结束」，点击后返回主会话，不会在口袋工地里主动清除主会话的提醒。
 - **右键更换工人。** 每位工人会自动分配并记住一个工种。可以单独换工种或安全帽颜色，也能用「随机更换」一次换掉工种和整套配色。
 - **查看本轮耗时。** 右侧计时包含等待回复的时间。「查看最近」会列出已结束会话最后一轮的耗时。
-- **按自己的习惯使用。** 在设置中切换英文或简体中文，选择跟随系统、浅色或深色，以及是否在 Dock 中显示。可以暂停动画，也支持 macOS 的「减少动态效果」。
+- **按自己的习惯使用。** 在设置中切换英文或简体中文，选择跟随系统、浅色或深色。可以暂停动画，也支持 macOS 的「减少动态效果」。
+- **从 Dock 重新打开。** 运行期间，Dock 图标和菜单栏安全帽会同时显示。点击 Dock 图标可以查看工人列表。如果设置窗口已打开，它会回到前台。
 
 [六种工种](Docs/Previews/occupations.gif) · [已结束与计时](Docs/Previews/zh-Hans/crew.gif) · [深色动图](Docs/Previews/zh-Hans/team-dark.gif) · [设置](Docs/Previews/zh-Hans/settings.png)
 
 ## 在 Mac 上使用
 
-[**下载口袋工地 1.8.1（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.1/PocketHardhats-1.8.1.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md) · [版本记录（英文）](Docs/CHANGELOG.md)
+[**下载口袋工地 1.8.2（Apple 芯片版 DMG）**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.2/PocketHardhats-1.8.2.dmg) · [安装与首次打开](Docs/INSTALL.zh-CN.md) · [版本记录（英文）](Docs/CHANGELOG.md)
 
 需要 macOS 14 或更高版本。先退出旧版，打开安装盘，将应用拖入“应用程序”或个人目录 `~/Applications`。打开后点菜单栏的安全帽，在齿轮菜单的 **Language** 中选择「简体中文」。
 

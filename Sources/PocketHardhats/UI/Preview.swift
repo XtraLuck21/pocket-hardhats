@@ -58,7 +58,7 @@ enum Preview {
         for dark in [false, true] {
             let appearance = AppearancePreference(defaults: nil)
             if dark { appearance.select(.dark) }
-            let controller = SettingsController(store: overview, preferences: SystemPreferences(isolated: true), appearance: appearance)
+            let controller = SettingsController(store: overview, appearance: appearance)
             let data = try controller.snapshot(dark: dark)
             try data.write(to: folder.appendingPathComponent(dark ? "settings-dark.png" : "settings.png"))
         }

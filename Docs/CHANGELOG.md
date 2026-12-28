@@ -4,6 +4,15 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 [Public releases](https://github.com/XtraLuck21/pocket-hardhats/releases) · [Current behavior](PRODUCT.md) · [Status and motion](STATUS_MOTION.md) · [How to update this log](REPOSITORY.md#version-updates)
 
+## 1.8.2 — Always show the Dock icon
+
+2026-12-27 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2)** · Build 22
+
+- **Changed** — Pocket Hardhats runs as a regular Mac app with both a Dock icon and the menu bar hardhat. Closing Settings leaves monitoring active. Previous Dock visibility preferences are ignored.
+- **Removed** — The Show in Dock switch, runtime activation policy changes and timed focus recovery. Settings now uses a single panel that can receive keyboard input even when the system leaves another app in the foreground.
+
+[Window and release checks](QA_V2.md#settings-window-in-182) · [Changes since 1.8.1](https://github.com/XtraLuck21/pocket-hardhats/compare/v1.8.1...v1.8.2)
+
 ## 1.8.1 — Codex project names
 
 2026-12-27 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1)** · Build 21

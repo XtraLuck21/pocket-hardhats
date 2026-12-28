@@ -25,7 +25,7 @@ for lang in en zh-Hans; do
     if [[ "$lang" == "zh-Hans" ]]; then name="口袋工地"; fi
     test "$(plutil -extract CFBundleDisplayName raw "$strings")" = "$name"
 done
-test "$(plutil -extract LSUIElement raw "$plist")" = true
+test "$(plutil -extract LSUIElement raw "$plist")" = false
 binary="$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$plist")"
 test -x "$binary"
 codesign --verify --strict "$app"
@@ -45,7 +45,7 @@ else
   test "$?" = 64
 fi
 CODEX_HOME="$previews" "$binary" --smoke-test
-CODEX_HOME="$previews" "$binary" --smoke-test --reduce-motion --language zh-Hans
+CODEX_HOME="$previews" "$binary" --smoke-test --reduce-motion --language zh-Hans -PocketHardhats.showInDock NO
 # Exercise the real provider's UI with synthetic records, including a scrolling list.
 mkdir "$previews/checkpoint"
 sqlite3 "$previews/checkpoint/state_5.sqlite" <<'SQL'

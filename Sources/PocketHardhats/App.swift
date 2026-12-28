@@ -63,7 +63,6 @@ enum PocketHardhatsApp {
             exit(snapshot.workers.isEmpty ? 1 : 0)
         }
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
         let delegate = MenuController()
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
@@ -76,7 +75,6 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var item: NSStatusItem!
     private let clock = AnimationClock()
     private var store: CrewStore!
-    private var preferences: SystemPreferences!
     private var settings: SettingsController?
     private var testRevealURL: URL?
     private var appearance: AppearancePreference!
@@ -106,10 +104,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         appearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] _, _ in
             Task { @MainActor in self?.popover.appearance = NSApp.effectiveAppearance }
         }
-        preferences = SystemPreferences(isolated: isolated)
-        preferences.applyInitialDock()
         if CommandLine.arguments.contains("--settings-status") {
-            print("appearance=\(appearance.choice.rawValue) dock=\(preferences.showInDock)")
+            print("appearance=\(appearance.choice.rawValue) dock=\(NSApp.activationPolicy() == .regular)")
             exit(0)
         }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -154,7 +150,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func showSettings() {
         if popover.isShown { popover.performClose(nil) }
         if settings == nil {
-            settings = SettingsController(store: store, preferences: preferences, appearance: appearance) { [weak self] url in
+            settings = SettingsController(store: store, appearance: appearance) { [weak self] url in
                 guard let self else { return }
                 if self.interactiveTest || self.smoke { self.testRevealURL = url }
                 else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
@@ -200,7 +196,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         } else if let button = item.button {
             store.refresh()
             // Let the popover take key focus without taking the menu bar from
-            // the previous app. A later Dock change then needs no handoff.
+            // the previous app.
             popover.appearance = NSApp.effectiveAppearance
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
@@ -451,79 +447,42 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         func checkSettings(_ action: String) {
             let ok = settings?.window === window && window.frame == frame && window.isVisible
                 && !window.isMiniaturized && window.occlusionState.contains(.visible)
-                && window.isKeyWindow && NSApp.isActive && !NSApp.isHidden && !popover.isShown
+                && window.isMainWindow && window.isKeyWindow && NSApp.isActive && !NSApp.isHidden && !popover.isShown
             if !ok {
-                print("visible=\(window.isVisible) key=\(window.isKeyWindow) active=\(NSApp.isActive) " +
+                print("visible=\(window.isVisible) main=\(window.isMainWindow) key=\(window.isKeyWindow) active=\(NSApp.isActive) " +
                       "hidden=\(NSApp.isHidden) occluded=\(!window.occlusionState.contains(.visible)) frame=\(window.frame)")
             }
             check(ok, "settings remains frontmost after " + action)
         }
         checkSettings("initial presentation")
-        for attempt in 1...2 {
-            await pressSetting(386, 226)
-            check(preferences.showInDock && NSApp.activationPolicy() == .regular && item.isVisible, "show in Dock")
-            checkSettings("show \(attempt)")
-            // Delayed key-window checks alone miss short flashes. Observe loss of
-            // focus during the whole click separately from actual visibility.
-            let center = NotificationCenter.default
-            var focusEvents: [String] = []
-            var keyResigned: TimeInterval?
-            var longestKeyGap = 0.0
-            let regained = center.publisher(for: NSWindow.didBecomeKeyNotification, object: window)
-                .sink { _ in
-                    if let start = keyResigned {
-                        longestKeyGap = max(longestKeyGap, ProcessInfo.processInfo.systemUptime - start)
-                        keyResigned = nil
-                    }
-                }
-            let resigned = center.publisher(for: NSWindow.didResignKeyNotification, object: window)
-                .merge(with: center.publisher(for: NSApplication.didResignActiveNotification, object: NSApp))
-                .sink { note in
-                    if note.name == NSWindow.didResignKeyNotification { keyResigned = ProcessInfo.processInfo.systemUptime }
-                    focusEvents.append(note.name.rawValue)
-                }
-            var samples = 0, missed = 0, focusGaps = 0
-            let sampler = Task { @MainActor in
-                while !Task.isCancelled {
-                    samples += 1
-                    if !window.isKeyWindow || !NSApp.isActive { focusGaps += 1 }
-                    if !window.isVisible || window.frame != frame
-                        || !window.occlusionState.contains(.visible) || NSApp.isHidden {
-                        missed += 1
-                        if missed == 1 {
-                            print("Dock interruption visible=\(window.isVisible) sameFrame=\(window.frame == frame) " +
-                                  "occluded=\(!window.occlusionState.contains(.visible)) hidden=\(NSApp.isHidden)")
-                        }
-                    }
-                    try? await Task.sleep(for: .milliseconds(8))
-                }
+        check(NSApp.activationPolicy() == .regular && item.isVisible, "Dock and menu bar available")
+        let cycles = Int(PocketHardhatsApp.option("--focus-cycles") ?? "1") ?? 1
+        guard (1...100).contains(cycles) else { exit(64) }
+        for cycle in 1...cycles {
+            window.performClose(nil)
+            await settle(cycle == 1 ? 350 : 100)
+            check(!window.isVisible && NSApp.activationPolicy() == .regular && item.isVisible,
+                  "Dock and menu bar remain when Settings closes")
+            // Observe the full reopen interval without repairing focus from the test.
+            var resignations = 0
+            let observer = NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification, object: window)
+                .merge(with: NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification, object: NSApp))
+                .sink { _ in resignations += 1 }
+            showSettings()
+            if !cycle.isMultiple(of: 2) {
+                _ = applicationShouldHandleReopen(NSApp, hasVisibleWindows: true)
             }
-            await pressSetting(386, 226)
-            check(!preferences.showInDock && NSApp.activationPolicy() == .accessory && item.isVisible, "immediate accessory policy")
-            checkSettings("initial hide")
+            await settle()
+            checkSettings("reopening Settings \(cycle)")
             await settle(700)
-            sampler.cancel()
-            resigned.cancel()
-            regained.cancel()
-            print("Dock transition observations=\(samples) gaps=\(missed) focusGaps=\(focusGaps) longestKeyGapMs=\(Int(longestKeyGap * 1000)) focusEvents=\(focusEvents)")
-            check(keyResigned == nil && longestKeyGap < 0.05, "no sustained loss of keyboard focus")
-            check(samples > 0 && missed == 0, "Settings stays visible throughout the Dock switch")
-            check(window.level == .normal && window.canHide, "normal window behavior restored")
-            check(!preferences.showInDock && NSApp.activationPolicy() == .accessory && item.isVisible, "Dock hidden before closing Settings")
-            checkSettings("Dock off \(attempt)")
-            testRevealURL = nil
-            await pressSetting(370, content.bounds.height - 30)
-            check(testRevealURL == Bundle.main.bundleURL, "settings accepts clicks after hiding Dock")
+            observer.cancel()
+            check(resignations == 0, "no focus loss after reopening")
+            checkSettings("settling \(cycle)")
         }
-        window.performClose(nil)
-        await settle()
-        check(!window.isVisible && NSApp.activationPolicy() == .accessory && item.isVisible, "Dock hidden after Settings closes")
-        // Nonactivating panels must still route key equivalents to Settings.
+        testRevealURL = nil
+        await pressSetting(370, content.bounds.height - 30)
+        check(testRevealURL == Bundle.main.bundleURL, "reopened Settings accepts clicks")
         // Send only to this isolated process, with no system-wide input.
-        showSettings()
-        _ = applicationShouldHandleReopen(NSApp, hasVisibleWindows: true)
-        await settle()
-        checkSettings("reopening Settings")
         if let close = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
             context: nil, characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: 13) {
@@ -545,7 +504,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             print("\(condition ? "PASS" : "FAIL") \(name)")
             if !condition { exit(1) }
         }
-        check(NSApp.activationPolicy() == .accessory, "menu bar only")
+        check(NSApp.activationPolicy() == .regular, "regular application with Dock icon")
         check(button.window != nil && button.image?.isTemplate == true && item.isVisible, "status item")
         button.performClick(nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) { [self] in
@@ -556,7 +515,6 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             let sample = store.snapshot
             check(sample.readyCount == 1 && sample.waiting == 1 && button.title == original.waiting(1)
                   && sample.primary?.activity == .waiting, "waiting takes priority over a concurrent ready result")
-            check(!preferences.showInDock, "Dock preference off")
             store.setLanguage(other)
             check(button.toolTip?.hasPrefix(other.appName + " · ") == true, "localized menu brand")
             check(button.title == other.waiting(1) && button.toolTip?.contains(other.waiting(1)) == true

@@ -14,13 +14,13 @@
 
 设置底部的 **Show in Finder / 在 Finder 中显示** 会选中正在运行的应用。个人安装路径为 `~/Applications/Pocket Hardhats.app`。Finder 左栏的“应用程序”通常指向共享的 `/Applications`，与个人目录不同。在 Finder 按 ⇧⌘G，粘贴 `~/Applications` 并按回车即可直达。
 
-应用由你手动打开。从 1.6.5 到 1.8.1 均不注册登录项，设置中也没有自动启动开关。若此前在 macOS 中另行添加过登录项，系统仍可能独立启动它。应用不会修改系统列表。
+应用由你手动打开。从 1.6.5 到 1.8.2 均不注册登录项，设置中也没有自动启动开关。若此前在 macOS 中另行添加过登录项，系统仍可能独立启动它。应用不会修改系统列表。
 
 ## 安装和重新打开
 
-在下载目录运行 `shasum -a 256 PocketHardhats-1.8.1.dmg` 可核对 1.8.1 安装盘。预期的 SHA-256 为 `d06c3bfc49921397c603338636320e23954badf2e47d5ff92be01a5e09412741`。
+在下载目录运行 `shasum -a 256 PocketHardhats-1.8.2.dmg` 可核对 1.8.2 安装盘。预期的 SHA-256 为 `0be376f947e143115b4839464751dfe205747b1690c6b622db4b272599b0a59c`。
 
-1. 随附应用面向 Apple 芯片，最低系统版本设置为 macOS 14，在 macOS 26.6 上实测。打开[口袋工地 1.8.1 安装盘](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.1/PocketHardhats-1.8.1.dmg)，把左侧 **Pocket Hardhats** 拖到右侧“应用程序”（`/Applications`）。仅为自己安装时，在 Finder 按 ⇧⌘G 前往 `~/Applications`，将应用拖到这个目录即可。二选一，拷贝完成后推出安装盘。已有个人安装版时无需重复安装。
+1. 随附应用面向 Apple 芯片，最低系统版本设置为 macOS 14，在 macOS 26.6 上实测。打开[口袋工地 1.8.2 安装盘](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.2/PocketHardhats-1.8.2.dmg)，把左侧 **Pocket Hardhats** 拖到右侧“应用程序”（`/Applications`）。仅为自己安装时，在 Finder 按 ⇧⌘G 前往 `~/Applications`，将应用拖到这个目录即可。二选一，拷贝完成后推出安装盘。已有个人安装版时无需重复安装。
 2. 从安装位置双击 **Pocket Hardhats**，或按 ⌘空格搜索 **Pocket Hardhats** 并回车。启动会自动弹出 Pocket Hardhats，运行时重新打开会显示工人列表。如果设置窗口已打开，则会优先显示设置窗口。屏幕右上角会出现像素安全帽。默认只显示菜单栏图标。点外部收起后继续监测，点击安全帽再次展开。菜单栏过满时可先退出全屏或腾出菜单栏空间。
 3. 菜单栏一次只显示一种计数，按「等你回复 → 待查看 → 运行中」排序。点开安全帽可以同时看到三种状态，参见[月球邮局动图](Previews/zh-Hans/team.gif)。同一 Codex 项目下不同目录的会话会归到一起。鼠标悬停在项目名上可查看列表中涉及的目录。无法确认归属时按工作目录分组。点击项目名称可折叠项目，点击主会话右侧箭头周围的区域可收起子代理。点击这一行的其他位置可打开主会话。通过「查看最近」可查看已结束、出错或状态未知的会话。
 4. 窗口中只展示本机记录。若会话名或项目名涉及隐私，共享屏幕前请收起弹窗。对外展示时可以使用仅含虚构会话的[动图](Previews/zh-Hans/team.gif)。
@@ -62,11 +62,10 @@
 
 [英文设置](Previews/settings.png) · [中文设置](Previews/zh-Hans/settings-dark.png)
 
-- **Show in Dock / 在 Dock 中显示** 默认关闭。开启后出现 Dock 图标，顶部安全帽仍然可用。关闭后 Dock 图标立即隐藏，设置窗口保持打开，顶部菜单栏图标仍可使用。应用使用 [AppKit 激活策略](https://developer.apple.com/documentation/appkit/nsapplication/activationpolicy-swift.enum)。
 
-切换 Dock 显示后，如果设置窗口失去焦点，请点击窗口，或点菜单栏安全帽，再通过齿轮重新打开设置。
+从 1.8.2 起，应用运行时会同时显示 Dock 图标和菜单栏安全帽。点击 Dock 图标可打开工人列表。如果设置窗口已打开，它会回到前台。关闭设置不会停止监测。旧版的「在 Dock 中显示」偏好不再生效。
 
-1.6.5 至 1.8.1 使用同一个应用标识。手动更新前请先退出旧版。重新打开后，可在设置右上角核对版本号，并通过「在 Finder 中显示」检查实际启动位置。
+1.6.5 至 1.8.2 使用同一个应用标识。手动更新前请先退出旧版。重新打开后，可在设置右上角核对版本号，并通过「在 Finder 中显示」检查实际启动位置。
 
 ## 识别范围
 

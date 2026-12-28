@@ -1,6 +1,17 @@
 # Pocket Hardhats QA · 1.8 and 1.7
 
-[1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+[1.8.2 release checks](#settings-window-in-182) · [1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Settings window in 1.8.2
+
+The [1.8.2 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2) ships build 22. It uses a regular application policy from launch and has no runtime Dock policy switches. The previous visibility choice is ignored. The menu bar and Dock stay available after closing Settings.
+
+- **Distribution.** The Apple silicon disk image passed checksum verification. A read-only mount confirmed the Applications shortcut, the ad hoc signature and a byte-for-byte match between the packaged app and the tested personal installation. The app has no Developer ID signature or notarization.
+- **Investigation.** A plain window in an early build appeared without key focus when a different app held the foreground. The failure reproduced on a background launch with a unique app identifier. A traced running-application activation request returned false on the active Space. Foreground runs could succeed. Those checks used synthetic button events, so they cannot establish the cause of every 1.8.1 failure.
+- **Change.** A reusable panel can take keyboard input without requiring another app to yield the menu bar. It can also become the main window. Opening Settings makes one activation request when needed. No delayed callbacks restore focus or keep the window floating.
+- **Regression.** The final clean build passed 110 XCTest cases and 226 packaged assertions in a single run (44 smoke, 182 interaction). Tests for the removed switch were retired. The four English and Simplified Chinese list and input scenarios checked main and key status, visibility, clicks, Command-W, reopening and access to the menu bar. Both smoke runs checked regular activation, including one with the old preference set to false.
+- **Repeated opens.** A separate background launch of the packaged app ran 100 close and reopen cycles against a synthetic project. Half included a reopen callback immediately after presentation. The other half only invoked the Settings action. Each checked key and main window status, visibility and app activation at 350 ms and again after another 700 ms. No window key resignation or application deactivation was observed within these intervals.
+- **Limits.** These are in-process tests on one Mac. They do not measure every rendered frame, other macOS versions or all combinations of full-screen and multi-display Spaces. Intentional user switches to a different app should still move focus away.
 
 ## Release verification for 1.8.1
 

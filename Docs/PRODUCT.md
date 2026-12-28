@@ -10,6 +10,10 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
+## Dock and Settings · [1.8.2](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2)
+
+While running, the app keeps its Dock icon and menu bar hardhat. The Dock icon reopens the crew or brings an open Settings window forward. The gear opens a reusable settings panel with language, appearance and a Finder shortcut. Closing Settings leaves the app running. Quit to end monitoring.
+
 ## Project names · [1.8.1](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1)
 
 Active and Recent display the Codex project name across registered working directories. A project keeps its identity when renamed, and two projects with the same name remain distinct. Hover over a section to see its visible folders. When project ownership is unclear, the section uses the working directory.

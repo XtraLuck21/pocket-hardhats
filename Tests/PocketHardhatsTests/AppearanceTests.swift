@@ -67,16 +67,14 @@ final class AppearanceTests: XCTestCase {
         XCTAssertEqual(AppearancePreference(defaults: nil).choice, .system)
     }
 
-    func testChangingAppearancePreservesLanguageAndDockPreferences() async {
+    func testChangingAppearanceOnlyWritesTheAppearancePreference() async {
         let defaults = AppearanceDefaults()
         defaults.values[CrewLanguage.defaultsKey] = "zh-Hans"
-        defaults.values[SystemPreferences.dockKey] = true
         let preference = AppearancePreference(defaults: defaults)
         preference.select(.light)
         preference.select(.dark)
         XCTAssertEqual(Set(defaults.writtenKeys), [AppearancePreference.key])
         XCTAssertEqual(defaults.string(forKey: CrewLanguage.defaultsKey), "zh-Hans")
-        XCTAssertTrue(defaults.bool(forKey: SystemPreferences.dockKey))
     }
 
     func testApplyingSavedAppearanceAndReturningToSystemClearsTheOverride() async {

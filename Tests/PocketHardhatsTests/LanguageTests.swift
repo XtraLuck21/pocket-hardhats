@@ -123,40 +123,31 @@ final class LanguageTests: XCTestCase {
     }
 
     @MainActor
-    func testSettingsWindowResizesForLocalizedDockErrorWithoutBeingPresented() async throws {
+    func testSettingsWindowFitsBothLanguagesWithoutBeingPresented() async throws {
         _ = NSApplication.shared
         let store = CrewStore(project: nil, defaults: nil)
-        let preferences = SystemPreferences(defaults: nil, currentDock: { false }, changeDock: { _ in false })
-        let controller = SettingsController(store: store, preferences: preferences)
+        let controller = SettingsController(store: store)
         let window = try XCTUnwrap(controller.window)
         let content = try XCTUnwrap(window.contentViewController?.view)
         let normalHeight = content.bounds.height
         XCTAssertFalse(window.isVisible)
         XCTAssertEqual(window.title, "Settings")
         XCTAssertEqual(CrewLanguage.allCases.map(\.nativeName), ["English", "简体中文"])
-        preferences.setDock(true)
-        XCTAssertTrue(preferences.dockFailed)
         for language in [CrewLanguage.english, .simplifiedChinese, .english] {
             store.setLanguage(language)
             let expected = language == .english ? "Settings" : "设置"
             for _ in 0..<30 {
                 try await Task.sleep(for: .milliseconds(10))
                 content.layoutSubtreeIfNeeded()
-                if window.title == expected && content.bounds.height > normalHeight &&
+                if window.title == expected &&
                    abs(content.bounds.height - content.fittingSize.height) <= 1 { break }
             }
             XCTAssertEqual(window.title, expected)
             XCTAssertTrue(controller.window === window)
             XCTAssertFalse(window.isVisible)
             XCTAssertEqual(content.bounds.width, 440)
-            XCTAssertGreaterThan(content.bounds.height, normalHeight)
+            XCTAssertEqual(content.bounds.height, normalHeight, accuracy: 1)
             XCTAssertEqual(content.bounds.height, content.fittingSize.height, accuracy: 1)
         }
-        preferences.setDock(false)
-        XCTAssertFalse(preferences.dockFailed)
-        for _ in 0..<30 where content.bounds.height != normalHeight {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTAssertEqual(content.bounds.height, normalHeight, accuracy: 1)
     }
 }

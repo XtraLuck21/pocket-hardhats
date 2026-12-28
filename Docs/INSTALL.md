@@ -6,17 +6,17 @@
 
 For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
 
-The [1.8.1 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.1/PocketHardhats-1.8.1.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The [1.8.2 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.2/PocketHardhats-1.8.2.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. Open `PocketHardhats-1.8.1.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. Open `PocketHardhats-1.8.2.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
-Versions 1.6.5 through 1.8.1 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
+Versions 1.6.5 through 1.8.2 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language and Appearance after reopening. To uninstall, quit and remove the app.
 
 ## First launch of a download
 
-To verify the 1.8.1 disk image, run `shasum -a 256 PocketHardhats-1.8.1.dmg` in the download folder. The expected SHA-256 is `d06c3bfc49921397c603338636320e23954badf2e47d5ff92be01a5e09412741`.
+To verify the 1.8.2 disk image, run `shasum -a 256 PocketHardhats-1.8.2.dmg` in the download folder. The expected SHA-256 is `0be376f947e143115b4839464751dfe205747b1690c6b622db4b272599b0a59c`.
 
 The app in the disk image uses an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
 
@@ -58,9 +58,8 @@ The time at right includes time waiting for your response. The subtitle shows ho
 
 - **Language** defaults to English. The gear opens a separate window. Choose Simplified Chinese there. Local names and titles retain the original spelling. The bundle filename stays the same.
 - **Appearance** defaults to System. Light and Dark override the popover and Settings without changing macOS. The menu icon retains the system tint.
-- **Show in Dock** defaults off. Turning it on adds a Dock icon and keeps the menu bar icon. Turning it off removes the icon immediately while Settings remains open. The menu bar icon stays available. Changes persist across launches.
 
-If Settings loses focus after a Dock change, click the window or reopen it from the gear in the popover.
+From 1.8.2, the Dock icon and menu bar hardhat stay available while the app runs. Clicking the Dock icon brings Settings forward if already open or shows the crew. Closing Settings keeps monitoring active. The app ignores the Show in Dock preference saved by earlier versions.
 
 Pause stops animation while monitoring continues. System Reduce Motion uses static frames.
 

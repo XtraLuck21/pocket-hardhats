@@ -7,7 +7,6 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var scheme
     private var secondary: Color { .primary.opacity(scheme == .dark ? 0.72 : 0.62) }
     @ObservedObject var store: CrewStore
-    @ObservedObject var preferences: SystemPreferences
     @ObservedObject var appearance: AppearancePreference
     let reveal: (URL) -> Void
     private func text(_ en: String, _ zh: String) -> String { store.language.text(en, zh) }
@@ -62,13 +61,6 @@ struct SettingsView: View {
                     .accessibilityLabel(text("Appearance", "外观"))
                 }
                 .frame(height: 54)
-                Divider()
-                setting(icon: "dock.rectangle", title: text("Show in Dock", "在 Dock 中显示"),
-                        detail: text("The menu bar icon stays visible.", "顶部菜单栏图标会继续保留。"),
-                        enabled: Binding(get: { preferences.showInDock }, set: { preferences.setDock($0) }))
-                if preferences.dockFailed {
-                    warning(text("Couldn’t change Dock visibility. Try again.", "未能更改 Dock 显示设置，请重试。"))
-                }
             }
             .padding(.horizontal, 16)
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
@@ -97,47 +89,31 @@ struct SettingsView: View {
         Image(systemName: name).font(.system(size: 16, weight: .medium)).foregroundStyle(secondary)
             .frame(width: 20).accessibilityHidden(true)
     }
+}
 
-    private func setting(icon: String, title: String, detail: String, enabled: Binding<Bool>) -> some View {
-        HStack(spacing: 11) {
-            symbol(icon)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).fontWeight(.medium)
-                Text(detail).font(.system(size: 12)).foregroundStyle(secondary)
-            }
-            Spacer(minLength: 4)
-            Toggle(title, isOn: enabled).toggleStyle(.switch).labelsHidden()
-                .accessibilityLabel(title).accessibilityHint(detail)
-        }.frame(minHeight: 64)
-    }
-
-    private func warning(_ text: String) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle")
-            .font(.system(size: 12)).foregroundStyle(.orange)
-            .fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
-    }
+// Settings is the app's primary window. A status item can open it while
+// another app owns the menu bar, even when activation is not granted.
+private final class SettingsPanel: NSPanel {
+    override var canBecomeMain: Bool { true }
 }
 
 /// Own a single, reusable preferences window, independent of the transient status popover.
 @MainActor
 final class SettingsController: NSWindowController {
     private var subscriptions = Set<AnyCancellable>()
-    private var transition: Task<Void, Never>?
-    private var restoreLevel: NSWindow.Level?
-    private var restoreCanHide = true
-    private var activationObserver: AnyCancellable?
 
-    init(store: CrewStore, preferences: SystemPreferences, appearance: AppearancePreference? = nil,
+    init(store: CrewStore, appearance: AppearancePreference? = nil,
          reveal: @escaping (URL) -> Void = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }) {
-        let hosted = NSHostingController(rootView: SettingsView(store: store, preferences: preferences,
-                                                                       appearance: appearance ?? AppearancePreference(defaults: nil), reveal: reveal))
+        let view = SettingsView(store: store, appearance: appearance ?? AppearancePreference(defaults: nil),
+                                reveal: reveal)
+        let hosted = NSHostingController(rootView: view)
         hosted.sizingOptions = [.intrinsicContentSize]
         hosted.view.setFrameSize(hosted.view.fittingSize)
-        // A nonactivating panel can take keyboard focus during a Dock policy
-        // change, even while macOS is handing activation back to the app.
-        let window = NSPanel(contentRect: NSRect(origin: .zero, size: hosted.view.fittingSize),
-                              styleMask: [.titled, .closable, .miniaturizable, .nonactivatingPanel],
-                              backing: .buffered, defer: false)
+        let window = SettingsPanel(
+            contentRect: NSRect(origin: .zero, size: hosted.view.fittingSize),
+            styleMask: [.titled, .closable, .miniaturizable, .nonactivatingPanel],
+            backing: .buffered, defer: false
+        )
         window.isReleasedWhenClosed = false
         window.hidesOnDeactivate = false
         window.tabbingMode = .disallowed
@@ -147,23 +123,14 @@ final class SettingsController: NSWindowController {
         store.$language.sink { [weak window] language in
             window?.title = language.text("Settings", "设置")
         }.store(in: &subscriptions)
-        preferences.willChangeDock = { [weak self] enabled in
-            self?.finishTransition()
-            self?.prepareForDockChange(enabled: enabled)
-        }
-        let notifications = NotificationCenter.default
-        notifications.publisher(for: NSWindow.willCloseNotification, object: window)
-            .merge(with: notifications.publisher(for: NSWindow.willMiniaturizeNotification, object: window))
-            .sink { [weak self] _ in self?.finishTransition() }
-            .store(in: &subscriptions)
-        preferences.$dockFailed.combineLatest(store.$language)
+        store.$language.dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.resize() }.store(in: &subscriptions)
         resize()
         window.center()
     }
 
-    required init?(coder: NSCoder) { fatalError("Use init(store:preferences:)") }
+    required init?(coder: NSCoder) { fatalError("Use init(store:appearance:reveal:)") }
 
     private func resize() {
         guard let window, let view = window.contentViewController?.view else { return }
@@ -177,72 +144,11 @@ final class SettingsController: NSWindowController {
         window.setFrame(frame, display: true)
     }
 
-    // During an activation policy switch, AppKit can briefly activate the
-    // previous application. Keep this window above it until ordering settles.
-    // Never reopen a closed window or run on initial launch.
-    private func prepareForDockChange(enabled: Bool) {
-        guard let window, window.isVisible, window.isKeyWindow,
-              NSApp.isActive, !NSApp.isHidden, !window.isMiniaturized else { return }
-        restoreLevel = window.level
-        restoreCanHide = window.canHide
-        window.canHide = false
-        window.level = .floating
-        let policy: NSApplication.ActivationPolicy = enabled ? .regular : .accessory
-        activationObserver = NotificationCenter.default
-            .publisher(for: NSApplication.didResignActiveNotification, object: NSApp)
-            .first().sink { [weak self] _ in
-                self?.restoreFocusIfNeeded(policy)
-            }
-        transition = Task { @MainActor [weak self] in
-            guard !Task.isCancelled else { return }
-            self?.restoreFocusIfNeeded(policy)
-            // The window server can apply the policy after the first callback.
-            // Check once after a frame, then release the temporary window level.
-            do {
-                try await Task.sleep(for: .milliseconds(17))
-                try Task.checkCancellation()
-                self?.restoreFocusIfNeeded(policy)
-                try await Task.sleep(for: .milliseconds(103))
-            } catch { return }
-            guard !Task.isCancelled else { return }
-            self?.finishTransition()
-            // Returning to normal level can put an inactive app's panel behind
-            // its host. Only reorder if the original panel still has focus.
-            if let window = self?.window, window.isVisible, window.isKeyWindow,
-               !window.isMiniaturized, !NSApp.isHidden {
-                window.orderFrontRegardless()
-            }
-        }
-    }
-
-    private func restoreFocusIfNeeded(_ policy: NSApplication.ActivationPolicy) {
-        guard restoreLevel != nil, let window, window.isVisible,
-              !window.isMiniaturized, !NSApp.isHidden,
-              NSApp.activationPolicy() == policy else { return }
-        // Reestablish the panel first, before waiting for app activation.
-        if !window.isKeyWindow {
-            window.orderFrontRegardless()
-            window.makeKey()
-        }
-        if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
-    }
-
-    private func finishTransition() {
-        transition?.cancel()
-        transition = nil
-        activationObserver = nil
-        if let restoreLevel {
-            window?.level = restoreLevel
-            window?.canHide = restoreCanHide
-            self.restoreLevel = nil
-        }
-    }
-
     func present() {
-        if window?.isMiniaturized == true { window?.deminiaturize(nil) }
-        window?.orderFrontRegardless()
-        window?.makeKey()
-        if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+        guard let window else { return }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        if !NSApp.isActive { NSApp.activate() }
+        window.makeKeyAndOrderFront(nil)
     }
 
     func snapshot(dark: Bool) throws -> Data {
