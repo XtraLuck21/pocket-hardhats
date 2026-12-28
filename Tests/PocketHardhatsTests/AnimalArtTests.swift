@@ -62,6 +62,25 @@ final class AnimalArtTests: XCTestCase {
         }
     }
 
+    func testRestingAnimalsKeepBothEyesOpen() throws {
+        let eye = Data([0x4b, 0x2a, 0x22, 0xff])
+        for animal in Animal.allCases {
+            let center = [Animal.cat, .bear, .penguin].contains(animal) ? 13 : 12
+            let top = animal == .rabbit ? 13 : 12
+            for dark in [false, true] {
+                let resting = try pixels(animal, .idle, 0, dark: dark)
+                for x in [center - 3, center + (animal == .bear ? 4 : 3)] {
+                    // An open eye is two pixels tall and one pixel wide.
+                    let start = (top * 28 + x) * 4
+                    let lower = start + 28 * 4
+                    XCTAssertEqual(resting[start..<(start + 4)], eye, "\(animal) dark=\(dark)")
+                    XCTAssertEqual(resting[lower..<(lower + 4)], eye)
+                    XCTAssertNotEqual(resting[(lower + 4)..<(lower + 8)], eye)
+                }
+            }
+        }
+    }
+
     func testSignsOverrideTradeAndRespectStaticFrames() throws {
         for animal in Animal.allCases {
             for dark in [true, false] {

@@ -25,13 +25,13 @@ extension CrewArt {
 }
 
 private enum AnimalPose: Equatable {
-    case work(Occupation), flag, question, asleep, confused, standing
+    case work(Occupation), flag, question, resting, confused, standing
 
     init(activity: Activity, occupation: Occupation?, ready: Bool) {
         if activity == .waiting { self = .question }
         else if ready { self = .flag }
         else if activity.working, let occupation { self = .work(occupation) }
-        else if activity == .idle { self = .asleep }
+        else if activity == .idle { self = .resting }
         else if activity == .error { self = .confused }
         else { self = .standing }
     }
@@ -39,7 +39,7 @@ private enum AnimalPose: Equatable {
     var period: Int {
         switch self {
         case .work: 48
-        case .standing, .asleep: 1
+        case .standing, .resting: 1
         default: 24
         }
     }
@@ -245,8 +245,6 @@ private final class AnimalPainter {
         for a in [left, right] {
             if pose == .confused {
                 line(a - 1, cy, a + 1, cy + 2, eye); line(a - 1, cy + 2, a + 1, cy, eye)
-            } else if pose == .asleep {
-                box(a, cy + 1, 2, 1, eye)
             } else { box(a, cy, 1, 2, eye) }
         }
         box(left - 2, cy + 2, 2, 1, blush); box(right + 1, cy + 2, 2, 1, blush)
@@ -312,7 +310,7 @@ private final class AnimalPainter {
         case .work(.inspector): inspect()
         case .work(.drafter): drawPlans()
         case .work(.hauler): haul()
-        case .standing, .asleep, .confused: rest()
+        case .standing, .resting, .confused: rest()
         }
         if dark { grid.liftEdges(ink, to: 0xb59583) }
         return grid.image
@@ -456,11 +454,11 @@ private final class AnimalPainter {
     }
 
     private func rest() {
-        let asleep = pose == .asleep
+        let resting = pose == .resting
         let lift = pose == .confused && f % 12 < 5 ? 1 : 0
-        base(12, asleep ? 5 : 3 + lift, asleep ? 17 : 15, feet: 24)
+        base(12, resting ? 5 : 3 + lift, resting ? 17 : 15, feet: 24)
         arm(8, 18 + lift, 6, 21); arm(15, 18 + lift, 17, pose == .confused ? 15 + lift : 21)
-        if asleep {
+        if resting {
             layer {
                 box(16, 20, 6, 4, cream); box(22, 21, 2, 2, cream)
                 box(17, 20, 4, 1, 0x865639)

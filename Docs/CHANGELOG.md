@@ -6,6 +6,12 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 ## 1.9.0 — Animal characters
 
+### Build 25 — Eyes open at rest
+
+2026-12-28 · **Local** · Build 25
+
+- **Changed** — All six animals now keep their eyes open during coffee breaks. Their resting pose and cup stay the same.
+
 ### Build 24 — Steady facial expressions
 
 2026-12-28 · **Local** · Build 24
