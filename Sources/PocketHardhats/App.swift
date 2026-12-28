@@ -564,7 +564,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             store.setLanguage(original)
             check(button.title == original.waiting(1) && store.snapshot == sample, "language restore")
             check(store.moving ? clock.frame > 0 : clock.frame == 0, "motion preference")
-            let project = store.snapshot.groups[0].project
+            let project = store.snapshot.groups[0].id
             let height = popover.contentSize.height
             store.toggle(project)
             check(popover.contentSize.height < height, "collapse")

@@ -50,6 +50,10 @@ CODEX_HOME="$previews" "$binary" --smoke-test --reduce-motion --language zh-Hans
 mkdir "$previews/checkpoint"
 sqlite3 "$previews/checkpoint/state_5.sqlite" <<'SQL'
 PRAGMA journal_mode=WAL;
+CREATE TABLE projects(id TEXT PRIMARY KEY,name TEXT);
+CREATE TABLE project_roots(project_id TEXT,path TEXT);
+INSERT INTO projects VALUES ('studio','Design Studio');
+INSERT INTO project_roots VALUES ('studio','/qa/fixture');
 CREATE TABLE threads(id TEXT PRIMARY KEY,cwd TEXT,name TEXT,agent_nickname TEXT,updated_at INTEGER, archived INTEGER);
 WITH RECURSIVE ids(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM ids WHERE i<30)
 INSERT INTO threads SELECT i, '/qa/fixture', '检查很长的任务名在窄窗口中的截断效果及状态显示 '||i,
@@ -186,6 +190,14 @@ INSERT INTO thread_turns VALUES ('one','1',1,'inProgress',strftime('%s','now')-5
 ('22222222-bbbb-4000-8000-222222222222','3',1,'inProgress',strftime('%s','now')-5,NULL);
 SQL
 CODEX_HOME="$cross" "$binary" --probe-all | grep -Fx 'health=ready activeProjects=2 activeSessions=2 running=2'
+# Register both roots as one project without changing either active session.
+sqlite3 "$cross/state_5.sqlite" <<'SQL'
+CREATE TABLE projects(id TEXT PRIMARY KEY,name TEXT);
+CREATE TABLE project_roots(project_id TEXT,path TEXT);
+INSERT INTO projects VALUES ('studio','Design Studio');
+INSERT INTO project_roots VALUES ('studio','/qa/local'), ('studio','/qa/other');
+SQL
+CODEX_HOME="$cross" "$binary" --probe-all | grep -Fx 'health=ready activeProjects=1 activeSessions=2 running=2'
 sqlite3 "$cross/thread_history_1.sqlite" "UPDATE thread_turns SET status='completed',completed_at=strftime('%s','now') WHERE turn_id='3';"
 CODEX_HOME="$cross" "$binary" --probe-all | grep -Fx 'health=ready activeProjects=1 activeSessions=1 running=1'
 # A structured question remains visible while the agent continues other work.

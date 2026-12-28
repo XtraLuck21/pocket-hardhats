@@ -1,6 +1,20 @@
 # Pocket Hardhats QA · 1.8 and 1.7
 
-[1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+[1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Release verification for 1.8.1
+
+The [1.8.1 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1) ships build 21. The release build passed 118 XCTest cases. The packaged smoke checks passed 46 assertions. Four isolated English and Simplified Chinese interaction scenarios passed 246 assertions in total. These results combine separate runs. The disk image passed checksum verification. A read-only mount confirmed that the app matched the release build byte for byte, passed strict ad hoc signature verification and included an Applications shortcut alongside it. The earlier personal installation was a separate build of the same source.
+
+**Known focus issue.** Two end-to-end attempts stopped at Settings focus checks, once when hiding the Dock icon in Simplified Chinese and once when reopening Settings in English. The same issue occurred in 1.8.0. The isolated checks used the original thresholds and a pause between scenarios. This release does not fix the intermittent focus issue.
+
+### Local project grouping checks
+
+Build 21 passed a clean production build, 118 XCTest cases and 292 packaged checks (46 smoke and 246 interaction assertions). The installed executable matched the tested binary, passed strict signature verification and launched from the personal Applications folder.
+
+- A scoped read with the production provider matched both screenshot sessions to the expected project header in English and Simplified Chinese. No conversation text was used.
+- A separate packaged probe used two running synthetic sessions in distinct folders. Adding both roots to one project changed the project count from two to one while keeping both sessions active. Finishing one left the other active.
+- Synthetic coverage includes renames while collapsed, shared folders, same-name projects, missing metadata, directory-scoped diagnostics and a linked child outside the recent window. Multiple active roots of one live project remain unverified.
 
 ## Release verification for 1.8.0
 

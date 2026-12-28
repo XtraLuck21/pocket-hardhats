@@ -4,6 +4,16 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 [Public releases](https://github.com/XtraLuck21/pocket-hardhats/releases) · [Current behavior](PRODUCT.md) · [Status and motion](STATUS_MOTION.md) · [How to update this log](REPOSITORY.md#version-updates)
 
+## 1.8.1 — Codex project names
+
+2026-12-27 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1)** · Build 21
+
+- **Changed** — Active and Recent use the project name from Codex. Sessions in different registered folders of one project share a section. Renaming the project preserves its collapsed state.
+- **Fixed** — A subagent in another folder of the same project can open its main conversation. Separate projects with identical names remain distinct.
+- **Added** — Hover over a project to see the folders represented in the list, or over a session to see its working directory. [Missing or ambiguous project metadata](INTEGRATION.md#project-identity-in-181) falls back to folder grouping.
+
+[Release checks](QA_V2.md#release-verification-for-181) · [Changes since 1.8.0](https://github.com/XtraLuck21/pocket-hardhats/compare/v1.8.0...v1.8.1)
+
 ## 1.8.0 — Open in Codex
 
 2026-12-25 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.0)** · Build 20

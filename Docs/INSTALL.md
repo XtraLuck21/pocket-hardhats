@@ -6,17 +6,17 @@
 
 For a personal install, open Finder, press ⇧⌘G and enter `~/Applications`. Double-click **Pocket Hardhats.app**. A copy in the project’s `dist` folder or the shared `/Applications` folder can have a different version. Open Settings to check the version in the upper right and use **Show in Finder** to locate the running copy. Quit that copy before replacing it.
 
-The [1.8.0 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.0/PocketHardhats-1.8.0.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
+The [1.8.1 disk image](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.1/PocketHardhats-1.8.1.dmg) and source build target macOS 14 or later. The prebuilt app was tested on Apple silicon with macOS 26.6. Intel builds have not been verified.
 
-1. Open `PocketHardhats-1.8.0.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
+1. Open `PocketHardhats-1.8.1.dmg`. Drag **Pocket Hardhats** to **Applications** for a shared installation. To install for yourself only, press ⇧⌘G in Finder, enter `~/Applications` and drag the app there. Keep one copy and eject the image.
 2. Double-click **Pocket Hardhats.app** or reopen it with Spotlight. A hardhat appears in the menu bar. The popover opens at launch. If the menu bar is crowded, leave full screen or make room for the icon.
 3. Click outside the popover to dismiss it. The app keeps monitoring until you click its power button. Launch it manually next time. It does not register a login item or change any system login items you configured separately.
 
-Versions 1.6.5 through 1.8.0 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
+Versions 1.6.5 through 1.8.1 share the same bundle identifier. If upgrading from a version earlier than 1.6.5, check Language, Appearance and Show in Dock after reopening. To uninstall, quit and remove the app.
 
 ## First launch of a download
 
-To verify the 1.8.0 disk image, run `shasum -a 256 PocketHardhats-1.8.0.dmg` in the download folder. The expected SHA-256 is `f702ab68c8aea1dee41b19275a4207b8acf0a8a2085031e2f26ab8b142f0065e`.
+To verify the 1.8.1 disk image, run `shasum -a 256 PocketHardhats-1.8.1.dmg` in the download folder. The expected SHA-256 is `d06c3bfc49921397c603338636320e23954badf2e47d5ff92be01a5e09412741`.
 
 The app in the disk image uses an ad hoc signature. It has no Developer ID signature or Apple notarization. macOS may block opening the disk image or launching the app even after you have copied it successfully. This check is separate from access to Codex data.
 
@@ -36,7 +36,7 @@ A pending question takes precedence even when another project has unread results
 
 Within each priority level, newer questions, unread completions or top-level turn starts come first. Streaming output and new subagents leave running projects in place.
 
-Click a project name to collapse it. Click the area around the right chevron to expand or collapse a family. The rest of the row opens the conversation. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
+When Codex identifies a project, its sessions share one section across registered folders. Hover over the heading to see the folders represented in the list. If ownership is unclear, the heading comes from the working directory. Click a project name to collapse it. Click the area around the right chevron to expand or collapse a family. The rest of the row opens the conversation. By default, families with active members or unread results retain their finished teammates. Choose **Recent** to include ended, failed and unknown sessions. **Active** restores the filter. Hover over a truncated title to see it in full.
 
 The app only displays local records. Close the popover before screen sharing if names or titles are sensitive. The [animated example](Previews/team.gif) uses fictional sessions and is safe to share.
 
@@ -83,13 +83,13 @@ Scripts/qa.sh
 
 The build targets the current machine architecture. Optional disk image packaging uses `Scripts/dmg.sh`. Its first run uses Python 3 and pip to install dmgbuild, ds_store and mac_alias inside `.build-package/dmgtools`. The app has no third-party runtime dependencies.
 
-Normal launch monitors all compatible local projects. For one project, quit the existing instance and launch with an exact working directory. Subdirectories are separate.
+Normal launch monitors all compatible local projects. To limit the list to a single working directory, quit the existing instance and use the command below. This exact path filter excludes subdirectories and other folders in the same project.
 
 ```sh
 open "dist/Pocket Hardhats.app" --args --project "$PWD"
 ```
 
-The following commands report counts for one project, report global totals, regenerate synthetic previews and watch for 30 seconds respectively. They do not start Codex sessions or make model requests. You can supply an absolute `CODEX_HOME` to the executable. No events during a quiet watch is normal.
+The following commands report counts for one working directory, report global totals, regenerate synthetic previews and watch for 30 seconds respectively. They do not start Codex sessions or make model requests. You can supply an absolute `CODEX_HOME` to the executable. No events during a quiet watch is normal.
 
 ```sh
 binary="dist/Pocket Hardhats.app/Contents/MacOS/PocketHardhats"

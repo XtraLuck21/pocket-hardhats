@@ -160,14 +160,13 @@ struct CrewView: View {
         } else {
             LazyVStack(spacing: 0) {
                 ForEach(groups) { group in
-                    let closed = store.collapsed.contains(group.project)
-                    let title = group.title(in: language)
-                    let duplicate = groups.contains { $0.id != group.id && $0.title(in: language) == title }
-                    Button { store.toggle(group.project) } label: {
+                    let closed = store.collapsed.contains(group.id)
+                    let title = group.header(in: language, among: groups)
+                    Button { store.toggle(group.id) } label: {
                         HStack(spacing: 7) {
                             Image(systemName: closed ? "chevron.right" : "chevron.down")
                                 .font(.system(size: 10, weight: .bold)).frame(width: 10)
-                            Text(duplicate ? group.project : title).fontWeight(.semibold).truncationMode(.middle)
+                            Text(title).fontWeight(.semibold).truncationMode(.middle)
                             Spacer()
                             if closed && group.waiting > 0 { Text(language.waiting(group.waiting)).foregroundStyle(amber) }
                             else if closed && group.readyCount > 0 { Text(language.ready(group.readyCount)).foregroundStyle(active) }
@@ -180,7 +179,7 @@ struct CrewView: View {
                     .overlay(alignment: .top) { if group.id != groups.first?.id { rule } }
                     .accessibilityLabel(text("\(closed ? "Expand" : "Collapse") \(title), \(group.workers.count) \(group.workers.count == 1 ? "worker" : "workers")",
                                               "\(closed ? "展开" : "收起")\(title)，\(group.workers.count) 人"))
-                    .help(group.project)
+                    .help(group.directoryHelp)
                     if !closed {
                         ForEach(group.sessions) { session in
                             let compact = store.collapsedSessions.contains(session.id)
@@ -197,6 +196,7 @@ struct CrewView: View {
 
     private func sessionRow(_ worker: Worker, session: CrewSession, compact: Bool) -> some View {
         let name = worker.displayName(in: language)
+        let location = worker.codexProject == nil ? "" : "\n" + worker.project
         let child = worker.id != session.id
         let parent = !child && session.workers.count > 1
         return HStack(spacing: 0) {
@@ -244,9 +244,9 @@ struct CrewView: View {
                 } label: { content }
                 .modifier(RowHover())
                 .accessibilityHint(action)
-                .help(name + " · " + action + text(" · Right-click to customize", " · 右键自定义工人"))
+                .help(name + " · " + action + text(" · Right-click to customize", " · 右键自定义工人") + location)
             } else {
-                content.help(name + text(" · Right-click to customize", " · 右键自定义工人"))
+                content.help(name + text(" · Right-click to customize", " · 右键自定义工人") + location)
             }
             if parent {
                 Button { store.toggleSession(session.id) } label: {

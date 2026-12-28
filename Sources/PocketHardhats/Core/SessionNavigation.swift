@@ -17,7 +17,7 @@ struct SessionLink {
     init?(session: CrewSession, clicked: String) {
         guard let url = Self.destination(for: session),
               let root = session.workers.first,
-              session.workers.allSatisfy({ $0.project == root.project }),
+              session.workers.allSatisfy({ $0.projectKey == root.projectKey }),
               session.workers.contains(where: { $0.id == clicked }) else { return nil }
         self.url = url
         // A child row is a shortcut only. It cannot acknowledge its supervisor.

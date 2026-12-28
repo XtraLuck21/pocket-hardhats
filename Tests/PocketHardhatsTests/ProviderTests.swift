@@ -57,6 +57,98 @@ final class ProviderTests: XCTestCase {
     }
 
 
+    private func makeProjectRoots() throws {
+        try makeThreads()
+        try execute(state, """
+            CREATE TABLE projects(id TEXT PRIMARY KEY, name TEXT);
+            CREATE TABLE project_roots(project_id TEXT, path TEXT);
+            INSERT INTO projects VALUES ('one','Moon Studio'), ('two','Moon Studio');
+            INSERT INTO project_roots VALUES ('one','/a/app/'), ('one','/b/app'), ('one','/b/app');
+            """)
+    }
+
+    @MainActor
+    func testProjectNameAndCollapseFollowIdentityAcrossRootsAndRenames() async throws {
+        try makeProjectRoots()
+        try makeHistory("")
+        let snapshot = read()
+        XCTAssertEqual(snapshot.groups.count, 1)
+        let group = try XCTUnwrap(snapshot.groups.first)
+        XCTAssertEqual(group.title, "Moon Studio")
+        XCTAssertEqual(group.title(in: .simplifiedChinese), "Moon Studio")
+        XCTAssertEqual(group.directories, ["/a/app", "/b/app"])
+        XCTAssertEqual(group.workers.count, 3)
+        XCTAssertEqual(group.workers.first { $0.id == "alpha" }?.name, "界面")
+        let store = CrewStore(project: nil, defaults: nil, initialSnapshot: snapshot)
+        store.toggle(group.id)
+        try execute(state, "UPDATE projects SET name='Personal' WHERE id='one'")
+        store.setSnapshot(read())
+        XCTAssertEqual(store.snapshot.groups.first?.title, "Personal")
+        XCTAssertEqual(store.snapshot.groups.first?.id, group.id)
+        XCTAssertTrue(store.collapsed.contains(group.id))
+        XCTAssertEqual(read("/b/app").workers.map(\.id), ["gamma"])
+    }
+
+    func testProjectIDsOverrideAmbiguousRootsWithoutMergingNames() throws {
+        try makeProjectRoots()
+        try makeHistory("")
+        try execute(state, """
+            ALTER TABLE threads ADD COLUMN project_id TEXT;
+            INSERT INTO project_roots VALUES ('two','/a/app');
+            UPDATE threads SET project_id='one' WHERE id='alpha';
+            UPDATE threads SET project_id='two' WHERE id='beta';
+            UPDATE threads SET cwd='/a/app' WHERE id='gamma';
+            """)
+        let groups = read().groups
+        XCTAssertEqual(groups.count, 3)
+        XCTAssertEqual(groups.first { $0.id == "/a/app" }?.workers.first?.id, "gamma")
+        let named = groups.filter { $0.title == "Moon Studio" }
+        XCTAssertEqual(named.count, 2)
+        XCTAssertEqual(Set(named.map { $0.header(in: .english, among: groups) }).count, 2)
+        try execute(state, "UPDATE threads SET cwd='/b/app' WHERE id='beta'")
+        XCTAssertEqual(read().workers.first { $0.id == "beta" }?.codexProject?.id, "two")
+    }
+
+    func testProjectFallbackForMissingMetadataAndUnregisteredSubfolders() throws {
+        try makeProjectRoots()
+        try makeHistory("")
+        try execute(state, """
+            ALTER TABLE threads ADD COLUMN project_id TEXT;
+            UPDATE threads SET project_id='unknown' WHERE id='alpha';
+            UPDATE threads SET cwd='/a/app/subdir' WHERE id='beta';
+            UPDATE threads SET project_id='one' WHERE id='gamma';
+            ALTER TABLE project_roots RENAME COLUMN path TO unavailable;
+            """)
+        XCTAssertEqual(Set(read().groups.map(\.title)), ["Moon Studio","app","subdir"])
+        try execute(state, "ALTER TABLE project_roots RENAME COLUMN unavailable TO path")
+        XCTAssertEqual(Set(read().groups.map(\.title)), ["Moon Studio","app","subdir"])
+        try execute(state, "UPDATE projects SET name='  '")
+        XCTAssertEqual(Set(read().groups.map(\.id)), ["/a/app","/b/app","/a/app/subdir"])
+    }
+
+    func testProjectRetainsOlderChildAcrossRootsOnlyWithinSameProject() throws {
+        try makeProjectRoots()
+        try linkWorkers()
+        let parent = UUID().uuidString.lowercased()
+        try execute(state, """
+            UPDATE threads SET id='\(parent)' WHERE id='alpha';
+            UPDATE thread_spawn_edges SET parent_thread_id='\(parent)';
+            UPDATE threads SET cwd='/b/app',updated_at=1 WHERE id='beta';
+            WITH RECURSIVE seq(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM seq WHERE x<40)
+            INSERT INTO threads(id,cwd,updated_at,archived) SELECT 'new-'||x, '/other', \(now-80)+x, 0 FROM seq;
+            """)
+        try makeHistory("""
+            INSERT INTO thread_turns VALUES ('\(parent)','turn',1,'inProgress',\(now-6),NULL);
+            """)
+        let group = try XCTUnwrap(read().groups.first { $0.title == "Moon Studio" })
+        let session = try XCTUnwrap(group.sessions.first { $0.id == parent })
+        XCTAssertEqual(Set(session.workers.map(\.id)), [parent,"beta"])
+        XCTAssertEqual(SessionLink(session: session, clicked: "beta")?.url.absoluteString, "codex://threads/\(parent)")
+        XCTAssertEqual(read("/a/app").workers.map(\.id), [parent])
+        try execute(state, "UPDATE project_roots SET project_id='two' WHERE path='/b/app'")
+        XCTAssertFalse(read().workers.contains { $0.id == "beta" })
+    }
+
     // Stable thread identity can outlive the database key for its current history.
     private func splitHistory(_ ext: String = ".jsonl") throws -> (String, String) {
         let id = UUID().uuidString.lowercased()

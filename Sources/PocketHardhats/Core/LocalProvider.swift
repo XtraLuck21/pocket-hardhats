@@ -159,15 +159,14 @@ struct LocalProvider: Sendable {
             while let worker = pending.popLast() {
                 guard visited.insert(worker.id).inserted else { continue }
                 try children.bind(worker.id)
-                try children.bind(worker.project, at: 2)
                 var neighbors = [worker.parentID].compactMap { $0 }
                 while try children.next() {
                     if let id = children.text(0) { neighbors.append(id) }
                 }
                 for id in neighbors where !visited.contains(id) {
                     if let known = included[id] {
-                        if known.project == worker.project { pending.append(known) }
-                    } else if let member = try sessions.fetch(id), member.project == worker.project {
+                        if known.projectKey == worker.projectKey { pending.append(known) }
+                    } else if let member = try sessions.fetch(id), member.projectKey == worker.projectKey {
                         let next = try activity(id, child: member.isSubagent).apply(to: member)
                         included[id] = next
                         workers.append(next)
@@ -214,11 +213,56 @@ private final class Discovery: @unchecked Sendable {
     }
 }
 
+/// A fresh directory for each read transaction keeps project renames in sync.
+/// Older Codex databases can lack any of these tables or columns.
+private struct ProjectDirectory {
+    private var byID: [String: CodexProject] = [:]
+    private var roots: [String: Set<String>] = [:]
+
+    init(_ index: ReadOnlyDB) {
+        guard let projects = try? index.prepare("SELECT id, name FROM projects") else { return }
+        do {
+            while try projects.next() {
+                guard let id = projects.identifier(0), let name = projects.text(1) else { continue }
+                let label = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !label.isEmpty else { continue }
+                byID[id] = CodexProject(id: id, name: label)
+            }
+        } catch {
+            byID.removeAll()
+            return
+        }
+        guard !byID.isEmpty, let paths = try? index.prepare("SELECT project_id, path FROM project_roots") else { return }
+        do {
+            while try paths.next() {
+                guard let id = paths.identifier(0), let path = paths.text(1), path.hasPrefix("/") else { continue }
+                roots[Self.key(path), default: []].insert(id)
+            }
+        } catch {
+            // A partial index could make a shared root appear unique.
+            roots.removeAll()
+        }
+    }
+
+    private static func key(_ path: String) -> String {
+        var path = path
+        while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+        return path
+    }
+
+    func resolve(id: String?, cwd: String) -> CodexProject? {
+        if let id, !id.isEmpty { return byID[id] }
+        guard let matches = roots[Self.key(cwd)], matches.count == 1, let only = matches.first else { return nil }
+        return byID[only]
+    }
+}
+
 private struct SessionIndex {
     static let limit = 30
     let index: ReadOnlyDB
     private let project: String?
     private let filter: String
+    private let directory: ProjectDirectory
     private let columns: String
     private let candidateColumns: String
     private let lookup: Rows
@@ -228,6 +272,7 @@ private struct SessionIndex {
 
     init(_ index: ReadOnlyDB, project: String?) throws {
         self.index = index
+        directory = ProjectDirectory(index)
         self.project = project
         // Prefer the updated_at index to the low-selectivity archived index.
         let scope = project == nil ? "+archived = 0" : "archived = 0 AND cwd = ?1"
@@ -250,16 +295,19 @@ private struct SessionIndex {
         let path = index.hasColumn("threads", "agent_path") ? "agent_path" : "NULL"
         let role = index.hasColumn("threads", "agent_role") ? "agent_role" : "NULL"
         let subagent = index.hasColumn("threads", "thread_source") ? "thread_source = 'subagent'" : "0"
+        let projectID = index.hasColumn("threads", "project_id") ? "project_id" : "NULL"
         candidateColumns = "id, \(parent), \(path), \(subagent)"
-        columns = "id, cwd, name, agent_nickname, \(parent), \(path), \(role), \(subagent)"
+        columns = "id, cwd, name, agent_nickname, \(parent), \(path), \(role), \(subagent), \(projectID)"
         lookup = try index.prepare("SELECT \(columns) FROM threads WHERE \(filter) AND id = ?2")
         if let project { try lookup.bind(project) }
+        // The two ends of a spawn edge may use different roots. fetch()
+        // checks any explicit cwd scope before resolving project identity.
         // CROSS JOIN keeps the parent edge index first. Otherwise the planner
         // may enumerate every session in the directory for every child.
         children = edges ? try index.prepare("""
             SELECT e.child_thread_id FROM thread_spawn_edges e
             CROSS JOIN threads t ON e.child_thread_id = t.id
-            WHERE e.parent_thread_id = ?1 AND t.cwd = ?2 AND t.archived = 0 \(internalFilter)
+            WHERE e.parent_thread_id = ?1 AND t.archived = 0 \(internalFilter)
             ORDER BY t.updated_at DESC, t.id ASC
             """) : nil
     }
@@ -289,7 +337,7 @@ private struct SessionIndex {
         var workers: [Worker] = []
         var seen = Set<String>()
         while try rows.next() {
-            if let worker = rows.worker(), seen.insert(worker.id).inserted { workers.append(worker) }
+            if let worker = rows.worker(in: directory), seen.insert(worker.id).inserted { workers.append(worker) }
         }
         return workers
     }
@@ -312,7 +360,7 @@ private struct SessionIndex {
 
     func fetch(_ id: String) throws -> Worker? {
         try lookup.bind(id, at: 2)
-        return try lookup.next() ? lookup.worker() : nil
+        return try lookup.next() ? lookup.worker(in: directory) : nil
     }
 }
 
@@ -564,7 +612,7 @@ private final class Rows {
 
     func isTrue(_ index: Int32) -> Bool { sqlite3_column_int(statement, index) == 1 }
 
-    func worker() -> Worker? {
+    func worker(in directory: ProjectDirectory) -> Worker? {
         guard let id = text(0), let path = text(1) else { return nil }
         let label = [text(2), text(3)].compactMap {
             $0?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -572,7 +620,8 @@ private final class Rows {
         let parent = text(4).flatMap { $0.isEmpty || $0 == id ? nil : $0 }
         return Worker(id: id, project: path, name: label ?? "Session \(id.suffix(6))",
                       activity: .unknown, parentID: parent, agentPath: text(5), usesFallbackName: label == nil,
-                      agentRole: text(6), subagentSource: text(4) == id || isTrue(7))
+                      agentRole: text(6), subagentSource: text(4) == id || isTrue(7),
+                      codexProject: directory.resolve(id: text(8), cwd: path))
     }
 
     func activity(now: TimeInterval, includeTurn: Bool) -> Evidence {

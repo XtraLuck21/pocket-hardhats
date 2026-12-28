@@ -9,7 +9,7 @@ Who needs a reply? Which results are ready? Who’s still working? Click the har
   <img src="./Docs/Previews/team.gif" alt="Moon Mail is waiting for input, Luna has an unread result, and Bolt, Mochi and the route planner are running" width="360">
 </picture>
 
-*Pocket Hardhats 1.8.0 with a fictional Moon Mail crew · [Still image](Docs/Previews/team.png)*
+*Pocket Hardhats 1.8.1 with a fictional Moon Mail crew · [Still image](Docs/Previews/team.png)*
 
 | Status | What to look for |
 | --- | --- |
@@ -21,7 +21,8 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Meet your crew
 
-- **Browse by project.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles. Running sessions stay in place as output streams in. New turns, questions and unread results can change the order.
+- **Browse by Codex project.** Active and Recent group sessions under their Codex project name, even when a project spans several folders. Hover over the heading to see the folders in view. If the project is unclear, sessions stay grouped by folder.
+- **Find a session.** Sessions keep their original Codex titles. Expand a parent to see its subagents and their roles. Running sessions stay in place as output streams in. New turns, questions and unread results can change the order.
 - **Open in Codex.** Click a worker to open the main conversation. Use the area around the right chevron to fold the team. Only main conversations show **Needs Input** and **Ready**. Open a main row to dismiss its current Ready flag. A subagent shows **Running** or **Ended** and links back to the main conversation without dismissing its flag locally.
 - **Right-click a worker.** Each session keeps an automatically assigned trade. Pick a different trade or helmet, choose **Shuffle** for a new trade and palette, or reset the worker.
 - **Check elapsed time.** The right-hand timer includes waits. Choose **Recent** to see the final duration of each session’s last turn.
@@ -31,7 +32,7 @@ The menu bar shows one count at a time. The priority is **Needs Input → Ready 
 
 ## Try it on your Mac
 
-[**Download Pocket Hardhats 1.8.0 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.0/PocketHardhats-1.8.0.dmg) · [Installation and first launch](Docs/INSTALL.md) · [Changelog](Docs/CHANGELOG.md)
+[**Download Pocket Hardhats 1.8.1 for Apple silicon (DMG)**](https://github.com/XtraLuck21/pocket-hardhats/releases/download/v1.8.1/PocketHardhats-1.8.1.dmg) · [Installation and first launch](Docs/INSTALL.md) · [Changelog](Docs/CHANGELOG.md)
 
 Requires macOS 14 or later. Install the Codex desktop app to open conversations directly. Quit the previous version, open the disk image and drag the app into Applications or `~/Applications`. Launch it and click the hardhat in the menu bar. Open Settings to switch between English and Simplified Chinese.
 

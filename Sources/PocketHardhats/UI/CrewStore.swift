@@ -71,7 +71,7 @@ final class CrewStore: ObservableObject {
     // Balance new workers against their active peers. Never reassign an existing worker.
     private func assign(_ workers: [Worker]) {
         var changed = false
-        for group in Dictionary(grouping: workers, by: \.project).values {
+        for group in Dictionary(grouping: workers, by: \.projectKey).values {
             var counts: [Occupation: Int] = [:]
             for live in [true, false] {
                 let cohort = group.filter { $0.active == live }
@@ -189,7 +189,7 @@ final class CrewStore: ObservableObject {
                 collapsedSessions.remove(session.id)
             }
         }
-        collapsed.formIntersection(next.workers.map(\.project))
+        collapsed.formIntersection(next.workers.map(\.projectKey))
         collapsedSessions.formIntersection(next.workers.map(\.id))
         assign(next.workers)
         snapshot = next
@@ -218,7 +218,7 @@ final class CrewStore: ObservableObject {
         if showingHistory { return groups }
         return groups.compactMap { group in
             let members = group.sessions.filter { $0.isActive || $0.readyCount > 0 }.flatMap(\.workers)
-            return members.isEmpty ? nil : CrewGroup(project: group.id, workers: members)
+            return members.isEmpty ? nil : CrewGroup(project: group.project, workers: members)
         }
     }
 
@@ -228,7 +228,7 @@ final class CrewStore: ObservableObject {
         var height: CGFloat = 0
         for group in groups {
             height += 34
-            guard !collapsed.contains(group.project) else { continue }
+            guard !collapsed.contains(group.id) else { continue }
             height += 6
             for session in group.sessions {
                 let count = collapsedSessions.contains(session.id) ? 1 : session.workers.count

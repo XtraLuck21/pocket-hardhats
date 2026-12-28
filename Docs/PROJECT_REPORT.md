@@ -1,6 +1,6 @@
 # Pocket Hardhats
 
-**Project report · 1.8.0 · Native macOS menu bar app**
+**Project report · 1.8.1 · Native macOS menu bar app**
 
 Pocket Hardhats puts a small construction crew in the Mac menu bar. Each project has a group, each session keeps its Codex title and each subagent can show a role. A click opens a 360-point popover with the current workers and their turn times.
 
@@ -8,6 +8,10 @@ Pocket Hardhats puts a small construction crew in the Mac menu bar. Each project
   <source media="(prefers-color-scheme: dark)" srcset="Previews/team-dark.gif">
   <img src="Previews/team.gif" width="360" alt="A question, an unread result and three busy workers in the fictional Moon Mail project">
 </picture>
+
+## Project names
+
+Active and Recent use the Codex project name when the local index confirms ownership. A project can span several working directories. Hover over a group to see the folders represented in the list. The [integration notes](INTEGRATION.md#project-identity-in-181) explain how the app resolves shared folders and missing identifiers.
 
 ## Open in Codex
 
@@ -41,6 +45,8 @@ A prior sample found all 12 reasoning and message items complete at first observ
 
 Design, engineering and QA agents worked in parallel with a lead integrating their work. The project moved from a pose for each tool toward stable trades after local observations showed that many live turns only exposed Running. The interactive demo was retired in 1.6.4. The README uses the same SwiftUI rows with isolated sample data.
 
+Version 1.8.1 build 21 passed 118 tests and 292 packaged checks. A local read verified the project label on two sessions. Synthetic tests covered multiple roots, shared directories and distinct projects with the same name.
+
 Version 1.8.0 build 20 passed 114 tests and 292 packaged checks. In a live check, the main row and a subagent both returned to the correct main conversation. The pending question cleared after a reply. Automated tests covered unread reminders with synthetic receipts. A regression test replayed 24 alternating updates across six sessions in three fictional projects. The list kept its order as new output arrived. A new top-level turn moved its session and project to the front. See the [QA report](QA_V2.md) and [collaboration record](EXPERIMENT_REPORT.md).
 
 ## Dock behavior
@@ -49,7 +55,7 @@ The Dock toggle takes effect immediately. In release testing, Settings occasiona
 
 ## Install Pocket Hardhats
 
-The disk image requires Apple silicon and macOS 14 or later. It contains an ad hoc signed app without Developer ID signing or notarization. Download the [1.8.0 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.0) or build from source on a Mac with Xcode and its command line tools.
+The disk image requires Apple silicon and macOS 14 or later. It contains an ad hoc signed app without Developer ID signing or notarization. Download the [1.8.1 release](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1) or build from source on a Mac with Xcode and its command line tools.
 
 ```sh
 Scripts/build.sh --clean

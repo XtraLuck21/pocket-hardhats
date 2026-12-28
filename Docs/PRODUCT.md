@@ -10,6 +10,10 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
+## Project names · [1.8.1](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.1)
+
+Active and Recent display the Codex project name across registered working directories. A project keeps its identity when renamed, and two projects with the same name remain distinct. Hover over a section to see its visible folders. When project ownership is unclear, the section uses the working directory.
+
 ## Open in Codex · [1.8.0](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.0)
 
 Click a worker in Active or Recent to open its main conversation. A separate 44 × 64 pt disclosure control toggles children. Only a main conversation can prompt the user or flag a result. An accepted main-row request dismisses that turn’s Ready reminder. A child click is navigation only. Subagents retain roles, trades and timers, with confirmed work shown as Running and terminal turns as Ended. Unknown remains available when the evidence is insufficient.

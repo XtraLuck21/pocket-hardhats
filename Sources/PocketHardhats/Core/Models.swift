@@ -82,6 +82,11 @@ enum Activity: String, CaseIterable, Sendable {
     }
 }
 
+struct CodexProject: Equatable, Sendable {
+    let id: String
+    let name: String
+}
+
 struct Worker: Identifiable, Equatable, Sendable {
     let id: String
     let project: String
@@ -99,6 +104,11 @@ struct Worker: Identifiable, Equatable, Sendable {
     var waitingSince: TimeInterval? = nil
     var isReady = false
     var readyToken: String? = nil
+    var codexProject: CodexProject? = nil
+
+    // Keep the original working directory for inspection and scoped probes.
+    // Group by the stable identifier, never by a mutable or duplicated label.
+    var projectKey: String { codexProject.map { "codex:\($0.id)" } ?? project }
 
     /// A turn spans the full wall-clock interval, including any wait for input.
     func durationText(at now: TimeInterval, in language: CrewLanguage) -> String? {
@@ -224,8 +234,8 @@ struct Worker: Identifiable, Equatable, Sendable {
     static func precedes(_ lhs: Worker, _ rhs: Worker) -> Bool {
         // Thread update order changes on every output. Resolve ties independently
         // of query order, including when the source has no usable timestamp.
-        (lhs.priority, -lhs.orderTime, lhs.project, lhs.id)
-            < (rhs.priority, -rhs.orderTime, rhs.project, rhs.id)
+        (lhs.priority, -lhs.orderTime, lhs.projectKey, lhs.id)
+            < (rhs.priority, -rhs.orderTime, rhs.projectKey, rhs.id)
     }
 }
 
@@ -241,14 +251,35 @@ struct CrewSession: Identifiable {
 struct CrewGroup: Identifiable {
     let project: String
     let workers: [Worker]
-    var id: String { project }
+    var id: String { workers.first?.projectKey ?? project }
+    var directories: [String] { Set(workers.map(\.project)).sorted() }
+    var directoryHelp: String { directories.joined(separator: "\n") }
     var title: String { title(in: .english) }
     func title(in language: CrewLanguage) -> String {
+        if let label = workers.first?.codexProject?.name, !label.isEmpty { return label }
         let last = (project as NSString).lastPathComponent
         return last.isEmpty ? language.text("Untitled project", "未命名项目") : last
     }
     var readyCount: Int { workers.filter(\.ready).count }
     var waiting: Int { workers.filter { $0.activity == .waiting }.count }
+
+    func header(in language: CrewLanguage, among groups: [CrewGroup]) -> String {
+        let label = title(in: language)
+        guard groups.contains(where: { $0.id != id && $0.title(in: language) == label }) else { return label }
+        guard workers.first?.codexProject != nil else { return project }
+        let path = directories.first ?? project
+        let folder = (path as NSString).lastPathComponent
+        let peers = groups.filter {
+            $0.title(in: language) == label &&
+                (($0.directories.first ?? $0.project) as NSString).lastPathComponent == folder
+        }
+        if peers.count == 1 { return label + " · " + folder }
+        let shared = peers.filter { $0.directories.first == path }.map(\.id).sorted()
+        if shared.count > 1, let index = shared.firstIndex(of: id) {
+            return label + " · " + folder + " (\(index + 1))"
+        }
+        return label + " · " + path
+    }
 
     // Resolve only edges within this project. Never invent a parent for a missing thread.
     var sessions: [CrewSession] {
@@ -323,9 +354,9 @@ struct Snapshot: Equatable, Sendable {
     var groups: [CrewGroup] {
         var seen = Set<String>()
         let ordered = workers.sorted(by: Worker.precedes)
-        let grouped = Dictionary(grouping: ordered, by: \.project)
+        let grouped = Dictionary(grouping: ordered, by: \.projectKey)
         return ordered.compactMap {
-            guard seen.insert($0.project).inserted, let members = grouped[$0.project] else { return nil }
+            guard seen.insert($0.projectKey).inserted, let members = grouped[$0.projectKey] else { return nil }
             return CrewGroup(project: $0.project, workers: members)
         }
     }
