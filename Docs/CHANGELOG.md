@@ -4,6 +4,14 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 [Public releases](https://github.com/XtraLuck21/pocket-hardhats/releases) · [Current behavior](PRODUCT.md) · [Status and motion](STATUS_MOTION.md) · [How to update this log](REPOSITORY.md#version-updates)
 
+## 1.9.0 — Animal characters
+
+2026-12-28 · **Local** · Build 23
+
+- **Added** — Settings → Characters switches between People (the default) and Animals. Each of the six animals wears a hardhat and performs all six trades without a uniform.
+- **Customization** — Right-click a worker to change the animal or helmet, shuffle the current look and trade, or reset. Animal choices and human outfits are stored independently. Both use the same session, trade, reminders and timers.
+- **Motion** — Animal poses use the existing 28 × 28 grid and animation clock. Pause and Reduce Motion keep the input sign and Ready flag visible.
+
 ## 1.8.2 — Always show the Dock icon
 
 2026-12-27 · **[Public](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2)** · Build 22

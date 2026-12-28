@@ -367,3 +367,54 @@ final class CrewV2Tests: XCTestCase {
         XCTAssertEqual(a.snapshot, b.snapshot)
     }
 }
+
+extension CrewV2Tests {
+    @MainActor
+    func testAnimalDefaultsBalanceAndSurviveTradeAndStatusChanges() async throws {
+        let defaults = CrewV2Defaults()
+        let cast = (0..<6).map { worker("agent-\($0)") }
+        let crew = store(cast, defaults: defaults)
+        XCTAssertEqual(crew.characterStyle, .people)
+        XCTAssertNil(crew.animalLook(for: cast[0]))
+        crew.setCharacterStyle(.animals)
+        let original = cast.compactMap { crew.animalLook(for: $0) }
+        XCTAssertEqual(Set(original.map(\.animal)), Set(Animal.allCases))
+        for w in cast { crew.setOccupation(.hauler, for: w) }
+        let refreshed = store(cast.reversed().map { worker($0.id, .waiting) }, defaults: defaults)
+        XCTAssertEqual(refreshed.characterStyle, .animals)
+        XCTAssertEqual(cast.compactMap { refreshed.animalLook(for: $0) }, original)
+        XCTAssertTrue(cast.allSatisfy { refreshed.occupation(for: $0) == .hauler })
+        XCTAssertEqual(refreshed.snapshot.waiting, 6)
+    }
+
+    @MainActor
+    func testAnimalCustomizationPreservesLegacyPreferencesAndSessionPrivacy() async throws {
+        let defaults = CrewV2Defaults()
+        let w = worker("private-session-name")
+        let prior = store([w], defaults: defaults)
+        prior.setAppearance(54, for: w)
+        prior.setOccupation(.inspector, for: w)
+        let old = try XCTUnwrap(defaults.data(forKey: "PocketHardhats.assignments.v1"))
+        defaults.set("unsupported", forKey: CharacterStyle.defaultsKey)
+        let crew = store([w], defaults: defaults)
+        XCTAssertEqual(crew.characterStyle, .people)
+        crew.setCharacterStyle(.animals)
+        XCTAssertEqual(old, defaults.data(forKey: "PocketHardhats.assignments.v1"))
+        let automatic = crew.animalLook(for: w)
+        crew.setAnimal(.rabbit, for: w)
+        crew.setAnimalHelmet(.rose, for: w)
+        let restored = store([w], defaults: defaults)
+        XCTAssertEqual(restored.animalLook(for: w), AnimalLook(.rabbit, helmet: .rose))
+        XCTAssertEqual(restored.occupation(for: w), .inspector)
+        restored.shuffle(w)
+        XCTAssertNotEqual(restored.animalLook(for: w)?.animal, .rabbit)
+        XCTAssertNotEqual(restored.animalLook(for: w)?.helmet, .rose)
+        XCTAssertNotEqual(restored.occupation(for: w), .inspector)
+        restored.resetWorker(w)
+        XCTAssertEqual(restored.animalLook(for: w), automatic)
+        restored.setCharacterStyle(.people)
+        XCTAssertEqual(restored.appearance(for: w), 54)
+        let data = try XCTUnwrap(defaults.data(forKey: "PocketHardhats.assignments.v1"))
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains(w.id))
+    }
+}

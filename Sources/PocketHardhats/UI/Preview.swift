@@ -108,6 +108,18 @@ enum Preview {
         try render("team-dark", team, .dark)
         try animate("team", team)
         try animate("team-dark", team, .dark)
+        let animals = crew(team: true, language: language)
+        animals.setCharacterStyle(.animals)
+        for (worker, species) in zip(animals.snapshot.workers, [Animal.cat, .rabbit, .dog, .penguin, .hamster]) {
+            animals.setAnimal(species, for: worker)
+        }
+        try render("animals", animals)
+        try render("animals-dark", animals, .dark)
+        try animate("animals", animals)
+        try animate("animals-dark", animals, .dark)
+        let panel = SettingsController(store: animals)
+        try panel.snapshot(dark: false).write(to: folder.appendingPathComponent("settings-animals.png"))
+
         if let parent = team.visibleGroups.first?.sessions.first { team.toggleSession(parent.id) }
         try render("team-compact", team)
     }

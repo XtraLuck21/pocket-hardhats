@@ -214,17 +214,19 @@ CODEX_HOME="$cross" "$binary" --probe --project /qa/local | grep -Fx 'waiting=0'
 CODEX_HOME="$previews" "$binary" --preview "$previews"
 chinese="$previews/zh-Hans"
 CODEX_HOME="$previews" "$binary" --preview "$chinese" --language zh-Hans
-scenes=(light dark collapsed attention idle working team team-dark team-compact settings settings-dark)
+scenes=(light dark collapsed attention idle working team team-dark team-compact settings settings-dark animals animals-dark settings-animals)
 for folder in "$previews" "$chinese"; do
   test -s "$folder/crew.gif"
   test -s "$folder/team.gif"
   test -s "$folder/team-dark.gif"
+  test -s "$folder/animals.gif"
+  test -s "$folder/animals-dark.gif"
   for scene in "${scenes[@]}"; do
     png="$folder/$scene.png"
     test -s "$png"
     width="$(sips -g pixelWidth "$png" | awk '/pixelWidth:/ {print $2}')"
     case "$scene:$width" in
-      settings:440|settings:880|settings-dark:440|settings-dark:880) ;;
+      settings*:440|settings*:880) ;;
       settings*:*) echo "Unexpected settings width $width in $png" >&2; exit 1 ;;
       *:720) ;;
       *) echo "Unexpected popover width $width in $png" >&2; exit 1 ;;

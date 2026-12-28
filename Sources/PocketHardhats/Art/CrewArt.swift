@@ -1,33 +1,6 @@
 import SwiftUI
 import AppKit
 
-struct WorkerSprite: View {
-    let activity: Activity
-    let seed: Int
-    let frame: Int
-    let occupation: Occupation?
-    let ready: Bool
-    @Environment(\.colorScheme) private var scheme
-
-    init(activity: Activity, seed: Int, frame: Int, occupation: Occupation? = nil, ready: Bool = false) {
-        self.activity = activity
-        self.seed = seed
-        self.frame = frame
-        self.occupation = occupation
-        self.ready = ready
-    }
-
-    var body: some View {
-        Image(decorative: CrewArt.workerImage(activity: activity, seed: seed, frame: frame, dark: scheme == .dark,
-                                              occupation: occupation, ready: ready),
-              scale: 1, orientation: .up)
-            .interpolation(.none)
-            .resizable()
-            .frame(width: 56, height: 56)
-            .accessibilityHidden(true)
-    }
-}
-
 enum CrewArt {
     static let hardhat: CGImage = {
         let g = Grid(16)
@@ -67,7 +40,7 @@ enum CrewArt {
 }
 
 // Opaque sRGB pixels and clear space, with the origin at the top left.
-private final class Grid {
+final class Grid {
     private let size: Int
     private var pixels: [UInt32]
 
@@ -97,12 +70,12 @@ private final class Grid {
     }
 
     // Lift only the outermost ink on dark surfaces so eyes and internal details stay dark.
-    func liftEdges(_ ink: UInt32) {
+    func liftEdges(_ ink: UInt32, to color: UInt32 = 0x67617b) {
         let edge = (ink << 8 | 0xff).bigEndian
         for i in pixels.indices where pixels[i] == edge {
             if i < size || i >= size * (size - 1) || i % size == 0 || i % size == size - 1 ||
                 pixels[i - 1] == 0 || pixels[i + 1] == 0 || pixels[i - size] == 0 || pixels[i + size] == 0 {
-                pixels[i] = UInt32(0x67617bff).bigEndian
+                pixels[i] = (color << 8 | 0xff).bigEndian
             }
         }
     }

@@ -6,6 +6,12 @@
 
 A worker keeps a shovel, bricks, mallet, drawing board, magnifying glass or wheelbarrow throughout a working turn. Small pauses and gestures vary by trade. A separate green flag marks confirmed unread results. See [current status behavior](STATUS_MOTION.md) and the [animated popover](Previews/team-dark.gif).
 
+## Animal characters (local build 23)
+
+The native Swift painter draws a cat, puppy, rabbit, bear, penguin and hamster with natural coats and eight helmet colors. Each can dig, carry bricks, hammer, draw plans, inspect or haul a parcel. All use the same 48-frame cycle as People. Each working pose loops continuously, with offset phases per worker. Signs, sleep, errors and neutral poses replace tools according to the existing session state. The menu icon stays a hardhat.
+
+The offline preview command also renders animals.gif, animals-dark.gif, corresponding PNGs and settings-animals.png from synthetic data. These previews do not change the installed character selection.
+
 ## Original pose library
 
 The gallery below preserves the original activity-specific poses for reference. The current popover uses the assigned trade for working states.

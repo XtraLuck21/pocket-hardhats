@@ -18,15 +18,46 @@ private struct RowHover: ViewModifier {
     }
 }
 
+struct WorkerSprite: View {
+    let activity: Activity
+    let seed: Int
+    let frame: Int
+    let occupation: Occupation?
+    let ready: Bool
+    let animal: AnimalLook?
+    @Environment(\.colorScheme) private var scheme
+
+    init(activity: Activity, seed: Int, frame: Int, occupation: Occupation? = nil, ready: Bool = false,
+         animal: AnimalLook? = nil) {
+        self.activity = activity
+        self.seed = seed
+        self.frame = frame
+        self.occupation = occupation
+        self.ready = ready
+        self.animal = animal
+    }
+
+    var body: some View {
+        Image(decorative: CrewArt.characterImage(activity: activity, seed: seed, frame: frame, dark: scheme == .dark,
+                                              occupation: occupation, ready: ready, animal: animal),
+              scale: 1, orientation: .up)
+            .interpolation(.none)
+            .resizable()
+            .frame(width: 56, height: 56)
+            .accessibilityHidden(true)
+    }
+}
+
 private struct AnimatedWorker: View {
     let worker: Worker
     let style: Int
+    let animal: AnimalLook?
     let occupation: Occupation
     @ObservedObject var clock: AnimationClock
     var body: some View {
         let phase = clock.frame == 0 ? 0 : clock.frame + worker.seed % CrewArt.occupationFrames
         WorkerSprite(activity: worker.activity.working || (worker.activity == .unknown && worker.isRunning) ? .running : worker.activity,
-                     seed: style, frame: phase, occupation: occupation, ready: worker.ready)
+                     seed: style, frame: phase, occupation: occupation, ready: worker.ready, animal: animal)
     }
 }
 
@@ -139,7 +170,8 @@ struct CrewView: View {
             let unavailable = store.snapshot.health != .ready
             let resting = hasRecords && !unavailable && store.snapshot.workers.allSatisfy { $0.activity == .idle }
             VStack(spacing: 7) {
-                WorkerSprite(activity: resting ? .idle : .unknown, seed: 0, frame: 0)
+                WorkerSprite(activity: resting ? .idle : .unknown, seed: 0, frame: 0,
+                             animal: store.characterStyle == .animals ? AnimalLook(.cat) : nil)
                 Text(unavailable || !hasRecords ? note :
                         text("No active sessions", "暂未检测到活跃会话")).fontWeight(.medium)
                 if hasRecords && !unavailable, let latest = store.snapshot.primary {
@@ -202,6 +234,7 @@ struct CrewView: View {
         return HStack(spacing: 0) {
             let content = HStack(spacing: 9) {
                 AnimatedWorker(worker: worker, style: store.appearance(for: worker),
+                               animal: store.animalLook(for: worker),
                                occupation: store.occupation(for: worker), clock: clock)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(name).font(.system(size: 14, weight: .semibold))

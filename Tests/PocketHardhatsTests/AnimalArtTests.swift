@@ -1,0 +1,75 @@
+import AppKit
+import XCTest
+@testable import PocketHardhats
+
+final class AnimalArtTests: XCTestCase {
+    private func pixels(_ animal: Animal, _ activity: Activity, _ frame: Int, dark: Bool,
+                        job: Occupation? = nil, ready: Bool = false, helmet: AnimalHelmet? = nil) throws -> Data {
+        let image = CrewArt.characterImage(activity: activity, seed: 0, frame: frame, dark: dark,
+            occupation: job, ready: ready, animal: AnimalLook(animal, helmet: helmet))
+        XCTAssertEqual(image.width, 28)
+        XCTAssertEqual(image.height, 28)
+        return try XCTUnwrap(image.dataProvider?.data) as Data
+    }
+
+    func testEveryAnimalCanPerformEveryTradeInEitherTheme() throws {
+        for dark in [false, true] {
+            var poses = Set<Data>()
+            for animal in Animal.allCases {
+                for job in Occupation.allCases {
+                    let frames = try (0..<48).map { try pixels(animal, .running, $0, dark: dark, job: job) }
+                    XCTAssertGreaterThan(Set(frames).count, 6, "\(animal) \(job)")
+                    XCTAssertEqual(frames[0], try pixels(animal, .running, 48, dark: dark, job: job))
+                    XCTAssertTrue(poses.insert(frames[0]).inserted)
+                }
+            }
+        }
+    }
+
+    func testSignsOverrideTradeAndRespectStaticFrames() throws {
+        for animal in Animal.allCases {
+            for dark in [true, false] {
+                let flag = try pixels(animal, .idle, 0, dark: dark, ready: true)
+                let question = try pixels(animal, .waiting, 0, dark: dark)
+                XCTAssertEqual(question, try pixels(animal, .waiting, 0, dark: dark, job: .digger, ready: true))
+                XCTAssertEqual(flag, try pixels(animal, .idle, 0, dark: dark, job: .inspector, ready: true))
+                XCTAssertNotEqual(flag, try pixels(animal, .idle, 4, dark: dark, ready: true))
+                XCTAssertNotEqual(question, try pixels(animal, .waiting, 4, dark: dark))
+                let other = try [Activity.error, .idle, .unknown].map { try pixels(animal, $0, 0, dark: dark) }
+                XCTAssertEqual(Set(other + [flag, question]).count, 5)
+                XCTAssertEqual(other[1], try pixels(animal, .idle, 21, dark: dark))
+                XCTAssertEqual(other[2], try pixels(animal, .unknown, 21, dark: dark))
+                let hats = try AnimalHelmet.allCases.map { try pixels(animal, .unknown, 0, dark: dark, helmet: $0) }
+                XCTAssertEqual(Set(hats).count, AnimalHelmet.allCases.count)
+            }
+        }
+    }
+
+    @MainActor
+    func testAnimalMenusAndLocalization() async throws {
+        _ = NSApplication.shared
+        for language in CrewLanguage.allCases {
+            let store = Preview.crew(team: true, language: language)
+            let worker = try XCTUnwrap(store.snapshot.workers.first)
+            let before = store.snapshot
+            store.setCharacterStyle(.animals)
+            let menu = WorkerMenu.makeMenu(store, worker)
+            let animals = try XCTUnwrap(menu.items[1].submenu)
+            let colors = try XCTUnwrap(menu.items[2].submenu)
+            XCTAssertEqual(animals.title, language.text("Change animal", "更换动物"))
+            XCTAssertEqual(colors.title, language.text("Helmet color", "安全帽颜色"))
+            XCTAssertEqual(animals.items.filter { $0.image != nil }.count, 6)
+            XCTAssertEqual(colors.items.filter { $0.image != nil }.count, 8)
+            for (index, animal) in Animal.allCases.enumerated() {
+                animals.performActionForItem(at: index)
+                XCTAssertEqual(store.animalLook(for: worker), AnimalLook(animal))
+            }
+            colors.performActionForItem(at: 0)
+            XCTAssertEqual(store.animalLook(for: worker)?.helmet, .amber)
+            XCTAssertEqual(store.snapshot, before)
+            store.setCharacterStyle(.people)
+            XCTAssertEqual(WorkerMenu.makeMenu(store, worker).items[1].submenu?.title,
+                           language.text("Change appearance", "更换外观"))
+        }
+    }
+}

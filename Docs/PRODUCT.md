@@ -10,6 +10,10 @@ The only live provider reads local data without modifying it. Insufficient evide
 
 Deliverables include a runnable macOS app, source code, visual previews, installation instructions, known limitations, independent regression results and a record of the collaboration.
 
+## Characters · 1.9.0 local build
+
+Choose People or Animals in Settings. The choice persists across launches. The original automatic trade determines the default species. Changing the current trade or receiving a result does not replace that animal. Right-click to select a species or hardhat color. An explicit animal helmet overrides the species palette until the appearance is reset. Shuffle and Reset Worker affect the shared trade and the selected character style only. The Dock icon and menu bar hardhat stay unchanged.
+
 ## Dock and Settings · [1.8.2](https://github.com/XtraLuck21/pocket-hardhats/releases/tag/v1.8.2)
 
 While running, the app keeps its Dock icon and menu bar hardhat. The Dock icon reopens the crew or brings an open Settings window forward. The gear opens a reusable settings panel with language, appearance and a Finder shortcut. Closing Settings leaves the app running. Quit to end monitoring.

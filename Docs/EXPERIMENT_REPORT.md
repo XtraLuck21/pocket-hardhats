@@ -152,3 +152,7 @@ The three original agents ran separate build 19 tests while the user checked nav
 The lead resumed the three original agents with staggered observation windows. Designer passed 12 selected tests plus one state check and inspected the bilingual previews. Engineer passed 33 tests in each of Debug and Release. QA independently passed all 114 Debug tests, repeated eight focused tests and checked five additional synthetic scenarios. These runs overlap. QA recommended permanent coverage for children identified only by source or path.
 
 With three real children working, the user confirmed that the main conversation showed the question sign, both row types returned to the same conversation and child rows looked correct. The scoped metadata check saw the main turn change from waiting to running after the reply and all three children finish. This exercise did not test an unread main result or cold launch. The [changelog](CHANGELOG.md) now records local builds separately from public releases.
+
+## Local character study · Build 23
+
+The user selected the continuous motion of version B after comparing workwear, natural coats, simplified tools and a slower loop. The lead ported the selected artwork to Swift, separated species from the current trade and added regression tests. This iteration used a single agent. See [the local QA record](QA_V2.md#animal-characters-in-190-local-build-23) for frame comparisons and scope.

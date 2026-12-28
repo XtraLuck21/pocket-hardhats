@@ -40,14 +40,16 @@ struct WorkerMenu: NSViewRepresentable {
         }
 
         func add(_ menu: NSMenu, _ name: String, checked: Bool = false,
-                 job: Occupation? = nil, style: Int? = nil, action: @escaping () -> Void) {
+                 job: Occupation? = nil, style: Int? = nil, animal: AnimalLook? = nil,
+                 action: @escaping () -> Void) {
             let choice = Choice(title: name, action: #selector(Choice.applyChoice), keyEquivalent: "")
             choice.choose = action
             choice.target = choice
             choice.state = checked ? .on : .off
-            if job != nil || style != nil {
-                let image = CrewArt.workerImage(activity: .running, seed: style ?? store.appearance(for: worker),
-                                                frame: 0, occupation: job)
+            if job != nil || style != nil || animal != nil {
+                let image = CrewArt.characterImage(activity: animal == nil ? .running : .unknown, seed: style ?? store.appearance(for: worker),
+                                                frame: 0, dark: NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua,
+                                                occupation: job, animal: animal ?? store.animalLook(for: worker))
                 choice.image = NSImage(cgImage: image, size: NSSize(width: 26, height: 26))
             }
             menu.addItem(choice)
@@ -66,22 +68,43 @@ struct WorkerMenu: NSViewRepresentable {
             }
         }
 
-        let looks = section(language.text("Change appearance", "更换外观"))
-        let current = store.appearance(for: worker)
-        let names = [("Amber", "琥珀黄"), ("Coral", "珊瑚红"), ("Mint", "薄荷绿"), ("Lilac", "丁香紫"),
-                     ("Sky", "天空蓝"), ("Rose", "蔷薇粉"), ("Lime", "青柠绿"), ("Ivory", "象牙白")]
-        for (i, name) in names.enumerated() {
-            // Retain the face and uniform when changing only the helmet.
-            var look = WorkerLook(style: current)
-            look.helmet = i
-            let style = look.style
-            add(looks, language.text(name.0, name.1), checked: current == style, style: style) {
-                store.setAppearance(style, for: worker)
+        if let look = store.animalLook(for: worker) {
+            let species = section(language.text("Change animal", "更换动物"))
+            for animal in Animal.allCases {
+                let preview = AnimalLook(animal, helmet: store.animalHelmetOverride(for: worker))
+                add(species, animal.label(in: language), checked: animal == look.animal, animal: preview) {
+                    store.setAnimal(animal, for: worker)
+                }
             }
-        }
-        looks.addItem(.separator())
-        add(looks, language.text("Original appearance", "恢复原始外观")) {
-            store.setAppearance(nil, for: worker)
+            species.addItem(.separator())
+            add(species, language.text("Original appearance", "恢复原始外观")) {
+                store.resetAnimal(worker)
+            }
+            let colors = section(language.text("Helmet color", "安全帽颜色"))
+            for color in AnimalHelmet.allCases {
+                add(colors, color.label(in: language), checked: color == look.helmet,
+                    animal: AnimalLook(look.animal, helmet: color)) {
+                    store.setAnimalHelmet(color, for: worker)
+                }
+            }
+        } else {
+            let looks = section(language.text("Change appearance", "更换外观"))
+            let current = store.appearance(for: worker)
+            let names = [("Amber", "琥珀黄"), ("Coral", "珊瑚红"), ("Mint", "薄荷绿"), ("Lilac", "丁香紫"),
+                         ("Sky", "天空蓝"), ("Rose", "蔷薇粉"), ("Lime", "青柠绿"), ("Ivory", "象牙白")]
+            for (i, name) in names.enumerated() {
+                // Retain the face and uniform when changing only the helmet.
+                var look = WorkerLook(style: current)
+                look.helmet = i
+                let style = look.style
+                add(looks, language.text(name.0, name.1), checked: current == style, style: style) {
+                    store.setAppearance(style, for: worker)
+                }
+            }
+            looks.addItem(.separator())
+            add(looks, language.text("Original appearance", "恢复原始外观")) {
+                store.setAppearance(nil, for: worker)
+            }
         }
         add(root, language.text("Shuffle", "随机更换")) { store.shuffle(worker) }
         root.addItem(.separator())

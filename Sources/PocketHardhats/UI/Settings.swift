@@ -14,11 +14,8 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 11) {
-                Canvas { context, size in
-                    let raw = CrewArt.workerImage(activity: .unknown, seed: 0, frame: 0, dark: scheme == .dark)
-                    let image = Image(decorative: raw, scale: 1).interpolation(.none)
-                    context.draw(image, in: CGRect(origin: .zero, size: size))
-                }.frame(width: 56, height: 56).accessibilityHidden(true)
+                WorkerSprite(activity: .unknown, seed: 0, frame: 0,
+                             animal: store.characterStyle == .animals ? AnimalLook(.cat) : nil)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(store.language.appName).font(.system(size: 18, weight: .bold))
                     Text(text("Menu bar companion for Codex", "Codex 菜单栏助手"))
@@ -59,6 +56,21 @@ struct SettingsView: View {
                     }
                     .labelsHidden().pickerStyle(.segmented).frame(width: 224)
                     .accessibilityLabel(text("Appearance", "外观"))
+                }
+                .frame(height: 54)
+                Divider()
+                HStack(spacing: 11) {
+                    symbol("pawprint")
+                    Text(text("Characters", "角色")).fontWeight(.medium)
+                    Spacer()
+                    Picker(text("Characters", "角色"), selection: Binding(
+                        get: { store.characterStyle }, set: { store.setCharacterStyle($0) })) {
+                        ForEach(CharacterStyle.allCases, id: \.self) { option in
+                            Text(option.label(in: store.language)).tag(option)
+                        }
+                    }
+                    .labelsHidden().pickerStyle(.segmented).frame(width: 172)
+                    .accessibilityLabel(text("Characters", "角色"))
                 }
                 .frame(height: 54)
             }

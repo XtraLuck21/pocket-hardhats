@@ -8,6 +8,7 @@ final class CrewStore: ObservableObject {
     @Published private(set) var collapsedSessions: Set<String> = []
     @Published private(set) var showingHistory = false
     @Published private(set) var language: CrewLanguage
+    @Published private(set) var characterStyle: CharacterStyle
     private let defaults: UserDefaults?
     @Published var paused = false
     @Published var reduced = false
@@ -31,6 +32,8 @@ final class CrewStore: ObservableObject {
         let chosen = language ?? defaults?.string(forKey: CrewLanguage.defaultsKey)
             .flatMap(CrewLanguage.init(rawValue:)) ?? .english
         self.language = chosen
+        characterStyle = defaults?.string(forKey: CharacterStyle.defaultsKey)
+            .flatMap(CharacterStyle.init(rawValue:)) ?? .people
         self.defaults = defaults
         self.home = home
         // An injected snapshot is permanent. Never resolve or watch a Codex database for it.
@@ -50,6 +53,8 @@ final class CrewStore: ObservableObject {
         let automatic: Occupation
         var selected: Occupation?
         var style: Int?
+        var animal: Animal?
+        var animalHelmet: AnimalHelmet?
     }
 
     private static let crewKey = "PocketHardhats.assignments.v1"
@@ -125,9 +130,47 @@ final class CrewStore: ObservableObject {
         customize(worker) { $0.style = style }
     }
 
+    func setCharacterStyle(_ style: CharacterStyle) {
+        guard characterStyle != style else { return }
+        characterStyle = style
+        defaults?.set(style.rawValue, forKey: CharacterStyle.defaultsKey)
+        onChange?()
+    }
+
+    func animalLook(for worker: Worker) -> AnimalLook? {
+        guard characterStyle == .animals else { return nil }
+        let assignment = assignments[key(worker)]
+        let species = assignment?.animal ?? Animal(original: automaticOccupation(for: worker))
+        return AnimalLook(species, helmet: assignment?.animalHelmet)
+    }
+
+    func setAnimal(_ animal: Animal, for worker: Worker) {
+        customize(worker) { $0.animal = animal }
+    }
+
+    func animalHelmetOverride(for worker: Worker) -> AnimalHelmet? {
+        assignments[key(worker)]?.animalHelmet
+    }
+
+    func setAnimalHelmet(_ helmet: AnimalHelmet, for worker: Worker) {
+        customize(worker) { $0.animalHelmet = helmet }
+    }
+
+    func resetAnimal(_ worker: Worker) {
+        customize(worker) { $0.animal = nil; $0.animalHelmet = nil }
+    }
+
     func shuffle(_ worker: Worker) {
         let current = occupation(for: worker)
         let next = Occupation.allCases.filter { $0 != current }.randomElement()
+        if let look = animalLook(for: worker) {
+            customize(worker) {
+                $0.selected = next
+                $0.animal = Animal.allCases.filter { $0 != look.animal }.randomElement()
+                $0.animalHelmet = AnimalHelmet.allCases.filter { $0 != look.helmet }.randomElement()
+            }
+            return
+        }
         var look = WorkerLook(style: appearance(for: worker))
         look.shuffle()
         customize(worker) {
@@ -137,7 +180,15 @@ final class CrewStore: ObservableObject {
     }
 
     func resetWorker(_ worker: Worker) {
-        customize(worker) { $0.style = nil; $0.selected = nil }
+        customize(worker) {
+            $0.selected = nil
+            if characterStyle == .animals {
+                $0.animal = nil
+                $0.animalHelmet = nil
+            } else {
+                $0.style = nil
+            }
+        }
     }
 
     private static let loading = Snapshot(workers: [], message: .loading)

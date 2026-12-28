@@ -1,6 +1,14 @@
-# Pocket Hardhats QA · 1.8 and 1.7
+# Pocket Hardhats QA · 1.9, 1.8 and 1.7
 
 [1.8.2 release checks](#settings-window-in-182) · [1.8.1 release checks](#release-verification-for-181) · [1.8.0 release checks](#release-verification-for-180) · [1.7.1 build and menu checks](#build-17-regression) · [Installation and README checks](#installation-and-readme-checks)
+
+## Animal characters in 1.9.0 (local build 23)
+
+- **Build and regression.** The clean Apple silicon build passed strict ad hoc signature verification. Separate final checks passed 115 XCTest cases, 44 smoke assertions across two launches and 190 desktop interaction assertions across four synthetic scenarios. All four selected Animals in Settings, returned to People and checked focus after reopening.
+- **Focus limitation.** Direct binary launches intermittently failed the initial foreground check after both character switches succeeded. The visible panel sometimes lacked key and main status, and sometimes had only key status. The installed 1.8.2 app also failed the direct-launch control. Two attempts to promote the panel during key transitions or clicks were unreliable and were discarded. The four final interaction runs launched via macOS Launch Services using the same assertions and synthetic fixtures. The app retains its existing window policy. These runs do not establish a general fix for focus loss.
+- **Artwork.** Tests exercised all 36 animal and trade pairings in two themes. The initial hauler cycle had only six distinct frames for the bear and penguin. Delaying the parcel movement corrected the repeated poses. A separate local comparison aligned the start phases of the six original light-mode B samples. All 288 source frames matched the reference pixels. The other pairings have no original B reference.
+- **Synthetic previews.** The final app rendered English and Simplified Chinese in light and dark appearances. All four animal GIFs measured 720 × 924 pixels with 48 frames over eight seconds. Each of the five worker rows changed during the loop. Session data in these previews is fictional.
+- **Scope.** The local installation was backed up, updated and launched with Animals selected. The executable matched the tested binary. These tests do not verify detection against live conversations. No release was published.
 
 ## Settings window in 1.8.2
 

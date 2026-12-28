@@ -433,6 +433,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         check(store.language != startLanguage && window.title == store.language.text("Settings", "设置"), "click other language")
         await pressSetting(startLanguage == .english ? 276 : 360, 112)
         check(store.language == startLanguage, "click original language")
+        await pressSetting(360, 222)
+        check(store.characterStyle == .animals && window.isVisible, "select animal characters")
+        await pressSetting(276, 222)
+        check(store.characterStyle == .people && window.isVisible, "restore people")
         check(appearance.choice == .system, "system theme default")
         for (x, choice) in [(370.0, AppearanceChoice.dark), (292.0, .light), (220.0, .system)] {
             await pressSetting(x, 167)
