@@ -238,26 +238,15 @@ private final class AnimalPainter {
     }
 
     private func expression(_ x: Int, _ y: Int) {
-        let blinkFrame: Int
-        switch animal {
-        case .rabbit: blinkFrame = 12
-        case .cat: blinkFrame = 7
-        case .dog: blinkFrame = 2
-        case .bear: blinkFrame = 21
-        case .penguin: blinkFrame = 16
-        case .hamster: blinkFrame = 11
-        }
-        let blink = pose == .asleep || f % 24 == blinkFrame
-            || (animal == .rabbit && (3...4).contains(f % 24))
+        // The pose determines the expression. Animation moves the whole head.
         let cx = x + ([Animal.cat, .bear, .penguin].contains(animal) ? 1 : 0)
         let cy = y + (animal == .rabbit ? 8 : 7)
         let left = cx - 3, right = cx + (animal == .bear ? 4 : 3)
         for a in [left, right] {
             if pose == .confused {
                 line(a - 1, cy, a + 1, cy + 2, eye); line(a - 1, cy + 2, a + 1, cy, eye)
-            } else if blink {
+            } else if pose == .asleep {
                 box(a, cy + 1, 2, 1, eye)
-                if animal == .rabbit && pose != .asleep { dot(a, cy, eye) }
             } else { box(a, cy, 1, 2, eye) }
         }
         box(left - 2, cy + 2, 2, 1, blush); box(right + 1, cy + 2, 2, 1, blush)

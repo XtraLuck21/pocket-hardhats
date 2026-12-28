@@ -26,6 +26,42 @@ final class AnimalArtTests: XCTestCase {
         }
     }
 
+    func testAnimalFacesStayStillWhileWorkingAndRaisingSigns() throws {
+        for animal in Animal.allCases {
+            for dark in [false, true] {
+                for activity in [Activity.running, .waiting, .idle] {
+                    var faces = Set<Data>()
+                    var poses = Set<Data>()
+                    for frame in 0..<24 {
+                        let working = activity == .running
+                        let data = try pixels(animal, activity, frame, dark: dark,
+                                              job: .carpenter, ready: activity == .idle)
+                        poses.insert(data)
+                        // Follow the head through hammer strikes and sign hops. Keep ears,
+                        // moving props and the helmet outside the eye and mouth sample.
+                        let strike = (6...9).contains(frame % 12) ? 1 : 0
+                        let hop = (3...5).contains(frame) ? 1 : 0
+                        let x = working ? 16 - strike : (animal == .dog ? 11 : 10)
+                        let top = working ? max(animal == .rabbit ? 4 : 2, 2 + 2 * strike)
+                                          : (animal == .rabbit ? 6 : 4) - hop
+                        let eyeRow = top + (animal == .rabbit ? 8 : 7)
+                        let center = x + ([Animal.cat, .bear, .penguin].contains(animal) ? 1 : 0)
+                        var face = Data()
+                        for offset in 0...4 {
+                            let left = offset < 2 ? -3 : -2
+                            let right = offset < 2 ? (animal == .bear ? 4 : 3) : 2
+                            let start = ((eyeRow + offset) * 28 + center + left) * 4
+                            face.append(data[start..<(start + (right - left + 1) * 4)])
+                        }
+                        faces.insert(face)
+                    }
+                    XCTAssertEqual(faces.count, 1, "\(animal) \(activity) dark=\(dark)")
+                    XCTAssertGreaterThan(poses.count, 1, "\(animal) \(activity) should still move")
+                }
+            }
+        }
+    }
+
     func testSignsOverrideTradeAndRespectStaticFrames() throws {
         for animal in Animal.allCases {
             for dark in [true, false] {

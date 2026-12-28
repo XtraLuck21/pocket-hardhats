@@ -6,6 +6,14 @@ Versions appear newest first. Dates use the project's Pacific calendar day. **Pu
 
 ## 1.9.0 — Animal characters
 
+### Build 24 — Steady facial expressions
+
+2026-12-28 · **Local** · Build 24
+
+- **Changed** — All six animals keep the same eyes and mouth throughout each action. Timed blinks and the rabbit’s extra blink on hops are removed. Resting and error expressions, hats, tools and movement timing are unchanged.
+
+### Build 23 — Animal characters
+
 2026-12-28 · **Local** · Build 23
 
 - **Added** — Settings → Characters switches between People (the default) and Animals. Each of the six animals wears a hardhat and performs all six trades without a uniform.
